@@ -17,7 +17,6 @@ import {
 } from "components/ui";
 import {CheckCircle, QrCodeScanner, UnarchiveOutlined, Undo, VolumeOff, VolumeUp} from "components/ui/icons";
 import PalletService from "../../hooks/PalletService";
-import ShipmentService from "../../hooks/ShipmentService";
 import pl from "../../i18n/translate";
 import {AppTabDefinition} from "../AppShell/types";
 import {playScanFeedback} from "../ShipmentScanner/scanFeedbackSound";
@@ -115,14 +114,10 @@ function PalletUnload({onOpenTab}: PalletUnloadProps) {
                 return;
             }
             const shipmentIds = loadedPallet.shipmentIds.map(String);
-            const details = await Promise.allSettled(shipmentIds.map((shipmentId) => ShipmentService.getControlCenter(shipmentId)));
-            setShipments(shipmentIds.map((shipmentId, index) => {
-                const result = details[index];
-                return {
-                    shipmentId,
-                    trackingNumber: result.status === "fulfilled" ? result.value.data.shipment?.trackingNumber?.value || null : null,
-                };
-            }));
+            setShipments(shipmentIds.map((shipmentId, index) => ({
+                shipmentId,
+                trackingNumber: loadedPallet.shipmentTrackingNumbers?.[index] || null,
+            })));
             setPallet(loadedPallet);
             setPalletCode("");
             setFeedback({state: "ready", description: loadedPallet.trackingNumber});
@@ -187,7 +182,9 @@ function PalletUnload({onOpenTab}: PalletUnloadProps) {
         focus(shipmentInputRef);
     };
 
-    const unload = async (missingIds: string[] = missing.map((shipment) => shipment.shipmentId)) => {
+    const unload = async (missingIds: string[] = missing
+        .map((shipment) => shipment.trackingNumber)
+        .filter((trackingNumber): trackingNumber is string => Boolean(trackingNumber))) => {
         if (!pallet || busy) {
             return;
         }

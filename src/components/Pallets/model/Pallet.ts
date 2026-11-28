@@ -27,6 +27,7 @@ export interface PalletDto {
     palletStatus: PalletStatusDto;
     storageStatus?: string | null;
     shipmentIds: Array<string | number>;
+    shipmentTrackingNumbers?: Array<string | null>;
     empty: boolean;
     loadable: boolean;
     loadBlockReason?: PalletLoadBlockReasonDto | null;
@@ -115,7 +116,7 @@ export interface PalletPageDto {
 }
 
 export interface CreatePalletRequestApi {
-    shipmentIds: string[];
+    trackingNumbers: string[];
 }
 
 export type PalletWeightUnitDto = "G" | "KG" | "T";

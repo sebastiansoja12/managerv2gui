@@ -77,7 +77,7 @@ describe("shipment list bulk actions and saved views", () => {
         fireEvent.click(screen.getByRole("checkbox", {name: bulk.selectPage}));
         fireEvent.click(screen.getByRole("button", {name: bulk.createPallet}));
 
-        await waitFor(() => expect(PalletService.createFromShipments).toHaveBeenCalledWith(["101", "202", "303"]));
+        await waitFor(() => expect(PalletService.createFromShipments).toHaveBeenCalledWith(["TRACK-101", "TRACK-202", "TRACK-303"]));
         await waitFor(() => expect(onOpenTab).toHaveBeenCalledWith(expect.objectContaining({path: "/pallets/tracking/PAL-1"})));
         expect(screen.queryByRole("region", {name: bulk.selected.replace("{count}", "3")})).not.toBeInTheDocument();
     });

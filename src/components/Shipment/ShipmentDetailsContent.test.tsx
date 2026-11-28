@@ -14,10 +14,10 @@ jest.mock("../../hooks/AuditLogService", () => ({
     default: {findByResource: () => Promise.resolve({data: {content: [], page: 0, size: 20, totalElements: 0}, status: 200})},
 }));
 jest.mock("../../hooks/ShipmentService", () => ({__esModule: true, default: {
-    getControlCenter: jest.fn(),
+    getControlCenterByTrackingNumber: jest.fn(),
 }}));
 jest.mock("../../hooks/DeliveryService", () => ({__esModule: true, default: {
-    getByShipmentId: jest.fn(),
+    getByTrackingNumber: jest.fn(),
 }}));
 jest.mock("../../hooks/DepartmentService", () => ({__esModule: true, default: {
     getAll: jest.fn(),
@@ -40,9 +40,9 @@ const shipment = {
 };
 
 const renderDetails = () => render(
-    <MemoryRouter initialEntries={[`/shipments/${shipmentId}/edit`]}>
+    <MemoryRouter initialEntries={["/shipments/tracking/MGR-10/edit"]}>
         <Routes>
-            <Route path="/shipments/:shipmentId/edit" element={<ShipmentDetails />} />
+            <Route path="/shipments/tracking/:trackingNumber/edit" element={<ShipmentDetails />} />
         </Routes>
     </MemoryRouter>,
 );
@@ -50,8 +50,8 @@ const renderDetails = () => render(
 describe("Shipment details content", () => {
     beforeEach(() => {
         jest.clearAllMocks();
-        (ShipmentService.getControlCenter as jest.Mock).mockResolvedValue({data: {shipment, routeLog: null, returnPackage: null}});
-        (DeliveryService.getByShipmentId as jest.Mock).mockRejectedValue({status: 404});
+        (ShipmentService.getControlCenterByTrackingNumber as jest.Mock).mockResolvedValue({data: {shipment, routeLog: null, returnPackage: null}});
+        (DeliveryService.getByTrackingNumber as jest.Mock).mockRejectedValue({status: 404});
         (DepartmentService.getAll as jest.Mock).mockResolvedValue({data: []});
         (OperatorConfigurationService.getCurrentShipmentConfiguration as jest.Mock).mockResolvedValue({data: {}});
         (ShipmentContentService.listNotes as jest.Mock).mockResolvedValue({data: []});
@@ -67,13 +67,13 @@ describe("Shipment details content", () => {
         renderDetails();
 
         const noteInput = await screen.findByLabelText(pl.shipments.dashboard.operatorNotes);
-        await waitFor(() => expect(ShipmentContentService.listNotes).toHaveBeenCalledWith(shipmentId));
+        await waitFor(() => expect(ShipmentContentService.listNotes).toHaveBeenCalledWith("MGR-10"));
         expect(screen.getByRole("button", {name: pl.shipments.actions.addNote})).toBeDisabled();
         fireEvent.change(noteInput, {target: {value: note.body}});
         fireEvent.click(screen.getByLabelText(pl.shipments.dashboard.internalNote));
         fireEvent.click(screen.getByRole("button", {name: pl.shipments.actions.addNote}));
 
-        await waitFor(() => expect(ShipmentContentService.addNote).toHaveBeenCalledWith(shipmentId, {
+        await waitFor(() => expect(ShipmentContentService.addNote).toHaveBeenCalledWith("MGR-10", {
             body: note.body, internal: true,
         }));
         expect(await screen.findByText(note.body)).toBeInTheDocument();
@@ -106,11 +106,11 @@ describe("Shipment details content", () => {
         (ShipmentContentService.addDocument as jest.Mock).mockResolvedValue({data: shipmentDocument});
         renderDetails();
 
-        await waitFor(() => expect(ShipmentContentService.listDocuments).toHaveBeenCalledWith(shipmentId));
+        await waitFor(() => expect(ShipmentContentService.listDocuments).toHaveBeenCalledWith("MGR-10"));
         const file = new File(["pdf"], shipmentDocument.filename, {type: "application/pdf"});
         fireEvent.change(screen.getByLabelText(pl.shipments.dashboard.addAttachment), {target: {files: [file]}});
 
-        await waitFor(() => expect(ShipmentContentService.addDocument).toHaveBeenCalledWith(shipmentId, file));
+        await waitFor(() => expect(ShipmentContentService.addDocument).toHaveBeenCalledWith("MGR-10", file));
         await waitFor(() => expect(screen.getByRole("tab", {name: new RegExp(pl.shipments.dashboard.workspace.documents)}))
             .toHaveAttribute("aria-selected", "true"));
         expect(screen.getAllByText(shipmentDocument.filename).length).toBeGreaterThan(0);
@@ -118,6 +118,6 @@ describe("Shipment details content", () => {
             name: `${pl.shipments.dashboard.downloadAttachment}: ${shipmentDocument.filename}`,
         })[0]);
         await waitFor(() => expect(ShipmentContentService.downloadDocument)
-            .toHaveBeenCalledWith(shipmentId, shipmentDocument));
+            .toHaveBeenCalledWith("MGR-10", shipmentDocument));
     });
 });

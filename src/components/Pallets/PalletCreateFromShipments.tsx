@@ -38,7 +38,7 @@ function PalletCreateFromShipments({onOpenTab}: PalletCreateFromShipmentsProps) 
         setCreating(true);
         setCreateError(null);
         try {
-            const response = await PalletService.createFromShipments(selected.map((shipment) => shipment.shipmentId));
+            const response = await PalletService.createFromShipments(selected.map((shipment) => shipment.trackingNumber));
             setCreatedPallet(response.data);
             setSelected([]);
             setReloadKey((current) => current + 1);

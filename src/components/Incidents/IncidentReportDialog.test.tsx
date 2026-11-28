@@ -12,7 +12,7 @@ jest.mock("../../hooks/IncidentService", () => ({
 const incidentService = IncidentService as jest.Mocked<typeof IncidentService>;
 
 const renderDialog = (onReported = jest.fn()) => {
-    render(<IncidentReportDialog open shipmentId="5748961476996084888" onClose={jest.fn()} onReported={onReported} />);
+    render(<IncidentReportDialog open trackingNumber="MGR-5748" onClose={jest.fn()} onReported={onReported} />);
     return onReported;
 };
 
@@ -31,7 +31,7 @@ describe("IncidentReportDialog", () => {
 
         await waitFor(() => expect(onReported).toHaveBeenCalledWith("7"));
         expect(incidentService.report).toHaveBeenCalledWith({
-            shipmentId: {value: "5748961476996084888"},
+            trackingNumber: "MGR-5748",
             category: "DAMAGED",
             severity: "CRITICAL",
             description: "Crushed box",

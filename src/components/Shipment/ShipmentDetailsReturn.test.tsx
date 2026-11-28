@@ -16,10 +16,10 @@ jest.mock("../../hooks/AuditLogService", () => ({
     default: {findByResource: () => Promise.resolve({data: {content: [], page: 0, size: 20, totalElements: 0}, status: 200})},
 }));
 jest.mock("../../hooks/ShipmentService", () => ({__esModule: true, default: {
-    getControlCenter: jest.fn(), getControlCenterByTrackingNumber: jest.fn(),
+    getControlCenterByTrackingNumber: jest.fn(),
 }}));
 jest.mock("../../hooks/DeliveryService", () => ({__esModule: true, default: {
-    getByShipmentId: jest.fn(),
+    getByTrackingNumber: jest.fn(),
 }}));
 jest.mock("../../hooks/DepartmentService", () => ({__esModule: true, default: {
     getAll: jest.fn().mockResolvedValue({data: []}),
@@ -81,9 +81,8 @@ const delivery = {
 
 const renderDetails = (byTracking: boolean) => render(
     <OperatorCapabilitiesContext.Provider value={{returnsStatus: "available"}}>
-        <MemoryRouter initialEntries={[byTracking ? "/shipments/tracking/MGR-10/edit" : `/shipments/${shipment.shipmentId.value}/edit`]}>
+        <MemoryRouter initialEntries={["/shipments/tracking/MGR-10/edit"]}>
             <Routes>
-                <Route path="/shipments/:shipmentId/edit" element={<ShipmentDetails />} />
                 <Route path="/shipments/tracking/:trackingNumber/edit" element={<ShipmentDetails />} />
                 <Route path="/returns/:returnId" element={<div>Return details destination</div>} />
             </Routes>
@@ -94,7 +93,7 @@ const renderDetails = (byTracking: boolean) => render(
 describe("ShipmentDetails return data from Manager", () => {
     beforeEach(() => {
         jest.clearAllMocks();
-        (DeliveryService.getByShipmentId as jest.Mock).mockRejectedValue({status: 404});
+        (DeliveryService.getByTrackingNumber as jest.Mock).mockRejectedValue({status: 404});
         (DepartmentService.getAll as jest.Mock).mockResolvedValue({data: []});
         (OperatorConfigurationService.getCurrentShipmentConfiguration as jest.Mock).mockResolvedValue({data: {}});
         (PickupPointService.getById as jest.Mock).mockResolvedValue({data: {code: "KS_1"}});
@@ -103,20 +102,20 @@ describe("ShipmentDetails return data from Manager", () => {
     });
 
     it.each([false, true])("uses the return in Manager's shipment response (tracking route: %s)", async (byTracking) => {
-        const lookup = (byTracking ? ShipmentService.getControlCenterByTrackingNumber : ShipmentService.getControlCenter) as jest.Mock;
+        const lookup = (byTracking ? ShipmentService.getControlCenterByTrackingNumber : ShipmentService.getControlCenterByTrackingNumber) as jest.Mock;
         lookup.mockResolvedValue({data: {shipment, routeLog: null, returnPackage}, status: 200});
         renderDetails(byTracking);
         const summary = await screen.findByRole("region", {name: pl.shipments.returnSummary.title});
         expect(within(summary).getByText(pl.returns.status.PROCESSING)).toBeInTheDocument();
         fireEvent.click(screen.getByRole("button", {name: pl.shipments.actions.operations}));
         expect(screen.getByRole("menuitem", {name: pl.shipments.actions.changeStatus})).toBeInTheDocument();
-        expect(lookup).toHaveBeenCalledWith(byTracking ? "MGR-10" : shipment.shipmentId.value);
+        expect(lookup).toHaveBeenCalledWith("MGR-10");
         fireEvent.click(within(summary).getByRole("button", {name: pl.shipments.returnSummary.open}));
         expect(screen.getByText("Return details destination")).toBeInTheDocument();
     });
 
     it("removes the panel when a refreshed Manager response has no return", async () => {
-        const lookup = ShipmentService.getControlCenter as jest.Mock;
+        const lookup = ShipmentService.getControlCenterByTrackingNumber as jest.Mock;
         lookup.mockResolvedValueOnce({data: {shipment, routeLog: null, returnPackage}, status: 200})
             .mockResolvedValueOnce({data: {shipment, routeLog: null, returnPackage: null}, status: 200});
         renderDetails(false);
@@ -130,7 +129,7 @@ describe("ShipmentDetails return data from Manager", () => {
 
     it("keeps the return above shipment details on every detail tab", async () => {
         const animationFrame = jest.spyOn(window, "requestAnimationFrame").mockReturnValue(0);
-        (ShipmentService.getControlCenter as jest.Mock).mockResolvedValue({
+        (ShipmentService.getControlCenterByTrackingNumber as jest.Mock).mockResolvedValue({
             data: {shipment, routeLog: null, returnPackage},
             status: 200,
         });
@@ -153,11 +152,11 @@ describe("ShipmentDetails return data from Manager", () => {
 
     it("displays the delivery pickup point code instead of its id", async () => {
         const deliveryPickupPointId = "c5afe577-8f66-464a-abaf-1d4369f0000";
-        (ShipmentService.getControlCenter as jest.Mock).mockResolvedValue({
+        (ShipmentService.getControlCenterByTrackingNumber as jest.Mock).mockResolvedValue({
             data: {shipment, routeLog: null, returnPackage: null},
             status: 200,
         });
-        (DeliveryService.getByShipmentId as jest.Mock).mockResolvedValue({
+        (DeliveryService.getByTrackingNumber as jest.Mock).mockResolvedValue({
             data: {...delivery, method: "PICKUP_POINT", deliveryPickupPointId},
             status: 200,
         });
@@ -170,11 +169,11 @@ describe("ShipmentDetails return data from Manager", () => {
     });
 
     it("shows delivery information in the shipment overview", async () => {
-        (ShipmentService.getControlCenter as jest.Mock).mockResolvedValue({
+        (ShipmentService.getControlCenterByTrackingNumber as jest.Mock).mockResolvedValue({
             data: {shipment, routeLog: null, returnPackage: null},
             status: 200,
         });
-        (DeliveryService.getByShipmentId as jest.Mock).mockResolvedValue({data: delivery, status: 200});
+        (DeliveryService.getByTrackingNumber as jest.Mock).mockResolvedValue({data: delivery, status: 200});
 
         renderDetails(false);
 
@@ -187,11 +186,11 @@ describe("ShipmentDetails return data from Manager", () => {
         expect(await screen.findByText(pl.deliveries.attemptsDialogTitle)).toBeInTheDocument();
         expect(screen.getByText("Przekazano kurierowi")).toBeInTheDocument();
         expect(screen.getByText(pl.deliveries.stepNumberLabel + " 1")).toBeInTheDocument();
-        expect(DeliveryService.getByShipmentId).toHaveBeenCalledWith(shipment.shipmentId.value);
+        expect(DeliveryService.getByTrackingNumber).toHaveBeenCalledWith("MGR-10");
     });
 
     it("renders the complete backend-ready workspace and keeps shipment operations in the dropdown", async () => {
-        (ShipmentService.getControlCenter as jest.Mock).mockResolvedValue({
+        (ShipmentService.getControlCenterByTrackingNumber as jest.Mock).mockResolvedValue({
             data: {shipment, routeLog: null, returnPackage: null},
             status: 200,
         });

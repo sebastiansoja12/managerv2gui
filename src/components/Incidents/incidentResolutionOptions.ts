@@ -28,10 +28,10 @@ type ResolutionRule = Omit<IncidentResolutionOption, "recommended"> & {
     allowedStatuses: ShipmentStatusDto[] | "ALL";
 };
 
-const NOT_FINISHED: ShipmentStatusDto[] = ["PLANNED", "CREATED", "PREPARED", "COLLECTED", "ACCEPTED", "REROUTE", "SENT", "HANDOVER", "UNDELIVERABLE", "REDIRECT"];
+const NOT_FINISHED: ShipmentStatusDto[] = ["PLANNED", "CREATED", "PREPARED", "COLLECTED", "ACCEPTED", "REROUTE", "SENT", "OUT_FOR_DELIVERY", "HANDOVER", "UNDELIVERABLE", "REDIRECT"];
 const LOSABLE: ShipmentStatusDto[] = [...NOT_FINISHED, "RETURN"];
-const RETURNABLE: ShipmentStatusDto[] = ["COLLECTED", "ACCEPTED", "SENT", "HANDOVER", "UNDELIVERABLE", "DELIVERY"];
-const IN_TRANSIT: ShipmentStatusDto[] = ["COLLECTED", "ACCEPTED", "SENT", "HANDOVER", "UNDELIVERABLE", "REROUTE", "REDIRECT"];
+const RETURNABLE: ShipmentStatusDto[] = ["COLLECTED", "ACCEPTED", "SENT", "OUT_FOR_DELIVERY", "HANDOVER", "UNDELIVERABLE", "DELIVERY"];
+const IN_TRANSIT: ShipmentStatusDto[] = ["COLLECTED", "ACCEPTED", "SENT", "OUT_FOR_DELIVERY", "HANDOVER", "UNDELIVERABLE", "REROUTE", "REDIRECT"];
 
 const recordOnly = (resolution: IncidentResolution, group: IncidentResolutionGroup, noteRequired: boolean): ResolutionRule => ({
     resolution, group, noteRequired, irreversible: false, shipmentAction: false, opensShipment: false, repackaging: false,

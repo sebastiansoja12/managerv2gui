@@ -33,6 +33,7 @@ import pl from "../../i18n/translate";
 import {PickupPointSummary} from "../PickupPoints/model/PickupPoint";
 import ShipmentDeliveryPointMapDialog from "./ShipmentDeliveryPointMapDialog";
 import ShipmentPostalCodeField from "./ShipmentPostalCodeField";
+import {useOperatorCapabilities} from "../AppShell/OperatorCapabilitiesContext";
 import {emitOnboardingEvent} from "../Onboarding/onboardingEvents";
 import "./styles/shipments.css";
 
@@ -116,6 +117,8 @@ const ShipmentCreate: React.FC = () => {
     const [weightUnit, setWeightUnit] = useState<WeightUnitDto>(similarShipment?.weight?.unit || "KG");
     const [contentDescription, setContentDescription] = useState<string>(similarShipment?.contentDescription || "");
     const [customerReference, setCustomerReference] = useState<string>(similarShipment?.customerReference || "");
+    const [buyerTaxId, setBuyerTaxId] = useState<string>("");
+    const {paymentsStatus} = useOperatorCapabilities();
     const [declaredValueAmount, setDeclaredValueAmount] = useState<string>(
         similarShipment?.declaredValue?.amount?.toString() || "",
     );
@@ -240,6 +243,7 @@ const ShipmentCreate: React.FC = () => {
             unit: weightUnit,
         },
         ...(customerReference.trim() ? {customerReference: customerReference.trim()} : {}),
+        ...(paymentsStatus === "available" && buyerTaxId.trim() ? {buyerTaxId: buyerTaxId.trim()} : {}),
         ...(contentDescription.trim() ? {contentDescription: contentDescription.trim()} : {}),
         ...(declaredValueAmount.trim() ? {
             declaredValue: {amount: Number(declaredValueAmount), currency: declaredValueCurrency},
@@ -314,7 +318,6 @@ const ShipmentCreate: React.FC = () => {
             setNotice({
                 severity: "success",
                 message: shipmentTranslations.messages.createSuccess
-                    .replace("{shipmentId}", String(response.data.shipmentId))
                     .replace("{trackingNumber}", String(response.data.trackingNumber)),
             });
             resetForm();
@@ -392,6 +395,9 @@ const ShipmentCreate: React.FC = () => {
                         })}
                         {textField(shipmentTranslations.form.fields.contentDescription, contentDescription, setContentDescription)}
                         {textField(shipmentTranslations.form.fields.customerReference, customerReference, setCustomerReference)}
+                        {paymentsStatus === "available"
+                            ? textField(shipmentTranslations.form.fields.buyerTaxId, buyerTaxId, setBuyerTaxId)
+                            : null}
                         {textField(shipmentTranslations.form.fields.declaredValue, declaredValueAmount, setDeclaredValueAmount, "number")}
                         {textField(shipmentTranslations.form.fields.declaredValueCurrency, declaredValueCurrency, setDeclaredValueCurrency)}
                         {selectField(shipmentTranslations.form.fields.priority, shipmentPriority, shipmentPriorities, setShipmentPriority, (option) => shipmentTranslations.priority[option])}

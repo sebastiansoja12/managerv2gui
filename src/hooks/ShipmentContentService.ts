@@ -4,24 +4,26 @@ import http from "../http-common";
 
 const client = new BackendClient(http);
 
-const listNotes = (shipmentId: string) => client.get<ShipmentNote[]>(`/shipments/${shipmentId}/notes`);
+const contentPath = (trackingNumber: string) => `/shipments/tracking-numbers/${encodeURIComponent(trackingNumber)}`;
 
-const addNote = (shipmentId: string, note: CreateShipmentNote) =>
-    client.post<CreateShipmentNote, ShipmentNote>(`/shipments/${shipmentId}/notes`, note);
+const listNotes = (trackingNumber: string) => client.get<ShipmentNote[]>(`${contentPath(trackingNumber)}/notes`);
 
-const listDocuments = (shipmentId: string) => client.get<ShipmentDocument[]>(`/shipments/${shipmentId}/documents`);
+const addNote = (trackingNumber: string, note: CreateShipmentNote) =>
+    client.post<CreateShipmentNote, ShipmentNote>(`${contentPath(trackingNumber)}/notes`, note);
 
-const addDocument = (shipmentId: string, file: File) => {
+const listDocuments = (trackingNumber: string) => client.get<ShipmentDocument[]>(`${contentPath(trackingNumber)}/documents`);
+
+const addDocument = (trackingNumber: string, file: File) => {
     const formData = new FormData();
     formData.append("file", file);
-    return client.post<FormData, ShipmentDocument>(`/shipments/${shipmentId}/documents`, formData, {
+    return client.post<FormData, ShipmentDocument>(`${contentPath(trackingNumber)}/documents`, formData, {
         headers: {"Content-Type": "multipart/form-data"},
     });
 };
 
-const downloadDocument = async (shipmentId: string, document: ShipmentDocument) => {
+const downloadDocument = async (trackingNumber: string, document: ShipmentDocument) => {
     const response = await http.get<Blob>(
-        `/shipments/${shipmentId}/documents/${document.documentId}/download`,
+        `${contentPath(trackingNumber)}/documents/${document.documentId}/download`,
         {responseType: "blob"},
     );
     const objectUrl = URL.createObjectURL(response.data);

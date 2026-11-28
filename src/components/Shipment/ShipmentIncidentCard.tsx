@@ -8,18 +8,18 @@ import {formatIncidentDateTime, severityColor, statusColor} from "../Incidents/i
 import {ShipmentStatusDto} from "./dto/ShipmentDto";
 
 type ShipmentIncidentCardProps = {
-    shipmentId: string;
+    trackingNumber: string;
     shipmentStatus: ShipmentStatusDto;
     reloadKey: number;
     onOpenIncident: (incidentId: string) => void;
 };
 
-const ShipmentIncidentCard: React.FC<ShipmentIncidentCardProps> = ({shipmentId, shipmentStatus, reloadKey, onOpenIncident}) => {
+const ShipmentIncidentCard: React.FC<ShipmentIncidentCardProps> = ({trackingNumber, shipmentStatus, reloadKey, onOpenIncident}) => {
     const [incidents, setIncidents] = useState<IncidentDto[]>([]);
 
     useEffect(() => {
         let active = true;
-        IncidentService.findByShipment(shipmentId)
+        IncidentService.findByShipment(trackingNumber)
             .then((response) => {
                 if (active) {
                     setIncidents(response.data.incidents);
@@ -33,7 +33,7 @@ const ShipmentIncidentCard: React.FC<ShipmentIncidentCardProps> = ({shipmentId, 
         return () => {
             active = false;
         };
-    }, [shipmentId, reloadKey]);
+    }, [trackingNumber, reloadKey]);
 
     const activeIncidents = incidents.filter((incident) => incident.status !== "RESOLVED");
     const resolvedIncidents = incidents.filter((incident) => incident.status === "RESOLVED");

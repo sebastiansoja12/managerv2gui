@@ -18,9 +18,11 @@ describe("getConfiguredDraftShipmentStatus", () => {
     it("keeps one configured draft status and all regular shipment statuses", () => {
         expect(getConfiguredShipmentStatuses("PREPARED")).toEqual([
             "PREPARED",
+            "COLLECTED",
             "ACCEPTED",
             "REROUTE",
             "SENT",
+            "OUT_FOR_DELIVERY",
             "HANDOVER",
             "DELIVERY",
             "RETURN",

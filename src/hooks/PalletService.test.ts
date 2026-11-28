@@ -25,13 +25,13 @@ describe("PalletService", () => {
         });
     });
 
-    it("creates a pallet from shipment identifiers kept as strings", async () => {
-        await PalletService.createFromShipments(["9007199254740993"]);
+    it("creates a pallet from shipment tracking numbers", async () => {
+        await PalletService.createFromShipments(["MGR-1"]);
 
         expect(mockManagerRequest).toHaveBeenCalledWith({
             method: "POST",
             url: "/pallets/shipments",
-            data: {shipmentIds: ["9007199254740993"]},
+            data: {trackingNumbers: ["MGR-1"]},
         });
     });
 

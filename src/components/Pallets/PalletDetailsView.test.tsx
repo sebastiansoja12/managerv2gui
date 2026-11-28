@@ -20,7 +20,7 @@ jest.mock("../../hooks/PalletService", () => ({
     savePalletDocument: jest.fn(),
     default: {getByTrackingNumber: jest.fn(), addShipments: jest.fn(), removeShipment: jest.fn(), setMaxWeight: jest.fn(), getHistory: jest.fn(), assignCarrier: jest.fn(), changeStatus: jest.fn(), getDocument: jest.fn(), update: jest.fn(), changeDepartments: jest.fn(), scan: jest.fn(), cancel: jest.fn(), revertLoading: jest.fn(), unload: jest.fn()},
 }));
-jest.mock("../../hooks/ShipmentService", () => ({__esModule: true, default: {getControlCenter: jest.fn(), getByTrackingNumber: jest.fn(), search: jest.fn()}}));
+jest.mock("../../hooks/ShipmentService", () => ({__esModule: true, default: {getControlCenterByTrackingNumber: jest.fn(), getByTrackingNumber: jest.fn(), search: jest.fn()}}));
 jest.mock("../../hooks/DeliveryService", () => ({__esModule: true, default: {getByPalletId: jest.fn()}}));
 jest.mock("../../hooks/CarrierService", () => ({__esModule: true, default: {findAll: jest.fn(), create: jest.fn(), addDriver: jest.fn(), addVehicle: jest.fn()}}));
 jest.mock("../../hooks/DepartmentService", () => ({__esModule: true, default: {getAll: jest.fn()}}));
@@ -37,6 +37,7 @@ const pallet = {
     palletStatus: "READY",
     storageStatus: "UNLOCKED",
     shipmentIds: ["9007199254740993"],
+    shipmentTrackingNumbers: ["FTM-1"],
     empty: false,
     loadable: true,
     grossWeight: 120,
@@ -74,7 +75,7 @@ describe("PalletDetailsView", () => {
             {eventType: "CREATED", palletStatus: "CREATED", occurredAt: "2026-10-17T10:00:00Z", userId: 3, username: "warehouse.user", departmentId: 10, details: null},
             {eventType: "SHIPMENTS_ADDED", palletStatus: "READY", occurredAt: "2026-10-17T10:05:00Z", userId: 3, username: "warehouse.user", departmentId: 10, details: "9007199254740993"},
         ]} as never);
-        shipmentService.getControlCenter.mockResolvedValue({status: 200, data: {
+        shipmentService.getControlCenterByTrackingNumber.mockResolvedValue({status: 200, data: {
             shipment: {
                 shipmentId: {value: "9007199254740993"},
                 trackingNumber: {value: "FTM-1"},
@@ -100,11 +101,10 @@ describe("PalletDetailsView", () => {
         expect(screen.getByText(pl.pallets.history.events.CREATED)).toBeInTheDocument();
         expect(screen.getAllByText("warehouse.user")).toHaveLength(2);
         expect(palletService.getHistory).toHaveBeenCalledWith("pallet-1");
-        expect(shipmentService.getControlCenter).toHaveBeenCalledWith("9007199254740993");
+        expect(shipmentService.getControlCenterByTrackingNumber).toHaveBeenCalledWith("FTM-1");
     });
 
     it("adds a shipment by tracking number", async () => {
-        shipmentService.getByTrackingNumber.mockResolvedValue({status: 200, data: {shipmentId: {value: "77"}}} as never);
         palletService.addShipments.mockResolvedValue({status: 200, data: {...pallet, shipmentIds: ["9007199254740993", "77"]}} as never);
         renderView();
         await screen.findAllByText("FTM-1");
@@ -112,7 +112,7 @@ describe("PalletDetailsView", () => {
         fireEvent.change(screen.getByLabelText(pl.pallets.details.items.inputLabel), {target: {value: "FTM-2"}});
         fireEvent.click(screen.getByRole("button", {name: pl.pallets.details.items.add}));
 
-        await waitFor(() => expect(palletService.addShipments).toHaveBeenCalledWith("pallet-1", ["77"]));
+        await waitFor(() => expect(palletService.addShipments).toHaveBeenCalledWith("pallet-1", ["FTM-2"]));
     });
 
     it("shows max weight as read-only once it is set", async () => {
@@ -164,10 +164,10 @@ describe("PalletDetailsView", () => {
     });
 
     it("adds shipments selected from the list", async () => {
-        shipmentService.search.mockResolvedValue({status: 200, data: [
+        shipmentService.search.mockResolvedValue({status: 200, data: {content: [
             {shipmentId: {value: "9007199254740993"}, trackingNumber: {value: "FTM-1"}, shipmentStatus: "CREATED", recipient: {}},
             {shipmentId: {value: "88"}, trackingNumber: {value: "FTM-88"}, shipmentStatus: "PREPARED", recipient: {}},
-        ]} as never);
+        ]}} as never);
         palletService.addShipments.mockResolvedValue({status: 200, data: {...pallet, shipmentIds: ["9007199254740993", "88"]}} as never);
         renderView();
         await screen.findAllByText("FTM-1");
@@ -179,7 +179,7 @@ describe("PalletDetailsView", () => {
         fireEvent.click(within(dialog).getByLabelText(pl.pallets.createFromShipments.selectShipment.replace("{trackingNumber}", "FTM-88")));
         fireEvent.click(within(dialog).getByRole("button", {name: pl.pallets.details.addFromList.submit.replace("{count}", "1")}));
 
-        await waitFor(() => expect(palletService.addShipments).toHaveBeenCalledWith("pallet-1", ["88"]));
+        await waitFor(() => expect(palletService.addShipments).toHaveBeenCalledWith("pallet-1", ["FTM-88"]));
         expect(await screen.findByText(pl.pallets.details.addFromList.added.replace("{count}", "1"))).toBeInTheDocument();
     });
 

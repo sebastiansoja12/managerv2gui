@@ -73,7 +73,7 @@ export type IncidentFilters = {
 };
 
 export type ReportIncidentRequest = {
-    shipmentId: ShipmentIdDto;
+    trackingNumber: string;
     category: IncidentCategory;
     severity: IncidentSeverity;
     description: string | null;

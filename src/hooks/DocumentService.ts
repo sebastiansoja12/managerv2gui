@@ -9,8 +9,8 @@ export type ShipmentDocumentFile = {
 };
 
 const documentConfig: Record<ShipmentDocument, {endpoint: string; fallbackExtension: string}> = {
-    qr: {endpoint: "/qrcodes", fallbackExtension: "pdf"},
-    excel: {endpoint: "/csv", fallbackExtension: "csv"},
+    qr: {endpoint: "/qrcodes/tracking-numbers", fallbackExtension: "pdf"},
+    excel: {endpoint: "/csv/tracking-numbers", fallbackExtension: "csv"},
 };
 
 const filenameFromDisposition = (contentDisposition?: string) => {
@@ -47,23 +47,23 @@ const saveFile = ({blob, filename}: ShipmentDocumentFile) => {
     window.setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
 };
 
-const getShipmentDocument = async (shipmentId: string, documentType: ShipmentDocument) => {
+const getShipmentDocument = async (trackingNumber: string, documentType: ShipmentDocument) => {
     const {endpoint, fallbackExtension} = documentConfig[documentType];
-    const response = await http.get<Blob>(`${endpoint}/${shipmentId}`, {responseType: "blob"});
+    const response = await http.get<Blob>(`${endpoint}/${encodeURIComponent(trackingNumber)}`, {responseType: "blob"});
     if (documentType === "qr" && response.data.type !== "application/pdf") {
         response.data = new Blob([response.data], {type: "application/pdf"});
     }
-    return responseToFile(response, `shipment-${shipmentId}.${fallbackExtension}`);
+    return responseToFile(response, `shipment-${trackingNumber}.${fallbackExtension}`);
 };
 
-const downloadShipmentDocument = async (shipmentId: string, documentType: ShipmentDocument) => {
-    saveFile(await getShipmentDocument(shipmentId, documentType));
+const downloadShipmentDocument = async (trackingNumber: string, documentType: ShipmentDocument) => {
+    saveFile(await getShipmentDocument(trackingNumber, documentType));
 };
 
 const DocumentService = {
-    getQrLabel: (shipmentId: string) => getShipmentDocument(shipmentId, "qr"),
-    downloadQrLabel: (shipmentId: string) => downloadShipmentDocument(shipmentId, "qr"),
-    exportToExcel: (shipmentId: string) => downloadShipmentDocument(shipmentId, "excel"),
+    getQrLabel: (trackingNumber: string) => getShipmentDocument(trackingNumber, "qr"),
+    downloadQrLabel: (trackingNumber: string) => downloadShipmentDocument(trackingNumber, "qr"),
+    exportToExcel: (trackingNumber: string) => downloadShipmentDocument(trackingNumber, "excel"),
 };
 
 export default DocumentService;

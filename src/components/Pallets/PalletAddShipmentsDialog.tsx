@@ -41,7 +41,7 @@ function PalletAddShipmentsDialog({open, pallet, onClose, onAdded}: PalletAddShi
         setError(null);
         try {
             const response = await PalletService.addShipments(pallet.palletId,
-                selected.map((shipment) => shipment.shipmentId));
+                selected.map((shipment) => shipment.trackingNumber));
             onAdded(response.data, selected.length);
         } catch (addError) {
             setError(palletErrorMessage(addError, translations.error));

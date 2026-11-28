@@ -77,8 +77,11 @@ type PalletConfirmation = {
     onConfirm: () => void;
 };
 
+const palletTrackingNumbers = (pallet: PalletDto) => (pallet.shipmentTrackingNumbers || [])
+    .filter((trackingNumber): trackingNumber is string => Boolean(trackingNumber));
+
 type PalletItem = {
-    shipmentId: string;
+    trackingNumber: string;
     shipment: ShipmentDto | null;
     details: ShipmentDetailsDto | null;
     error: string | null;
@@ -170,7 +173,7 @@ function PalletDetailsView({onOpenTab}: PalletDetailsViewProps) {
             .catch(() => setDepartments([]));
     }, []);
 
-    const shipmentIdsKey = pallet ? pallet.shipmentIds.map(String).join(",") : "";
+    const shipmentIdsKey = pallet ? palletTrackingNumbers(pallet).join(",") : "";
 
     useEffect(() => {
         if (!pallet) {
@@ -178,16 +181,16 @@ function PalletDetailsView({onOpenTab}: PalletDetailsViewProps) {
             return;
         }
         let active = true;
-        const shipmentIds = pallet.shipmentIds.map(String);
+        const trackingNumbers = palletTrackingNumbers(pallet);
         setItemsLoading(true);
-        Promise.allSettled(shipmentIds.map((shipmentId) => ShipmentService.getControlCenter(shipmentId)))
+        Promise.allSettled(trackingNumbers.map((trackingNumber) => ShipmentService.getControlCenterByTrackingNumber(trackingNumber)))
             .then((results) => {
                 if (!active) {
                     return;
                 }
                 setItems(results.map((result, index) => result.status === "fulfilled"
-                    ? {shipmentId: shipmentIds[index], shipment: result.value.data.shipment, details: result.value.data, error: null}
-                    : {shipmentId: shipmentIds[index], shipment: null, details: null, error: translations.items.loadError}));
+                    ? {trackingNumber: trackingNumbers[index], shipment: result.value.data.shipment, details: result.value.data, error: null}
+                    : {trackingNumber: trackingNumbers[index], shipment: null, details: null, error: translations.items.loadError}));
             })
             .finally(() => active && setItemsLoading(false));
         return () => {
@@ -269,9 +272,7 @@ function PalletDetailsView({onOpenTab}: PalletDetailsViewProps) {
             return;
         }
         runAction(async () => {
-            const shipment = await ShipmentService.getByTrackingNumber(shipmentNumber);
-            const shipmentId = String(shipment.data.shipmentId.value);
-            const response = await PalletService.addShipments(pallet.palletId, [shipmentId]);
+            const response = await PalletService.addShipments(pallet.palletId, [shipmentNumber]);
             setNewShipmentNumber("");
             return response.data;
         }, translations.items.added.replace("{trackingNumber}", shipmentNumber));
@@ -281,8 +282,8 @@ function PalletDetailsView({onOpenTab}: PalletDetailsViewProps) {
         if (!pallet) {
             return;
         }
-        runAction(async () => (await PalletService.removeShipment(pallet.palletId, item.shipmentId)).data,
-            translations.items.removed.replace("{trackingNumber}", item.shipment?.trackingNumber?.value || item.shipmentId));
+        runAction(async () => (await PalletService.removeShipment(pallet.palletId, item.trackingNumber)).data,
+            translations.items.removed.replace("{trackingNumber}", item.trackingNumber));
     };
 
     const loadPalletOnTruck = () => {
@@ -547,7 +548,7 @@ function PalletDetailsView({onOpenTab}: PalletDetailsViewProps) {
                                     ) : items.length ? items.map((item) => {
                                         const itemTrackingNumber = item.shipment?.trackingNumber?.value;
                                         return (
-                                            <tr key={item.shipmentId}>
+                                            <tr key={item.trackingNumber}>
                                                 <td className="pallet-code">
                                                     {itemTrackingNumber && onOpenTab ? (
                                                         <button
@@ -560,7 +561,7 @@ function PalletDetailsView({onOpenTab}: PalletDetailsViewProps) {
                                                         >
                                                             {itemTrackingNumber}
                                                         </button>
-                                                    ) : itemTrackingNumber || item.shipmentId}
+                                                    ) : itemTrackingNumber || item.trackingNumber}
                                                 </td>
                                                 <td>{item.shipment ? pl.shipments.status[item.shipment.shipmentStatus] : item.error}</td>
                                                 <td>{item.shipment
@@ -570,10 +571,10 @@ function PalletDetailsView({onOpenTab}: PalletDetailsViewProps) {
                                                 {editable ? (
                                                     <td className="pallet-actions-cell">
                                                         <IconButton
-                                                            aria-label={translations.items.remove.replace("{trackingNumber}", itemTrackingNumber || item.shipmentId)}
+                                                            aria-label={translations.items.remove.replace("{trackingNumber}", itemTrackingNumber || item.trackingNumber)}
                                                             disabled={busy}
                                                             size="small"
-                                                            title={translations.items.remove.replace("{trackingNumber}", itemTrackingNumber || item.shipmentId)}
+                                                            title={translations.items.remove.replace("{trackingNumber}", itemTrackingNumber || item.trackingNumber)}
                                                             onClick={() => removeShipment(item)}
                                                         >
                                                             <DeleteOutline fontSize="small" />

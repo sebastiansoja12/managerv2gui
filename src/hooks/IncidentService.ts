@@ -25,8 +25,8 @@ const IncidentService = {
             size,
         },
     }),
-    findByShipment: (shipmentId: string) => client.get<IncidentPageDto>("/incidents", {
-        params: {shipmentId, size: 20},
+    findByShipment: (trackingNumber: string) => client.get<IncidentPageDto>("/incidents", {
+        params: {trackingNumber, size: 20},
     }),
     statistics: () => client.get<IncidentStatisticsDto>("/incidents/statistics"),
     get: (incidentId: number | string) => client.get<IncidentDto>(path(incidentId)),

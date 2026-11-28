@@ -29,6 +29,7 @@ export type Delivery = {
     targetType: string;
     targetId: string;
     shipmentId: string | null;
+    trackingNumber?: string | null;
     type: string;
     deliveryStatus: string | null;
     lifecycleStatus: string;
@@ -78,6 +79,7 @@ export type DeliveryHistoryEntry = {
 export type DeliveryListItem = {
     id: string;
     shipmentId: string | null;
+    trackingNumber?: string | null;
     targetType: string;
     targetId: string;
     type: string;

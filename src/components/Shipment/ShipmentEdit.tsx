@@ -78,7 +78,7 @@ const formatPrice = (shipment?: ShipmentDto | null) => {
 
 const ShipmentEdit: React.FC = () => {
     const navigate = useNavigate();
-    const {shipmentId, trackingNumber} = useParams();
+    const {trackingNumber} = useParams();
     const [shipment, setShipment] = useState<ShipmentDto | null>(null);
     const [status, setStatus] = useState<ShipmentStatusDto>("CREATED");
     const [sender, setSender] = useState<PersonApi>({...emptyPerson});
@@ -100,7 +100,6 @@ const ShipmentEdit: React.FC = () => {
     const [personDraft, setPersonDraft] = useState<PersonApi>({...emptyPerson});
     const [notice, setNotice] = useState<Notice | null>(null);
 
-    const validShipmentId = Boolean(shipmentId && /^\d+$/.test(shipmentId) && !/^0+$/.test(shipmentId));
     const decodedTrackingNumber = trackingNumber ? decodeURIComponent(trackingNumber) : "";
     const personDialogSource = personDialogType === "SENDER" ? shipment?.sender : shipment?.recipient;
     const personDialogChanged = personDialogType ? !personsEqual(personDialogSource, personDraft) : false;
@@ -145,7 +144,7 @@ const ShipmentEdit: React.FC = () => {
     };
 
     const loadShipment = async () => {
-        if (!decodedTrackingNumber && !validShipmentId) {
+        if (!decodedTrackingNumber) {
             setLoading(false);
             setNotice({severity: "error", message: pl.shipments.messages.invalidTrackingNumber});
             return;
@@ -153,9 +152,7 @@ const ShipmentEdit: React.FC = () => {
 
         setLoading(true);
         try {
-            const response = decodedTrackingNumber
-                ? await ShipmentService.getByTrackingNumber(decodedTrackingNumber)
-                : await ShipmentService.get(shipmentId || "");
+            const response = await ShipmentService.getByTrackingNumber(decodedTrackingNumber);
             applyShipment(response.data);
         } catch (error) {
             showError(error, pl.shipments.messages.loadError);
@@ -167,7 +164,7 @@ const ShipmentEdit: React.FC = () => {
     useEffect(() => {
         loadShipment();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [shipmentId, trackingNumber]);
+    }, [trackingNumber]);
 
     const updatePersonDraftField = (
         field: keyof PersonApi,
@@ -225,15 +222,10 @@ const ShipmentEdit: React.FC = () => {
                 };
                 await ShipmentService.update(request);
             } else if (status !== shipment.shipmentStatus) {
-                await ShipmentService.updateStatus({
-                    shipmentId: shipment.shipmentId,
-                    shipmentStatus: status,
-                });
+                await ShipmentService.updateStatus(shipment.trackingNumber.value, status);
             }
 
-            const response = shipment.trackingNumber?.value
-                ? await ShipmentService.getByTrackingNumber(shipment.trackingNumber.value)
-                : await ShipmentService.get(shipment.shipmentId.value);
+            const response = await ShipmentService.getByTrackingNumber(shipment.trackingNumber.value);
             applyShipment(response.data);
             setNotice({
                 severity: "success",
@@ -260,13 +252,11 @@ const ShipmentEdit: React.FC = () => {
         setSavingPersonType(personType);
         try {
             if (personType === "SENDER") {
-                await ShipmentService.updateSender(shipment.shipmentId.value, personDraft);
+                await ShipmentService.updateSender(shipment.trackingNumber.value, personDraft);
             } else {
-                await ShipmentService.updateRecipient(shipment.shipmentId.value, personDraft);
+                await ShipmentService.updateRecipient(shipment.trackingNumber.value, personDraft);
             }
-            const response = shipment.trackingNumber?.value
-                ? await ShipmentService.getByTrackingNumber(shipment.trackingNumber.value)
-                : await ShipmentService.get(shipment.shipmentId.value);
+            const response = await ShipmentService.getByTrackingNumber(shipment.trackingNumber.value);
             applyShipment(response.data);
             setNotice({
                 severity: "success",

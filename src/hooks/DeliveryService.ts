@@ -37,8 +37,8 @@ const getByDepartment = (departmentId: number | string, offset: number, limit: n
 
 const get = (deliveryId: string) => client.get<Delivery>(`/deliveries/${encodeURIComponent(deliveryId)}`);
 
-const getByShipmentId = (shipmentId: string) =>
-    client.get<Delivery>(`/deliveries/by-shipment/${encodeURIComponent(shipmentId)}`);
+const getByTrackingNumber = (trackingNumber: string) =>
+    client.get<Delivery>(`/deliveries/by-tracking-number/${encodeURIComponent(trackingNumber)}`);
 
 const getByPalletId = (palletId: string) =>
     client.get<Delivery>(`/deliveries/by-pallet/${encodeURIComponent(palletId)}`);
@@ -96,7 +96,7 @@ const DeliveryService = {
     query,
     getByDepartment,
     get,
-    getByShipmentId,
+    getByTrackingNumber,
     getByPalletId,
     getRelated,
     getHistory,
