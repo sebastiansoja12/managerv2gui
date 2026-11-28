@@ -6,7 +6,7 @@ export type ShipmentServiceLevelApi = "ECONOMY" | "STANDARD" | "EXPRESS";
 
 export type TrackingNumberSourceApi = "SEQUENCE" | "SHIPMENT_ID" | "RANDOM";
 
-export type TrackingNumberPrefixModeApi = "CUSTOM" | "DEPARTMENT_CODE" | "NONE";
+export type TrackingNumberPrefixModeApi = "CUSTOM" | "DEPARTMENT_CODE" | "DESTINATION_DEPARTMENT_CODE" | "NONE";
 
 export type TrackingNumberDateFormatApi = "YYYYMMDD" | "YYMMDD" | "YYYYMM";
 
@@ -93,6 +93,13 @@ export type ShipmentPaymentConfigurationApi = {
     maxCashOnDeliveryAmount: number;
     cashOnDeliveryPaymentMethod: CashOnDeliveryPaymentMethodApi;
     requireInsuranceAboveValue: number;
+    paymentDeadlineHours?: number | null;
+    paymentsEnabled?: boolean | null;
+    billingStreet?: string | null;
+    billingPostalCode?: string | null;
+    billingCity?: string | null;
+    billingCountryCode?: string | null;
+    bankAccount?: string | null;
 };
 
 export type ShipmentSlaConfigurationApi = {
