@@ -1027,3 +1027,117 @@
 .App .top-nav-shell .top-nav-scan input.top-nav-tracking-input[type="search"] {
     font-size: 0.92rem;
 }
+
+/* Superadmin department switcher in the bar. */
+.top-nav-department-control {
+    position: relative;
+}
+
+.top-nav-department-trigger {
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.top-nav-department-trigger:hover,
+.top-nav-department-trigger[aria-expanded="true"] {
+    background: var(--surface);
+    border-color: var(--border-strong);
+}
+
+.top-nav-department-trigger.top-nav-department-acting {
+    border-color: var(--warning);
+}
+
+.top-nav-department .top-nav-department-chevron {
+    font-size: 0.95rem;
+    margin-right: -4px;
+    transition: transform 150ms ease;
+}
+
+.top-nav-department-trigger[aria-expanded="true"] .top-nav-department-chevron {
+    transform: rotate(180deg);
+}
+
+.top-nav-department-menu {
+    min-width: 260px;
+}
+
+.top-nav-department-search {
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted-foreground);
+    display: flex;
+    gap: 6px;
+    margin: 0 0 4px;
+    padding: 0 8px;
+}
+
+.top-nav-department-search:focus-within {
+    border-color: var(--primary);
+}
+
+.top-nav-department-search input {
+    background: transparent;
+    border: 0;
+    color: var(--foreground);
+    flex: 1 1 auto;
+    font: inherit;
+    font-size: 0.82rem;
+    height: 32px;
+    min-width: 0;
+    outline: none;
+}
+
+.top-nav-department-list {
+    display: grid;
+    gap: 2px;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.top-nav-department-option strong {
+    font-family: var(--font-mono);
+    min-width: 44px;
+}
+
+.top-nav-department-option small {
+    color: var(--muted-foreground);
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.top-nav-department-option.is-selected {
+    color: var(--primary);
+}
+
+.top-nav-department-reset {
+    color: var(--warning);
+}
+
+.top-nav-dropdown-item:disabled {
+    cursor: wait;
+    opacity: 0.6;
+}
+
+.top-nav-department-hint {
+    color: var(--muted-foreground);
+    font-size: 0.78rem;
+    padding: 8px 10px;
+}
+
+.top-nav-department-error {
+    color: var(--danger);
+    font-size: 0.74rem;
+    padding: 4px 8px 0;
+}
+
+@media (max-width: 1060px) {
+    .top-nav-department-control {
+        display: none;
+    }
+}

@@ -1,23 +1,25 @@
 import React from 'react';
 import {
     AccountBalance,
+    AccountTree,
     Add,
     AdminPanelSettings,
     Analytics,
-    AccountTree,
     ArchiveOutlined,
+    AttachMoney,
     Block,
     ChatBubbleOutline,
     ChevronRight,
     Dashboard,
     DevicesOther,
     ExpandMore,
+    FileDownload,
     InfoOutlined,
     Inventory2,
-    Logout,
     LocalOffer,
     LocalShipping,
     LocationOn,
+    Logout,
     Loop,
     Person,
     QrCodeScanner,
@@ -27,6 +29,7 @@ import {
     Settings,
     SettingsSuggest,
     ShoppingCart,
+    Storefront,
     SupportAgent,
     TaskAlt,
     UnarchiveOutlined,
@@ -34,9 +37,10 @@ import {
     Warehouse,
     WarehouseRounded,
 } from "components/ui/icons";
-import {isPathAllowedForProfile, isReturnPath, operationalProfiles as allOperationalProfiles, OperationalProfile} from "../../config/operationalProfile";
+import {isBillingPath, isPathAllowedForProfile, isReturnPath, operationalProfiles as allOperationalProfiles, OperationalProfile} from "../../config/operationalProfile";
 import {getAppEnvironment} from "../../config/appEnvironment";
-import {isPathAllowedForRole} from "../../config/roleAccess";
+import {canActOnBehalfOfAnyDepartment, isPathAllowedForRole} from "../../config/roleAccess";
+import NavbarDepartmentSwitcher from "./NavbarDepartmentSwitcher";
 import {AppTabDefinition} from "../AppShell/types";
 import './styles/main.css';
 import {logoutAuthSession} from "../../auth/AuthSession";
@@ -185,7 +189,7 @@ function Navbar({
     const islandRef = React.useRef<HTMLDivElement>(null);
     const expansionRef = React.useRef<HTMLDivElement>(null);
     const {user} = useAuthState();
-    const {returnsStatus} = useOperatorCapabilities();
+    const {returnsStatus, paymentsStatus = "unavailable"} = useOperatorCapabilities();
     const {theme, setTheme} = useAppTheme();
 
     const environment = getAppEnvironment();
@@ -283,11 +287,20 @@ function Navbar({
             ],
         },
         {
+            label: pl.billing.navigation.group,
+            icon: AccountBalance,
+            items: [
+                {label: pl.billing.navigation.payments, path: '/billing', icon: AttachMoney},
+                {label: pl.billing.navigation.invoices, path: '/billing/invoices', icon: FileDownload},
+                {label: pl.billing.navigation.priceList, path: '/billing/price-list', icon: LocalOffer},
+                {label: pl.billing.navigation.customers, path: '/billing/customers', icon: Storefront},
+            ],
+        },
+        {
             label: pl.navigation.management,
             icon: Settings,
             items: [
                 {label: pl.navigation.deals, path: '/deals', icon: LocalOffer},
-                {label: pl.navigation.billing, path: '/billing', icon: AccountBalance},
                 {label: pl.navigation.globalConfiguration, path: '/global-configuration', icon: SettingsSuggest},
                 {label: pl.navigation.support, path: '/support', icon: SupportAgent},
             ],
@@ -308,7 +321,8 @@ function Navbar({
     ].filter((item) => isPathAllowedForProfile(item.path, operationalProfile));
     const isVisiblePath = (path: string) => isPathAllowedForProfile(path, operationalProfile)
         && isPathAllowedForRole(path, user?.role)
-        && (!isReturnPath(path) || returnsStatus === "available");
+        && (!isReturnPath(path) || returnsStatus === "available")
+        && (!isBillingPath(path) || paymentsStatus === "available");
     const visibleGroups = (menu: NavbarMenu): NavbarGroup[] => (menu.groups || [])
         .map((group) => ({...group, items: group.items.filter((item) => isVisiblePath(item.path))}))
         .filter((group) => group.items.length > 0);
@@ -789,7 +803,12 @@ function Navbar({
 
             <div className="top-nav-actions">
                 <NavbarTrackingSearch onOpenTab={onOpenTab} />
-                {user?.departmentCode ? (
+                {user?.departmentCode && canActOnBehalfOfAnyDepartment(user.role) ? (
+                    <NavbarDepartmentSwitcher
+                        departmentCode={user.departmentCode}
+                        homeDepartmentCode={user.homeDepartmentCode || user.departmentCode}
+                    />
+                ) : user?.departmentCode ? (
                     <span
                         aria-label={`${actingOnBehalf ? pl.navigation.actingDepartment : pl.navigation.currentDepartment}: ${user.departmentCode}`}
                         className={`top-nav-department${actingOnBehalf ? " top-nav-department-acting" : ""}`}

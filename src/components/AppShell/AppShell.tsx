@@ -15,6 +15,7 @@ import {AppTabDefinition} from "./types";
 import {
     availableOperationalProfiles,
     getOperationalProfile,
+    isBillingPath,
     isReturnPath,
     OperationalProfile,
     resolveOperationalProfile,
@@ -117,13 +118,16 @@ function AppShell() {
     const userRole = authState.user?.role;
     const allowedOperationalProfiles = availableOperationalProfiles(userRole);
     const operationalProfile = resolveOperationalProfile(userRole, selectedOperationalProfile);
-    const {returnsStatus} = useOperatorCapabilities();
+    const {returnsStatus, paymentsStatus = "unavailable"} = useOperatorCapabilities();
 
     const activePath = normalizePath(location.pathname);
     const loginRoute = location.pathname === "/login";
     const authenticated = authState.status === "authenticated";
     const returnsAvailable = returnsStatus === "available";
-    const visibleTabs = returnsAvailable ? openTabs : openTabs.filter((tab) => !isReturnPath(tab.path));
+    const paymentsAvailable = paymentsStatus === "available";
+    const isUnavailablePath = (path: string) => (isReturnPath(path) && !returnsAvailable)
+        || (isBillingPath(path) && !paymentsAvailable);
+    const visibleTabs = openTabs.filter((tab) => !isUnavailablePath(tab.path));
     const mountedTabPaths = visibleTabs.some((tab) => tab.path === activePath)
         ? visibleTabs.map((tab) => tab.path)
         : [...visibleTabs.map((tab) => tab.path), activePath];
@@ -137,7 +141,7 @@ function AppShell() {
     }, []);
 
     const openTab = (tab: AppTabDefinition) => {
-        if (isReturnPath(tab.path) && !returnsAvailable) {
+        if (isUnavailablePath(tab.path)) {
             return;
         }
 
@@ -192,7 +196,8 @@ function AppShell() {
     };
 
     React.useEffect(() => {
-        if (loginRoute || (isReturnPath(activePath) && !returnsAvailable)) {
+        if (loginRoute || (isReturnPath(activePath) && !returnsAvailable)
+            || (isBillingPath(activePath) && !paymentsAvailable)) {
             return;
         }
 
@@ -201,15 +206,18 @@ function AppShell() {
             .concat(activePath);
         const label = getTabTitle(activePath);
         setOpenTabs((currentTabs) => addTab(currentTabs, {label, path: activePath}, recentTabPathsRef.current));
-    }, [activePath, loginRoute, returnsAvailable]);
+    }, [activePath, loginRoute, returnsAvailable, paymentsAvailable]);
 
     React.useEffect(() => {
-        if (!authenticated || loginRoute || returnsStatus !== "unavailable") {
+        if (!authenticated || loginRoute) {
             return;
         }
 
-        setOpenTabs((currentTabs) => currentTabs.filter((tab) => !isReturnPath(tab.path)));
-    }, [authenticated, loginRoute, returnsStatus]);
+        setOpenTabs((currentTabs) => currentTabs.filter((tab) => (
+            !(isReturnPath(tab.path) && returnsStatus === "unavailable")
+            && !(isBillingPath(tab.path) && paymentsStatus === "unavailable")
+        )));
+    }, [authenticated, loginRoute, returnsStatus, paymentsStatus]);
 
     React.useEffect(() => subscribeLanguage(updateLanguage), []);
 

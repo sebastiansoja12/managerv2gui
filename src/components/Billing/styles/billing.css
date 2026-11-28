@@ -1,0 +1,131 @@
+.billing-nowrap {
+    white-space: nowrap;
+}
+
+.billing-amount {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.billing-muted {
+    color: var(--muted-foreground, #64748b);
+    display: block;
+    font-size: 0.75rem;
+}
+
+.billing-details {
+    display: grid;
+    gap: 0.75rem 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    margin: 0;
+}
+
+.billing-details-row dt {
+    color: var(--muted-foreground, #64748b);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+}
+
+.billing-details-row dd {
+    font-weight: 600;
+    margin: 0.125rem 0 0;
+}
+
+.billing-form-grid {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    margin: 0.75rem 0;
+}
+
+.billing-section-header {
+    align-items: center;
+    display: flex;
+    gap: 0.75rem;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+}
+
+.billing-row-form {
+    align-items: center;
+    display: grid;
+    gap: 0.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)) auto;
+    margin-bottom: 0.5rem;
+}
+
+.billing-validation {
+    margin: 0;
+    padding-left: 1.25rem;
+}
+
+.billing-actions {
+    display: inline-flex;
+    gap: 0.25rem;
+}
+
+.billing-dialog-form {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+
+.billing-api-key {
+    background: var(--surface-secondary, #f1f5f9);
+    border-radius: 0.5rem;
+    display: block;
+    font-size: 0.875rem;
+    margin: 0.75rem 0;
+    overflow-wrap: anywhere;
+    padding: 0.75rem;
+}
+
+.billing-shipment-status,
+.billing-shipment-invoice {
+    align-items: center;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+.billing-shipment-action {
+    display: block;
+    margin-top: 0.5rem;
+}
+
+@media (max-width: 640px) {
+    .billing-row-form {
+        grid-template-columns: 1fr;
+    }
+}
+
+.billing-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.billing-party-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.billing-party p {
+    margin: 0.15rem 0;
+}
+
+.billing-link-button {
+    background: none;
+    border: 0;
+    color: var(--primary);
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+    text-decoration: underline;
+}
+
+.billing-total-row td {
+    font-weight: 600;
+}

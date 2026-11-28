@@ -11,7 +11,7 @@ import {
 jest.mock("../../auth/AuthState", () => ({useAuthState: jest.fn()}));
 jest.mock("../../hooks/OperatorConfigurationService", () => ({
     __esModule: true,
-    default: {getCurrent: jest.fn()},
+    default: {getCurrent: jest.fn(), getCurrentShipmentConfiguration: jest.fn()},
 }));
 
 const Status = () => {
@@ -25,7 +25,15 @@ beforeEach(() => {
         status: "authenticated",
         user: {operatorId: {value: 4}, userId: {value: 8}},
     });
+    (OperatorConfigurationService.getCurrentShipmentConfiguration as jest.Mock).mockResolvedValue({
+        data: {paymentConfiguration: {paymentsEnabled: false}},
+    });
 });
+
+const PaymentsStatus = () => {
+    const {paymentsStatus} = useOperatorCapabilities();
+    return <span>{`payments-${paymentsStatus}`}</span>;
+};
 
 test.each([
     [true, "available"],
@@ -47,6 +55,29 @@ test("keeps returns unavailable when the operator configuration cannot be loaded
     render(<OperatorCapabilitiesProvider><Status /></OperatorCapabilitiesProvider>);
 
     expect(await screen.findByText("unavailable")).toBeInTheDocument();
+});
+
+test.each([
+    [true, "payments-available"],
+    [false, "payments-unavailable"],
+])("resolves payments switch %s as %s", async (paymentsEnabled, expectedStatus) => {
+    (OperatorConfigurationService.getCurrent as jest.Mock).mockResolvedValue({data: {}});
+    (OperatorConfigurationService.getCurrentShipmentConfiguration as jest.Mock).mockResolvedValue({
+        data: {paymentConfiguration: {paymentsEnabled}},
+    });
+
+    render(<OperatorCapabilitiesProvider><PaymentsStatus /></OperatorCapabilitiesProvider>);
+
+    expect(await screen.findByText(expectedStatus)).toBeInTheDocument();
+});
+
+test("keeps payments unavailable when the shipment configuration cannot be loaded", async () => {
+    (OperatorConfigurationService.getCurrent as jest.Mock).mockResolvedValue({data: {}});
+    (OperatorConfigurationService.getCurrentShipmentConfiguration as jest.Mock).mockRejectedValue(new Error("Unavailable"));
+
+    render(<OperatorCapabilitiesProvider><PaymentsStatus /></OperatorCapabilitiesProvider>);
+
+    expect(await screen.findByText("payments-unavailable")).toBeInTheDocument();
 });
 
 test("refreshes capabilities on window focus only after the refresh interval", async () => {

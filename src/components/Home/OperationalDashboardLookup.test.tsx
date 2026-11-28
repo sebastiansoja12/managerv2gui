@@ -5,7 +5,7 @@ import pl from "../../i18n/translate";
 import {OperatorCapabilitiesContext} from "../AppShell/OperatorCapabilitiesContext";
 import OperationalDashboard from "./OperationalDashboard";
 
-test("opens shipment details from the operational dashboard using the selected lookup criterion", async () => {
+test("opens shipment details from the operational dashboard by tracking number", async () => {
     const onOpenTab = jest.fn();
     render(
         <MemoryRouter>
@@ -14,16 +14,14 @@ test("opens shipment details from the operational dashboard using the selected l
     );
 
     expect(screen.queryByText(pl.home.title)).not.toBeInTheDocument();
-    fireEvent.mouseDown(screen.getByLabelText(pl.home.trackingLookup.criterionLabel));
-    fireEvent.click(await screen.findByRole("option", {name: pl.home.trackingLookup.criteria.shipmentId}));
-    fireEvent.change(screen.getByPlaceholderText(pl.home.trackingLookup.shipmentIdPlaceholder), {
-        target: {value: "123"},
+    fireEvent.change(screen.getByPlaceholderText(pl.home.trackingLookup.placeholder), {
+        target: {value: " MGR-123 "},
     });
     fireEvent.click(screen.getByRole("button", {name: pl.home.trackingLookup.search}));
 
     expect(onOpenTab).toHaveBeenCalledWith({
-        label: "Szczegóły przesyłki #123",
-        path: "/shipments/123/edit",
+        label: "Szczegóły przesyłki MGR-123",
+        path: "/shipments/tracking/MGR-123/edit",
     });
 });
 

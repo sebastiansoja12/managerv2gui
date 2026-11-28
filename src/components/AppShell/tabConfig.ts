@@ -35,7 +35,10 @@ export const tabTitles = (): Record<string, string> => ({
     "/users": pl.navigation.users,
     "/chat": pl.navigation.chat,
     "/deals": pl.navigation.deals,
-    "/billing": pl.navigation.billing,
+    "/billing": pl.billing.navigation.payments,
+    "/billing/invoices": pl.billing.navigation.invoices,
+    "/billing/price-list": pl.billing.navigation.priceList,
+    "/billing/customers": pl.billing.navigation.customers,
     "/support": pl.navigation.support,
     "/login": pl.navigation.login,
     "/profile": pl.navigation.profile,
@@ -60,16 +63,6 @@ export const getTabTitle = (path: string) => {
     const shipmentTrackingHistoryMatch = normalizedPath.match(/^\/shipments\/tracking\/([^/]+)\/history$/);
     if (shipmentTrackingHistoryMatch) {
         return `${pl.shipments.trackerlog} ${decodeURIComponent(shipmentTrackingHistoryMatch[1])}`;
-    }
-
-    const shipmentEditMatch = normalizedPath.match(/^\/shipments\/(\d+)\/edit$/);
-    if (shipmentEditMatch) {
-        return `${pl.shipments.page.detailsTitle} #${shipmentEditMatch[1]}`;
-    }
-
-    const shipmentHistoryMatch = normalizedPath.match(/^\/shipments\/(\d+)\/history$/);
-    if (shipmentHistoryMatch) {
-        return `${pl.shipments.trackerlog} #${shipmentHistoryMatch[1]}`;
     }
 
     const palletMatch = normalizedPath.match(/^\/pallets\/tracking\/([^/]+)$/);
@@ -97,6 +90,15 @@ export const getTabTitle = (path: string) => {
         return `${pl.processes.details.title} ${decodeURIComponent(processMatch[1])}`;
     }
 
+    const invoiceMatch = normalizedPath.match(/^\/billing\/invoices\/([^/]+)$/);
+    if (invoiceMatch) {
+        return `${pl.billing.invoiceDetails.tabTitle} #${decodeURIComponent(invoiceMatch[1])}`;
+    }
+
+    const paymentMatch = normalizedPath.match(/^\/billing\/payments\/([^/]+)$/);
+    if (paymentMatch) {
+        return `${pl.billing.paymentDetails.tabTitle} #${decodeURIComponent(paymentMatch[1])}`;
+    }
     const incidentMatch = normalizedPath.match(/^\/incidents\/([^/]+)$/);
     if (incidentMatch) {
         return `${pl.incidents.details.tabTitle} #${decodeURIComponent(incidentMatch[1])}`;
