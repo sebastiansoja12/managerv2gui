@@ -1,8 +1,9 @@
 import React, {FormEvent, useMemo} from "react";
 import {Alert} from "components/ui";
-import {Refresh, Save} from "components/ui/icons";
 import pl from "../../../i18n/translate";
 import {Operator, OperatorDraft, operatorToDraft} from "../../Operators/model/Operator";
+import OperatorDraftSaveBar from "./OperatorDraftSaveBar";
+import OperatorSectionHeader from "./OperatorSectionHeader";
 import {toUpdateRequest} from "./operatorPanelUtils";
 
 type OperatorDataPanelProps = {
@@ -75,25 +76,9 @@ function OperatorDataPanel({operator, draft, saving, error, onUpdateDraft, onRes
 
     return (
         <form className="super-admin-configuration-workspace super-admin-operator-data" onSubmit={submit}>
-            <div className="super-admin-directory-list-header">
-                <div>
-                    <strong>{texts.title}</strong>
-                    <span>{dirty ? texts.unsaved : texts.subtitle}</span>
-                </div>
-                <div className="super-admin-module-heading-buttons">
-                    <button className="super-admin-secondary-button super-admin-compact-button" disabled={!dirty || saving} onClick={onReset} type="button">
-                        <Refresh fontSize="small" /><span>{texts.reset}</span>
-                    </button>
-                    <button className="super-admin-primary-button super-admin-compact-button" disabled={!dirty || saving || validationErrors.length > 0} type="submit">
-                        <Save fontSize="small" /><span>{saving ? texts.saving : texts.save}</span>
-                    </button>
-                </div>
-            </div>
+            <OperatorSectionHeader subtitle={texts.subtitle} title={texts.title} />
 
             {error ? <Alert severity="error">{error}</Alert> : null}
-            {dirty && validationErrors.length ? (
-                <Alert severity="warning">{validationErrors.join(" ")}</Alert>
-            ) : null}
 
             <fieldset className="super-admin-data-section">
                 <legend>{texts.company}</legend>
@@ -129,6 +114,8 @@ function OperatorDataPanel({operator, draft, saving, error, onUpdateDraft, onRes
                     ))}
                 </div>
             </fieldset>
+
+            <OperatorDraftSaveBar dirty={dirty} onReset={onReset} saving={saving} validationErrors={validationErrors} />
         </form>
     );
 }

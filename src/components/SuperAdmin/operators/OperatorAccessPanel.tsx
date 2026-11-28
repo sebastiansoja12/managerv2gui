@@ -1,25 +1,25 @@
 import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {Alert, Dialog, DialogActions, DialogContent, DialogTitle} from "components/ui";
-import {Block, CheckCircle, Logout, Refresh, Shield, SupportAgent} from "components/ui/icons";
+import {Block, CheckCircle, Logout, Refresh, Shield} from "components/ui/icons";
 import {getBackendErrorMessage} from "../../../api/errorMessage";
 import OperatorAdministrationService from "../../../hooks/OperatorAdministrationService";
 import pl from "../../../i18n/translate";
 import {Operator} from "../../Operators/model/Operator";
 import {User} from "../../Users/model/User";
+import OperatorSectionHeader from "./OperatorSectionHeader";
 import {getOperatorIdValue} from "./operatorPanelUtils";
 
 type OperatorAccessPanelProps = {
     operator: Operator;
     users: User[];
     onChangeStatus: (status: "ACTIVE" | "INACTIVE") => Promise<void>;
-    onImpersonate: () => void;
 };
 
 type PendingAction = "block" | "unblock" | "revoke" | null;
 
 const privilegedRoles: User["role"][] = ["SUPERADMIN", "ADMIN"];
 
-function OperatorAccessPanel({operator, users, onChangeStatus, onImpersonate}: OperatorAccessPanelProps) {
+function OperatorAccessPanel({operator, users, onChangeStatus}: OperatorAccessPanelProps) {
     const texts = pl.superAdmin.operatorAccess;
     const operatorId = getOperatorIdValue(operator);
     const active = operator.status === "ACTIVE";
@@ -78,12 +78,11 @@ function OperatorAccessPanel({operator, users, onChangeStatus, onImpersonate}: O
 
     return (
         <div className="super-admin-configuration-workspace super-admin-operator-access">
-            <div className="super-admin-directory-list-header">
-                <div><strong>{texts.title}</strong><span>{texts.subtitle}</span></div>
-                <button aria-label={texts.refresh} className="super-admin-icon-button" disabled={loading} onClick={loadAccess} type="button">
-                    <Refresh fontSize="small" />
-                </button>
-            </div>
+            <OperatorSectionHeader
+                actions={<button aria-label={texts.refresh} title={texts.refresh} className="super-admin-icon-button" disabled={loading} onClick={loadAccess} type="button"><Refresh fontSize="small" /></button>}
+                subtitle={texts.subtitle}
+                title={texts.title}
+            />
 
             {error ? <Alert severity="error">{error}</Alert> : null}
             {notice ? <Alert severity="success">{notice}</Alert> : null}
@@ -114,15 +113,6 @@ function OperatorAccessPanel({operator, users, onChangeStatus, onImpersonate}: O
                         type="button"
                     >
                         <Logout fontSize="small" /><span>{texts.revoke}</span>
-                    </button>
-                </article>
-
-                <article className="super-admin-access-card">
-                    <span className="super-admin-access-card-label">{texts.support}</span>
-                    <strong>{pl.superAdmin.impersonation.action}</strong>
-                    <p>{texts.supportHint}</p>
-                    <button className="super-admin-secondary-button super-admin-compact-button super-admin-impersonate-button" onClick={onImpersonate} type="button">
-                        <SupportAgent fontSize="small" /><span>{pl.superAdmin.impersonation.action}</span>
                     </button>
                 </article>
             </div>

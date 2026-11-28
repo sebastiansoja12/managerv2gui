@@ -10,6 +10,7 @@ import {
     SUBSCRIPTION_PLANS,
     SubscriptionPlan,
 } from "../../Subscription/model/Subscription";
+import OperatorSectionHeader from "./OperatorSectionHeader";
 
 type OperatorSubscriptionPanelProps = {
     operatorId: string;
@@ -95,12 +96,11 @@ function OperatorSubscriptionPanel({operatorId}: OperatorSubscriptionPanelProps)
 
     return (
         <div className="super-admin-configuration-workspace super-admin-operator-subscription">
-            <div className="super-admin-directory-list-header">
-                <div><strong>{texts.title}</strong><span>{texts.subtitle}</span></div>
-                <button aria-label={texts.refresh} className="super-admin-icon-button" disabled={loading} onClick={() => void loadSubscription()} type="button">
-                    <Refresh fontSize="small" />
-                </button>
-            </div>
+            <OperatorSectionHeader
+                actions={<button aria-label={texts.refresh} title={texts.refresh} className="super-admin-icon-button" disabled={loading} onClick={() => void loadSubscription()} type="button"><Refresh fontSize="small" /></button>}
+                subtitle={texts.subtitle}
+                title={texts.title}
+            />
 
             {error ? <Alert severity="error">{error}</Alert> : null}
             {notice ? <Alert severity="success">{notice}</Alert> : null}

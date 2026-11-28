@@ -5,6 +5,7 @@ import {getBackendErrorMessage} from "../../../api/errorMessage";
 import OperatorAdministrationService from "../../../hooks/OperatorAdministrationService";
 import pl from "../../../i18n/translate";
 import {isReadModelJobRunning, ReadModelRebuildJob} from "./model/OperatorAdministration";
+import OperatorSectionHeader from "./OperatorSectionHeader";
 
 export const READ_MODEL_POLL_INTERVAL_MS = 3000;
 
@@ -114,12 +115,11 @@ function OperatorReadModelPanel({operatorId}: OperatorReadModelPanelProps) {
 
     return (
         <div className="super-admin-configuration-workspace super-admin-read-models">
-            <div className="super-admin-directory-list-header">
-                <div><strong>{texts.title}</strong><span>{texts.subtitle}</span></div>
-                <button aria-label={texts.refresh} className="super-admin-icon-button" disabled={loading} onClick={() => void loadJobs()} type="button">
-                    <Refresh fontSize="small" />
-                </button>
-            </div>
+            <OperatorSectionHeader
+                actions={<button aria-label={texts.refresh} title={texts.refresh} className="super-admin-icon-button" disabled={loading} onClick={() => void loadJobs()} type="button"><Refresh fontSize="small" /></button>}
+                subtitle={texts.subtitle}
+                title={texts.title}
+            />
 
             {error ? <Alert severity="error">{error}</Alert> : null}
             {notice ? <Alert severity="success">{notice}</Alert> : null}

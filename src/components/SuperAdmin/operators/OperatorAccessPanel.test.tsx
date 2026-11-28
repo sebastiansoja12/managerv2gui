@@ -46,7 +46,7 @@ describe("OperatorAccessPanel", () => {
     });
 
     test("shows active sessions and only active administrators", async () => {
-        render(<OperatorAccessPanel onChangeStatus={jest.fn()} onImpersonate={jest.fn()} operator={operator} users={users} />);
+        render(<OperatorAccessPanel onChangeStatus={jest.fn()} operator={operator} users={users} />);
 
         await waitFor(() => expect(screen.getByTestId("operator-active-sessions")).toHaveTextContent("3"));
         expect(screen.getByText("@user3")).toBeInTheDocument();
@@ -56,7 +56,7 @@ describe("OperatorAccessPanel", () => {
     });
 
     test("revokes all sessions after confirmation", async () => {
-        render(<OperatorAccessPanel onChangeStatus={jest.fn()} onImpersonate={jest.fn()} operator={operator} users={users} />);
+        render(<OperatorAccessPanel onChangeStatus={jest.fn()} operator={operator} users={users} />);
         await waitFor(() => expect(screen.getByTestId("operator-active-sessions")).toHaveTextContent("3"));
 
         fireEvent.click(screen.getByRole("button", {name: pl.superAdmin.operatorAccess.revoke}));
@@ -69,7 +69,7 @@ describe("OperatorAccessPanel", () => {
 
     test("blocks active operator through status callback", async () => {
         const onChangeStatus = jest.fn().mockResolvedValue(undefined);
-        render(<OperatorAccessPanel onChangeStatus={onChangeStatus} onImpersonate={jest.fn()} operator={operator} users={users} />);
+        render(<OperatorAccessPanel onChangeStatus={onChangeStatus} operator={operator} users={users} />);
 
         fireEvent.click(screen.getByRole("button", {name: pl.superAdmin.operatorAccess.block}));
         fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", {name: pl.superAdmin.operatorAccess.confirm}));
@@ -79,7 +79,7 @@ describe("OperatorAccessPanel", () => {
 
     test("offers unblocking for blocked operator", async () => {
         const onChangeStatus = jest.fn().mockResolvedValue(undefined);
-        render(<OperatorAccessPanel onChangeStatus={onChangeStatus} onImpersonate={jest.fn()} operator={{...operator, status: "INACTIVE"}} users={users} />);
+        render(<OperatorAccessPanel onChangeStatus={onChangeStatus} operator={{...operator, status: "INACTIVE"}} users={users} />);
 
         expect(screen.getByText(pl.superAdmin.operatorAccess.statusBlocked)).toBeInTheDocument();
         fireEvent.click(screen.getByRole("button", {name: pl.superAdmin.operatorAccess.unblock}));
@@ -91,7 +91,7 @@ describe("OperatorAccessPanel", () => {
     test("disables revoking when there are no sessions", async () => {
         service.getAccess.mockResolvedValue({operatorId: 20, activeSessions: 0});
 
-        render(<OperatorAccessPanel onChangeStatus={jest.fn()} onImpersonate={jest.fn()} operator={operator} users={users} />);
+        render(<OperatorAccessPanel onChangeStatus={jest.fn()} operator={operator} users={users} />);
 
         await waitFor(() => expect(screen.getByTestId("operator-active-sessions")).toHaveTextContent("0"));
         expect(screen.getByRole("button", {name: pl.superAdmin.operatorAccess.revoke})).toBeDisabled();

@@ -26,6 +26,11 @@ const updateShipmentSettings = (operatorId: string, configuration: ShipmentConfi
         .then((response) => response.data)
 );
 
+const changePayments = (operatorId: string, paymentsEnabled: boolean) => (
+    http.put<ShipmentConfigurationApi>(`${operatorPath(operatorId)}/settings/payments`, {paymentsEnabled})
+        .then((response) => response.data)
+);
+
 const getReadModelTypes = () => (
     http.get<string[]>("/platform/read-models/types").then((response) => response.data)
 );
@@ -56,6 +61,7 @@ const OperatorAdministrationService = {
     revokeSessions,
     getShipmentSettings,
     updateShipmentSettings,
+    changePayments,
     getReadModelTypes,
     getReadModelJobs,
     startReadModelRebuild,
