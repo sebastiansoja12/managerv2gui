@@ -3,6 +3,7 @@ import {InvoiceDto, PaymentDto} from "./model/Billing";
 export const payment = (id: number, overrides: Partial<PaymentDto> = {}): PaymentDto => ({
     paymentId: {value: id},
     priceQuoteId: {value: 500 + id},
+    invoiceId: null,
     amount: 24.6,
     currency: "PLN",
     channel: "COUNTER",
@@ -32,8 +33,8 @@ export const invoice = (id: number, overrides: Partial<InvoiceDto> = {}): Invoic
     paymentMethod: "CASH",
     issueDate: "2026-11-27",
     saleDate: "2026-11-27",
-    seller: {name: "Manager", taxId: "1234567890", street: null, postalCode: null, city: null, countryCode: "PL"},
-    buyer: {name: "Jan Nadawca", taxId: null, street: null, postalCode: null, city: null, countryCode: "PL"},
+    seller: {name: "Manager", taxId: "1234567890", street: null, postalCode: null, city: null, countryCode: "PL", email: null},
+    buyer: {name: "Jan Nadawca", taxId: null, street: null, postalCode: null, city: null, countryCode: "PL", email: null},
     lines: [],
     net: 20,
     vat: 4.6,

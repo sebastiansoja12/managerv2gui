@@ -7,19 +7,22 @@ export type Amount = number | string;
 export const PAYMENT_STATUSES = ["PENDING", "PAID", "REFUND_PENDING", "REFUNDED", "EXPIRED", "CANCELED"] as const;
 export type PaymentStatus = typeof PAYMENT_STATUSES[number];
 
-export const PAYMENT_CHANNELS = ["COUNTER", "ONLINE"] as const;
+export const PAYMENT_CHANNELS = ["COUNTER", "ONLINE", "MANUAL"] as const;
 export type PaymentChannel = typeof PAYMENT_CHANNELS[number];
 
-export const PAYMENT_METHODS = ["CASH", "CARD", "STRIPE"] as const;
+export const PAYMENT_METHODS = ["CASH", "CARD", "STRIPE", "BANK_TRANSFER"] as const;
 export type PaymentMethod = typeof PAYMENT_METHODS[number];
 
 export const COUNTER_PAYMENT_METHODS = ["CASH", "CARD"] as const;
 export type CounterPaymentMethod = typeof COUNTER_PAYMENT_METHODS[number];
 
+export const MANUAL_PAYMENT_METHODS = ["BANK_TRANSFER", "CASH", "CARD"] as const;
+export type ManualPaymentMethod = typeof MANUAL_PAYMENT_METHODS[number];
+
 export const INVOICE_TYPES = ["INVOICE", "CORRECTION"] as const;
 export type InvoiceType = typeof INVOICE_TYPES[number];
 
-export const INVOICE_STATUSES = ["UNPAID", "PAID", "CORRECTED", "ISSUED"] as const;
+export const INVOICE_STATUSES = ["DRAFT", "UNPAID", "PAID", "CORRECTED", "ISSUED"] as const;
 export type InvoiceStatus = typeof INVOICE_STATUSES[number];
 
 export const BILLING_CUSTOMER_STATUSES = ["ACTIVE", "BLOCKED"] as const;
@@ -36,7 +39,8 @@ export type ShipmentPaymentState = typeof SHIPMENT_PAYMENT_STATES[number];
 
 export type PaymentDto = {
     paymentId: IdentifierDto;
-    priceQuoteId: IdentifierDto;
+    priceQuoteId: IdentifierDto | null;
+    invoiceId: IdentifierDto | null;
     amount: Amount;
     currency: string;
     channel: PaymentChannel;
@@ -77,6 +81,7 @@ export type InvoicePartyDto = {
     postalCode: string | null;
     city: string | null;
     countryCode: string | null;
+    email: string | null;
 };
 
 export type InvoiceLineDto = {
@@ -89,7 +94,7 @@ export type InvoiceLineDto = {
 
 export type InvoiceDto = {
     invoiceId: IdentifierDto;
-    number: string;
+    number: string | null;
     type: InvoiceType;
     status: InvoiceStatus;
     correctedInvoiceId: IdentifierDto | null;
@@ -111,6 +116,51 @@ export type InvoiceDto = {
     paidAt: string | null;
     sellerBankAccount: string | null;
     documentAvailable: boolean;
+};
+
+export type ManualInvoiceLineForm = {
+    description: string;
+    net: string;
+    vatPercent: string;
+};
+
+export type ManualInvoiceForm = {
+    buyerName: string;
+    buyerTaxId: string;
+    buyerStreet: string;
+    buyerPostalCode: string;
+    buyerCity: string;
+    buyerCountryCode: string;
+    buyerEmail: string;
+    saleDate: string;
+    paymentDueDate: string;
+    currency: string;
+    lines: ManualInvoiceLineForm[];
+};
+
+export type ManualInvoiceRequest = {
+    saleDate: string;
+    paymentDueDate: string | null;
+    currency: string;
+    buyer: {
+        name: string;
+        taxId: string | null;
+        street: string | null;
+        postalCode: string | null;
+        city: string | null;
+        countryCode: string | null;
+        email: string | null;
+    };
+    lines: Array<{
+        description: string;
+        net: number;
+        vatPercent: number;
+    }>;
+};
+
+export type InvoicePaymentRequest = {
+    method: ManualPaymentMethod;
+    paidAt: string;
 };
 
 export type InvoicePageDto = {

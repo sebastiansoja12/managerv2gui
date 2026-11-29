@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useState} from "react";
-import {useParams} from "react-router-dom";
+import {useNavigate, useParams} from "react-router-dom";
 import {
     Alert,
     Button,
@@ -24,9 +24,11 @@ import {
     formatBillingDateTime,
     formatMoney,
     identifierValue,
+    invoiceDetailsPath,
     paymentStatusColor,
 } from "./billingPresentation";
-import {InvoiceDto, PaymentDto} from "./model/Billing";
+import InvoicePaymentDialog from "./InvoicePaymentDialog";
+import {InvoiceDto, InvoicePaymentRequest, PaymentDto} from "./model/Billing";
 import "../Pallets/styles/pallets.css";
 import "./styles/billing.css";
 
@@ -43,6 +45,9 @@ function PaymentDetails() {
     const [actionError, setActionError] = useState<string | null>(null);
     const [pendingAction, setPendingAction] = useState<RefundAction | null>(null);
     const [running, setRunning] = useState(false);
+    const [editOpen, setEditOpen] = useState(false);
+    const [editError, setEditError] = useState<string | null>(null);
+    const navigate = useNavigate();
 
     const load = useCallback(async () => {
         setLoading(true);
@@ -51,7 +56,10 @@ function PaymentDetails() {
             const loadedPayment = (await BillingService.getPayment(paymentId)).data;
             setPayment(loadedPayment);
             const priceQuoteId = identifierValue(loadedPayment.priceQuoteId);
-            setInvoices(priceQuoteId ? (await BillingService.findInvoices(priceQuoteId, 0, 50)).data.invoices : []);
+            const invoiceId = identifierValue(loadedPayment.invoiceId);
+            setInvoices(priceQuoteId
+                ? (await BillingService.findInvoices(priceQuoteId, 0, 50)).data.invoices
+                : invoiceId ? [(await BillingService.getInvoice(invoiceId)).data] : []);
         } catch (error) {
             setPayment(null);
             setInvoices([]);
@@ -88,6 +96,24 @@ function PaymentDetails() {
         }
     };
 
+    const saveManualPayment = async (request: InvoicePaymentRequest) => {
+        const invoiceId = identifierValue(payment?.invoiceId);
+        if (!invoiceId) {
+            return;
+        }
+        setRunning(true);
+        setEditError(null);
+        try {
+            await BillingService.changeInvoicePayment(invoiceId, request);
+            setEditOpen(false);
+            await load();
+        } catch (error) {
+            setEditError(billingErrorMessage(error, translations.invoicePayment.saveError));
+        } finally {
+            setRunning(false);
+        }
+    };
+
     if (loading && !payment) {
         return <main className="pallet-page billing-page"><p className="pallet-empty">{pl.common.loading}</p></main>;
     }
@@ -102,10 +128,18 @@ function PaymentDetails() {
         );
     }
 
-    const canRefund = payment.status === "PAID" && canManageBilling(user?.role);
+    const manualPayment = payment.channel === "MANUAL";
+    const invoiceId = identifierValue(payment.invoiceId);
+    const canRefund = payment.status === "PAID" && !manualPayment && canManageBilling(user?.role);
+    const canEdit = manualPayment && payment.status === "PAID" && Boolean(invoiceId) && canManageBilling(user?.role);
     const canConfirmCounterRefund = payment.status === "REFUND_PENDING" && payment.channel === "COUNTER";
     const fields: Array<[string, React.ReactNode]> = [
         [translations.payments.columns.priceQuote, identifierValue(payment.priceQuoteId) || pl.common.dash],
+        [translations.paymentDetails.fields.invoice, invoiceId ? (
+            <button className="billing-link-button" type="button" onClick={() => navigate(invoiceDetailsPath(invoiceId))}>
+                {invoices[0]?.number || `#${invoiceId}`}
+            </button>
+        ) : pl.common.dash],
         [translations.payments.columns.amount, formatMoney(payment.amount, payment.currency)],
         [translations.payments.columns.channel, translations.channels[payment.channel]],
         [translations.payments.columns.method, payment.method ? translations.methods[payment.method] : pl.common.dash],
@@ -131,6 +165,14 @@ function PaymentDetails() {
                         </div>
                     </div>
                     <div className="pallet-actions">
+                        {canEdit ? (
+                            <Button variant="outlined" disabled={running} onClick={() => {
+                                setEditError(null);
+                                setEditOpen(true);
+                            }}>
+                                {translations.invoicePayment.editTitle}
+                            </Button>
+                        ) : null}
                         {canRefund ? (
                             <Button variant="outlined" disabled={running} onClick={() => setPendingAction("refund")}>
                                 {translations.paymentDetails.refund}
@@ -168,6 +210,10 @@ function PaymentDetails() {
                     <InvoiceTable invoices={invoices} loading={loading} emptyText={translations.paymentDetails.noInvoices} />
                 </section>
             </div>
+
+            <InvoicePaymentDialog open={editOpen} editing amount={payment.amount} currency={payment.currency}
+                                  initialMethod={payment.method} initialPaidAt={payment.paidAt} submitting={running}
+                                  error={editError} onClose={() => setEditOpen(false)} onSubmit={saveManualPayment} />
 
             <Dialog open={pendingAction !== null} onClose={() => setPendingAction(null)}>
                 <DialogTitle>

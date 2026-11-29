@@ -71,7 +71,7 @@ function ShipmentPaymentRows({shipment}: ShipmentPaymentRowsProps) {
             return;
         }
         try {
-            await BillingService.downloadInvoicePdf(identifierValue(invoice.invoiceId), invoice.number);
+            await BillingService.downloadInvoicePdf(identifierValue(invoice.invoiceId), invoice.number || identifierValue(invoice.invoiceId));
         } catch (downloadError) {
             setError(billingErrorMessage(downloadError, pl.billing.invoices.downloadError));
         }
@@ -101,9 +101,9 @@ function ShipmentPaymentRows({shipment}: ShipmentPaymentRowsProps) {
                 <dd>
                     {invoice ? (
                         <span className="billing-shipment-invoice">
-                            <span className="pallet-code">{invoice.number}</span>
-                            <IconButton aria-label={pl.billing.invoices.download.replace("{number}", invoice.number)}
-                                        title={pl.billing.invoices.download.replace("{number}", invoice.number)}
+                            <span className="pallet-code">{invoice.number || pl.billing.invoices.draftNumber}</span>
+                            <IconButton aria-label={pl.billing.invoices.download.replace("{number}", invoice.number || pl.billing.invoices.draftNumber)}
+                                        title={pl.billing.invoices.download.replace("{number}", invoice.number || pl.billing.invoices.draftNumber)}
                                         disabled={!invoice.documentAvailable} onClick={downloadInvoice}>
                                 <FileDownload fontSize="small" />
                             </IconButton>

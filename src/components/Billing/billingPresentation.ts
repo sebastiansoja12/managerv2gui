@@ -15,6 +15,7 @@ export const paymentStatusColor = (status: PaymentStatus): ChipColor => ({
 } as Record<PaymentStatus, ChipColor>)[status];
 
 export const invoiceStatusColor = (status: InvoiceStatus): ChipColor => ({
+    DRAFT: "default",
     UNPAID: "warning",
     PAID: "success",
     CORRECTED: "default",

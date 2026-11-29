@@ -6,6 +6,8 @@ import {
     CreateBillingCustomerRequest,
     InvoiceDto,
     InvoicePageDto,
+    InvoicePaymentRequest,
+    ManualInvoiceRequest,
     PaymentDto,
     PaymentFilters,
     PaymentPageDto,
@@ -49,6 +51,24 @@ const getInvoice = (invoiceId: number | string) => client.get<InvoiceDto>(`/bill
 const findInvoices = (priceQuoteId: string, page = 0, size = 20) => client.get<InvoicePageDto>("/billing/invoices", {
     params: {priceQuoteId: priceQuoteId.trim() || undefined, page, size},
 });
+
+const createInvoiceDraft = (request: ManualInvoiceRequest) =>
+    client.post<ManualInvoiceRequest, InvoiceDto>("/billing/invoices", request);
+
+const updateInvoiceDraft = (invoiceId: number | string, request: ManualInvoiceRequest) =>
+    client.put<ManualInvoiceRequest, InvoiceDto>(`/billing/invoices/${encoded(invoiceId)}`, request);
+
+const issueInvoiceDraft = (invoiceId: number | string) =>
+    client.post<undefined, InvoiceDto>(`/billing/invoices/${encoded(invoiceId)}/issue`, undefined);
+
+const discardInvoiceDraft = (invoiceId: number | string) =>
+    client.delete<undefined, void>(`/billing/invoices/${encoded(invoiceId)}`, undefined);
+
+const recordInvoicePayment = (invoiceId: number | string, request: InvoicePaymentRequest) =>
+    client.post<InvoicePaymentRequest, InvoiceDto>(`/billing/invoices/${encoded(invoiceId)}/payment`, request);
+
+const changeInvoicePayment = (invoiceId: number | string, request: InvoicePaymentRequest) =>
+    client.put<InvoicePaymentRequest, InvoiceDto>(`/billing/invoices/${encoded(invoiceId)}/payment`, request);
 
 const downloadInvoicePdf = async (invoiceId: number | string, invoiceNumber: string) => {
     const response = await http.get<Blob>(`/billing/invoices/${encoded(invoiceId)}/pdf`, {responseType: "blob"});
@@ -96,6 +116,12 @@ const BillingService = {
     findInvoices,
     getInvoice,
     downloadInvoicePdf,
+    createInvoiceDraft,
+    updateInvoiceDraft,
+    issueInvoiceDraft,
+    discardInvoiceDraft,
+    recordInvoicePayment,
+    changeInvoicePayment,
     getPriceList,
     replacePriceList,
     findCustomers,

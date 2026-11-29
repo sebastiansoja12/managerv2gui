@@ -1,8 +1,21 @@
 import React, {useCallback, useEffect, useState} from "react";
 import {useNavigate, useParams} from "react-router-dom";
-import {Alert, Button, Chip, IconButton, Typography} from "components/ui";
-import {FileDownload, Refresh} from "components/ui/icons";
+import {
+    Alert,
+    Button,
+    Chip,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogContentText,
+    DialogTitle,
+    IconButton,
+    Typography,
+} from "components/ui";
+import {Edit, FileDownload, Refresh} from "components/ui/icons";
 import {ApiErrorResponse} from "../../api/ApiResult";
+import {useAuthState} from "../../auth/AuthState";
+import {canManageBilling} from "../../config/roleAccess";
 import BillingService from "../../hooks/BillingService";
 import pl from "../../i18n/translate";
 import {
@@ -15,9 +28,14 @@ import {
     invoiceStatusColor,
     paymentDetailsTab,
 } from "./billingPresentation";
-import {InvoiceDto, InvoicePartyDto} from "./model/Billing";
+import InvoiceEditorDialog from "./InvoiceEditorDialog";
+import InvoicePaymentDialog from "./InvoicePaymentDialog";
+import {isManualInvoice} from "./manualInvoiceForm";
+import {InvoiceDto, InvoicePartyDto, InvoicePaymentRequest} from "./model/Billing";
 import "../Pallets/styles/pallets.css";
 import "./styles/billing.css";
+
+type DraftAction = "issue" | "discard";
 
 const partyLines = (party: InvoicePartyDto | null) => [
     party?.name,
@@ -37,6 +55,13 @@ function InvoiceDetails() {
     const [loadError, setLoadError] = useState<string | null>(null);
     const [downloading, setDownloading] = useState(false);
     const [downloadError, setDownloadError] = useState<string | null>(null);
+    const {user} = useAuthState();
+    const [editorOpen, setEditorOpen] = useState(false);
+    const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
+    const [paymentError, setPaymentError] = useState<string | null>(null);
+    const [pendingAction, setPendingAction] = useState<DraftAction | null>(null);
+    const [running, setRunning] = useState(false);
+    const [actionError, setActionError] = useState<string | null>(null);
 
     const load = useCallback(async () => {
         setLoading(true);
@@ -61,11 +86,48 @@ function InvoiceDetails() {
         setDownloading(true);
         setDownloadError(null);
         try {
-            await BillingService.downloadInvoicePdf(invoiceId, loadedInvoice.number);
+            await BillingService.downloadInvoicePdf(invoiceId, loadedInvoice.number || invoiceId);
         } catch (error) {
             setDownloadError(billingErrorMessage(error, translations.invoices.downloadError));
         } finally {
             setDownloading(false);
+        }
+    };
+
+    const confirmDraftAction = async () => {
+        if (!pendingAction) {
+            return;
+        }
+        setRunning(true);
+        setActionError(null);
+        try {
+            if (pendingAction === "issue") {
+                setInvoice((await BillingService.issueInvoiceDraft(invoiceId)).data);
+            } else {
+                await BillingService.discardInvoiceDraft(invoiceId);
+                navigate("/billing/invoices");
+            }
+        } catch (error) {
+            setActionError(billingErrorMessage(error, texts.actionError));
+        } finally {
+            setPendingAction(null);
+            setRunning(false);
+        }
+    };
+
+    const savePayment = async (request: InvoicePaymentRequest, editing: boolean) => {
+        setRunning(true);
+        setPaymentError(null);
+        try {
+            const response = editing
+                ? await BillingService.changeInvoicePayment(invoiceId, request)
+                : await BillingService.recordInvoicePayment(invoiceId, request);
+            setInvoice(response.data);
+            setPaymentDialogOpen(false);
+        } catch (error) {
+            setPaymentError(billingErrorMessage(error, translations.invoicePayment.saveError));
+        } finally {
+            setRunning(false);
         }
     };
 
@@ -84,6 +146,11 @@ function InvoiceDetails() {
     }
 
     const paymentId = identifierValue(invoice.paymentId);
+    const manager = canManageBilling(user?.role);
+    const draft = invoice.status === "DRAFT";
+    const manual = isManualInvoice(invoice);
+    const canRecordPayment = manager && manual && invoice.status === "UNPAID";
+    const canChangePayment = manager && manual && invoice.status === "PAID" && Boolean(paymentId);
     const correctedInvoiceId = identifierValue(invoice.correctedInvoiceId);
     const fields: Array<[string, React.ReactNode]> = [
         [translations.invoices.columns.issueDate, formatBillingDate(invoice.issueDate)],
@@ -112,7 +179,7 @@ function InvoiceDetails() {
                     <div className="pallet-title">
                         <span className="pallet-title-icon"><FileDownload /></span>
                         <div>
-                            <Typography variant="h4">{invoice.number}</Typography>
+                            <Typography variant="h4">{invoice.number || texts.draftTitle}</Typography>
                             <p className="billing-chip-row">
                                 <Chip size="small" color={invoice.type === "CORRECTION" ? "warning" : "default"}
                                       label={translations.invoiceTypes[invoice.type]} />
@@ -122,6 +189,28 @@ function InvoiceDetails() {
                         </div>
                     </div>
                     <div className="pallet-actions">
+                        {manager && draft ? (
+                            <>
+                                <Button variant="outlined" startIcon={<Edit fontSize="small" />} disabled={running}
+                                        onClick={() => setEditorOpen(true)}>
+                                    {pl.common.edit}
+                                </Button>
+                                <Button variant="outlined" color="error" disabled={running}
+                                        onClick={() => setPendingAction("discard")}>
+                                    {texts.discard}
+                                </Button>
+                                <Button disabled={running} onClick={() => setPendingAction("issue")}>{texts.issue}</Button>
+                            </>
+                        ) : null}
+                        {canRecordPayment || canChangePayment ? (
+                            <Button disabled={running} variant={canChangePayment ? "outlined" : "contained"}
+                                    onClick={() => {
+                                        setPaymentError(null);
+                                        setPaymentDialogOpen(true);
+                                    }}>
+                                {canChangePayment ? translations.invoicePayment.editTitle : translations.invoicePayment.recordTitle}
+                            </Button>
+                        ) : null}
                         <Button variant="outlined" startIcon={<FileDownload fontSize="small" />}
                                 disabled={!invoice.documentAvailable || downloading}
                                 onClick={() => download(invoice)}>
@@ -134,6 +223,8 @@ function InvoiceDetails() {
                 </section>
 
                 {downloadError ? <Alert severity="error">{downloadError}</Alert> : null}
+                {actionError ? <Alert severity="error">{actionError}</Alert> : null}
+                {draft ? <Alert severity="info">{texts.draftNotice}</Alert> : null}
 
                 <section className="billing-party-grid">
                     {([[texts.seller, invoice.seller], [texts.buyer, invoice.buyer]] as Array<[string, InvoicePartyDto]>)
@@ -193,6 +284,33 @@ function InvoiceDetails() {
                     </div>
                 </section>
             </div>
+
+            <InvoiceEditorDialog open={editorOpen} invoice={invoice} onClose={() => setEditorOpen(false)}
+                                 onSaved={(savedInvoice) => {
+                                     setInvoice(savedInvoice);
+                                     setEditorOpen(false);
+                                 }} />
+
+            <InvoicePaymentDialog open={paymentDialogOpen} editing={canChangePayment} amount={invoice.gross}
+                                  currency={invoice.currency} initialMethod={invoice.paymentMethod}
+                                  initialPaidAt={invoice.paidAt} submitting={running} error={paymentError}
+                                  onClose={() => setPaymentDialogOpen(false)}
+                                  onSubmit={(request) => savePayment(request, canChangePayment)} />
+
+            <Dialog open={pendingAction !== null} onClose={() => !running && setPendingAction(null)}>
+                <DialogTitle>{pendingAction === "issue" ? texts.issue : texts.discard}</DialogTitle>
+                <DialogContent>
+                    <DialogContentText>
+                        {pendingAction === "issue"
+                            ? texts.issueQuestion.replace("{amount}", formatMoney(invoice.gross, invoice.currency))
+                            : texts.discardQuestion}
+                    </DialogContentText>
+                </DialogContent>
+                <DialogActions>
+                    <Button variant="outlined" disabled={running} onClick={() => setPendingAction(null)}>{pl.common.cancel}</Button>
+                    <Button disabled={running} onClick={confirmDraftAction}>{translations.common.confirm}</Button>
+                </DialogActions>
+            </Dialog>
         </main>
     );
 }

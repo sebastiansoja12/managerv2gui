@@ -1,10 +1,14 @@
 import React, {useCallback, useEffect, useState} from "react";
+import {useNavigate} from "react-router-dom";
 import {Alert, Button, IconButton, TextField, Typography} from "components/ui";
-import {FileDownload, Refresh} from "components/ui/icons";
+import {Add, FileDownload, Refresh} from "components/ui/icons";
+import {useAuthState} from "../../auth/AuthState";
+import {canManageBilling} from "../../config/roleAccess";
 import BillingService from "../../hooks/BillingService";
 import pl from "../../i18n/translate";
+import InvoiceEditorDialog from "./InvoiceEditorDialog";
 import InvoiceTable from "./InvoiceTable";
-import {billingErrorMessage} from "./billingPresentation";
+import {billingErrorMessage, identifierValue, invoiceDetailsPath} from "./billingPresentation";
 import {InvoiceDto} from "./model/Billing";
 import "../Pallets/styles/pallets.css";
 import "./styles/billing.css";
@@ -19,6 +23,9 @@ function InvoiceList() {
     const [page, setPage] = useState(0);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [editorOpen, setEditorOpen] = useState(false);
+    const {user} = useAuthState();
+    const navigate = useNavigate();
 
     const load = useCallback(async () => {
         setLoading(true);
@@ -54,6 +61,11 @@ function InvoiceList() {
                         </div>
                     </div>
                     <div className="pallet-actions">
+                        {canManageBilling(user?.role) ? (
+                            <Button startIcon={<Add fontSize="small" />} onClick={() => setEditorOpen(true)}>
+                                {translations.invoices.create}
+                            </Button>
+                        ) : null}
                         <IconButton aria-label={pl.common.refresh} title={pl.common.refresh} onClick={load}>
                             <Refresh fontSize="small" />
                         </IconButton>
@@ -84,6 +96,12 @@ function InvoiceList() {
                     </div>
                 </section>
             </div>
+
+            <InvoiceEditorDialog open={editorOpen} invoice={null} onClose={() => setEditorOpen(false)}
+                                 onSaved={(invoice) => {
+                                     setEditorOpen(false);
+                                     navigate(invoiceDetailsPath(identifierValue(invoice.invoiceId)));
+                                 }} />
         </main>
     );
 }
