@@ -1968,6 +1968,73 @@ button.super-admin-table-row:hover {
     font-size: 0.68rem;
 }
 
+.super-admin-maintenance-card + .super-admin-system-variable,
+.super-admin-system-variable + .super-admin-system-variable {
+    margin-top: 12px;
+}
+
+.super-admin-maintenance-card > .super-admin-system-variable-actions {
+    align-items: end;
+    display: flex;
+    gap: 12px;
+}
+
+.super-admin-maintenance-card + .super-admin-dead-letter,
+.super-admin-dead-letter + .super-admin-dead-letter {
+    margin-top: 12px;
+}
+
+.super-admin-dead-letter {
+    align-items: start;
+}
+
+.super-admin-system-variable-input {
+    background: var(--input, var(--surface));
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--foreground);
+    font: inherit;
+    min-width: 160px;
+    padding: 8px 10px;
+}
+
+.super-admin-dead-letter-details {
+    display: grid;
+    gap: 4px;
+    margin-top: 8px;
+}
+
+.super-admin-dead-letter-details span {
+    color: var(--muted-foreground);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+}
+
+.super-admin-dead-letter-details pre {
+    background: var(--surface-secondary);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    margin: 0;
+    max-height: 240px;
+    overflow: auto;
+    padding: 8px;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+@media (max-width: 720px) {
+    .super-admin-system-variable,
+    .super-admin-dead-letter {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .super-admin-maintenance-card > .super-admin-system-variable-actions {
+        flex-wrap: wrap;
+        grid-column: 1 / -1;
+    }
+}
+
 .super-admin-maintenance-icon {
     align-items: center;
     background: var(--surface-secondary);

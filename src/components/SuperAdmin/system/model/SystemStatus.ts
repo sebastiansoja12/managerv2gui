@@ -50,3 +50,40 @@ export const formatUptime = (seconds: number) => {
     }
     return `${minutes}m`;
 };
+
+export type SystemVariableType = "STRING" | "BOOLEAN" | "INTEGER" | "DURATION" | "ENUM";
+
+export type SystemVariable = {
+    key: string;
+    type: SystemVariableType;
+    description: string;
+    value: string;
+    defaultValue: string;
+    allowedValues: string[];
+    overridden: boolean;
+    updatedBy?: string | null;
+    updatedAt?: string | null;
+};
+
+export type ChangeSystemVariableRequest = {
+    value: string;
+};
+
+export type DeadLetterStatus = "NEW" | "RETRIED" | "DISCARDED";
+
+export type DeadLetter = {
+    id: {value: string};
+    originalTopic: string;
+    consumerGroup: string;
+    eventType?: string | null;
+    messageKey?: string | null;
+    payload?: string | null;
+    headers: Record<string, string>;
+    errorClass?: string | null;
+    errorMessage?: string | null;
+    attempts: number;
+    failedAt: string;
+    status: DeadLetterStatus;
+    resolvedBy?: string | null;
+    resolvedAt?: string | null;
+};

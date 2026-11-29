@@ -1,12 +1,14 @@
 import React, {useState} from "react";
-import {Construction, MonitorHeartOutlined, TableView} from "components/ui/icons";
+import {Construction, ErrorOutline, MonitorHeartOutlined, TableView, TuneOutlined} from "components/ui/icons";
 import pl from "../../../i18n/translate";
 import {Operator} from "../../Operators/model/Operator";
 import FeatureMatrixPanel from "./FeatureMatrixPanel";
 import MaintenancePanel from "./MaintenancePanel";
 import SystemStatusPanel from "./SystemStatusPanel";
+import DeadLettersPanel from "./DeadLettersPanel";
+import SystemVariablesPanel from "./SystemVariablesPanel";
 
-type SystemTab = "features" | "status" | "maintenance";
+type SystemTab = "features" | "status" | "maintenance" | "variables" | "deadLetters";
 
 type SystemPanelProps = {
     operators?: Operator[];
@@ -19,6 +21,8 @@ function SystemPanel({operators, onOperatorSaved}: SystemPanelProps) {
         ["features", pl.superAdmin.system.tabs.features, TableView],
         ["status", pl.superAdmin.system.tabs.status, MonitorHeartOutlined],
         ["maintenance", pl.superAdmin.system.tabs.maintenance, Construction],
+        ["variables", pl.superAdmin.system.tabs.variables, TuneOutlined],
+        ["deadLetters", pl.superAdmin.system.tabs.deadLetters, ErrorOutline],
     ] as const;
 
     return (
@@ -33,6 +37,8 @@ function SystemPanel({operators, onOperatorSaved}: SystemPanelProps) {
             {tab === "features" ? <FeatureMatrixPanel onOperatorSaved={onOperatorSaved} operators={operators} /> : null}
             {tab === "status" ? <SystemStatusPanel /> : null}
             {tab === "maintenance" ? <MaintenancePanel /> : null}
+            {tab === "variables" ? <SystemVariablesPanel /> : null}
+            {tab === "deadLetters" ? <DeadLettersPanel /> : null}
         </div>
     );
 }
