@@ -1,3 +1,4 @@
+import {ShipmentPaymentState} from "../../Billing/model/Billing";
 import RouteLogRecord from "../../RouteLog/model/RouteLogRecord";
 import {ReturnPackageDto} from "../../Returns/model/ReturnPackage";
 import {valueObjectValue, ValueObject} from "../../../utils/valueObject";
@@ -87,6 +88,9 @@ export interface ShipmentDto {
     packagingType?: PackagingTypeDto | null;
     serviceLevel?: ShipmentServiceLevelDto | null;
     price: MoneyApi;
+    paymentState?: ShipmentPaymentState | null;
+    priceQuoteId?: {value: number | string} | null;
+    relatedTrackingNumber?: TrackingNumberDto | null;
     trackingNumber: TrackingNumberDto;
     locked: boolean;
     createdAt?: string | null;
@@ -133,6 +137,7 @@ export interface ShipmentCreateRequestApi {
     customerReference?: string;
     contentDescription?: string;
     declaredValue?: MoneyApi;
+    buyerTaxId?: string;
     price: MoneyApi;
     shipmentPriority: ShipmentPriorityDto;
     packagingType?: PackagingTypeDto;
@@ -144,7 +149,6 @@ export interface ShipmentCreateRequestApi {
 }
 
 export interface ShipmentCreateResponseDto {
-    shipmentId: string;
     trackingNumber: string;
 }
 
@@ -249,7 +253,7 @@ export type ShipmentSizeDto = "TINY" | "SMALL" | "MEDIUM" | "AVERAGE" | "BIG" | 
 
 export type CountryCodeDto = typeof countryCodes[number];
 
-export type ShipmentStatusDto = "PLANNED" | "CREATED" | "PREPARED" | "COLLECTED" | "ACCEPTED" | "REROUTE" | "SENT" | "HANDOVER" | "UNDELIVERABLE" | "DELIVERY" | "RETURN" | "REDIRECT" | "CANCELED" | "LOST";
+export type ShipmentStatusDto = "PLANNED" | "CREATED" | "PREPARED" | "COLLECTED" | "ACCEPTED" | "REROUTE" | "SENT" | "OUT_FOR_DELIVERY" | "HANDOVER" | "UNDELIVERABLE" | "DELIVERY" | "RETURN" | "REDIRECT" | "CANCELED" | "LOST";
 
 export type PickupMethodDto = "DEPARTMENT" | "COURIER" | "PICKUP_POINT" | "LOCKER";
 
@@ -259,7 +263,7 @@ export type ShipmentTypeDto = "PARENT" | "CHILD";
 
 export const shipmentPriorities: ShipmentPriorityDto[] = ["LOW", "MEDIUM", "HIGH", "EXPRESS"];
 
-export const shipmentStatuses: ShipmentStatusDto[] = ["PLANNED", "CREATED", "PREPARED", "COLLECTED", "ACCEPTED", "REROUTE", "SENT", "HANDOVER", "DELIVERY", "RETURN", "REDIRECT", "CANCELED", "LOST"];
+export const shipmentStatuses: ShipmentStatusDto[] = ["PLANNED", "CREATED", "PREPARED", "COLLECTED", "ACCEPTED", "REROUTE", "SENT", "OUT_FOR_DELIVERY", "HANDOVER", "DELIVERY", "RETURN", "REDIRECT", "CANCELED", "LOST"];
 
 export const pickupMethods: PickupMethodDto[] = ["DEPARTMENT", "COURIER", "PICKUP_POINT", "LOCKER"];
 

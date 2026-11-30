@@ -30,6 +30,7 @@ import DepartmentService from "../../hooks/DepartmentService";
 import ShipmentService from "../../hooks/ShipmentService";
 import DocumentService from "../../hooks/DocumentService";
 import TrackingService from "../../hooks/TrackingService";
+import {isFeatureDisabled, useOperatorCapabilities} from "../AppShell/OperatorCapabilitiesContext";
 import PalletService from "../../hooks/PalletService";
 import {useAuthState} from "../../auth/AuthState";
 import {ApiErrorResponse} from "../../api/ApiResult";
@@ -79,7 +80,7 @@ type ShipmentRow = {
     price: string;
     user: string;
     destination: string;
-    relatedShipmentId: string | null;
+    relatedTrackingNumber: string | null;
     palletTrackingNumber: string | null;
     status: ShipmentStatusDto;
 };
@@ -169,7 +170,7 @@ const mapShipmentToRow = (shipment: ShipmentDto, origin: string, currentDepartme
     price: formatPrice(shipment),
     user: shipment.delivery?.courierName || shipmentTranslations.table.unassigned,
     destination,
-    relatedShipmentId: shipment.shipmentRelatedId?.value || null,
+    relatedTrackingNumber: shipment.relatedTrackingNumber?.value || null,
     palletTrackingNumber: shipment.palletTrackingNumber?.value || null,
     status: shipment.shipmentStatus,
 });
@@ -220,6 +221,8 @@ const ShipmentList: React.FC<ShipmentListProps> = ({onOpenTab, variant = "list"}
     const [notice, setNotice] = useState<Notice | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
     const [searchSource, setSearchSource] = useState<"SYSTEM" | "EXTERNAL">("SYSTEM");
+    const {features: operatorFeatures} = useOperatorCapabilities();
+    const externalTrackingEnabled = !isFeatureDisabled(operatorFeatures, "TRACKING");
     const [trackingProviders, setTrackingProviders] = useState<TrackingProvider[]>(trackingProviderCache.providers);
     const [trackingProvider, setTrackingProvider] = useState<TrackingProviderId | "">("");
     const [externalLoading, setExternalLoading] = useState(false);
@@ -495,7 +498,7 @@ const ShipmentList: React.FC<ShipmentListProps> = ({onOpenTab, variant = "list"}
     const createPalletFromChecked = async () => {
         setBulkLoading("pallet");
         try {
-            const response = await PalletService.createFromShipments(checkedShipmentList.map((shipment) => shipment.shipmentId.value));
+            const response = await PalletService.createFromShipments(checkedShipmentList.map((shipment) => shipment.trackingNumber.value));
             const trackingNumber = response.data.trackingNumber;
             setCheckedShipments({});
             setReloadKey((current) => current + 1);
@@ -537,6 +540,12 @@ const ShipmentList: React.FC<ShipmentListProps> = ({onOpenTab, variant = "list"}
     }, [user?.username]);
 
     useEffect(() => {
+        if (!externalTrackingEnabled && searchSource === "EXTERNAL") {
+            setSearchSource("SYSTEM");
+        }
+    }, [externalTrackingEnabled, searchSource]);
+
+    useEffect(() => {
         if (searchSource !== "EXTERNAL") {
             setExternalResult(null);
             return;
@@ -562,14 +571,9 @@ const ShipmentList: React.FC<ShipmentListProps> = ({onOpenTab, variant = "list"}
     }, [searchSource]);
 
     const openShipmentDetails = (shipment: ShipmentDto) => {
-        const shipmentId = shipment.shipmentId.value;
-        const trackingNumber = shipment.trackingNumber?.value;
-        const label = trackingNumber
-            ? `${pl.home.tiles.shipmentDetails.title} ${trackingNumber}`
-            : `${pl.home.tiles.shipmentDetails.title} #${shipmentId}`;
-        const path = trackingNumber
-            ? `/shipments/tracking/${encodeURIComponent(trackingNumber)}/edit`
-            : `/shipments/${shipmentId}/edit`;
+        const trackingNumber = shipment.trackingNumber.value;
+        const label = `${pl.home.tiles.shipmentDetails.title} ${trackingNumber}`;
+        const path = `/shipments/tracking/${encodeURIComponent(trackingNumber)}/edit`;
         const tab = {
             label,
             path,
@@ -592,10 +596,10 @@ const ShipmentList: React.FC<ShipmentListProps> = ({onOpenTab, variant = "list"}
         }
     };
 
-    const openRelatedShipment = (shipmentId: string) => {
+    const openRelatedShipment = (trackingNumber: string) => {
         const tab = {
-            label: `${pl.home.tiles.shipmentDetails.title} #${shipmentId}`,
-            path: `/shipments/${shipmentId}/edit`,
+            label: `${pl.home.tiles.shipmentDetails.title} ${trackingNumber}`,
+            path: `/shipments/tracking/${encodeURIComponent(trackingNumber)}/edit`,
         };
         if (onOpenTab) {
             onOpenTab(tab);
@@ -625,7 +629,7 @@ const ShipmentList: React.FC<ShipmentListProps> = ({onOpenTab, variant = "list"}
         }
         setDocumentLoading("label");
         try {
-            const label = await DocumentService.getQrLabel(selectedShipment.shipmentId.value);
+            const label = await DocumentService.getQrLabel(selectedShipment.trackingNumber.value);
             setQrPreviewUrl(URL.createObjectURL(label.blob));
         } catch (error) {
             setNotice({severity: "error", message: shipmentTranslations.messages.qrCodeDownloadError});
@@ -782,7 +786,9 @@ const ShipmentList: React.FC<ShipmentListProps> = ({onOpenTab, variant = "list"}
                             onChange={(event) => setSearchSource(event.target.value as "SYSTEM" | "EXTERNAL")}
                         >
                             <MenuItem value="SYSTEM">{shipmentTranslations.externalSearch.system}</MenuItem>
-                            <MenuItem value="EXTERNAL">{shipmentTranslations.externalSearch.external}</MenuItem>
+                            {externalTrackingEnabled
+                                ? <MenuItem value="EXTERNAL">{shipmentTranslations.externalSearch.external}</MenuItem>
+                                : null}
                         </TextField>
                         {searchSource === "SYSTEM" ? (
                             <div className="tm-filter-cluster">
@@ -1083,17 +1089,17 @@ const ShipmentList: React.FC<ShipmentListProps> = ({onOpenTab, variant = "list"}
                                                 ) : pl.common.dash}
                                             </td>
                                             <td>
-                                                {row.relatedShipmentId ? (
+                                                {row.relatedTrackingNumber ? (
                                                     <Link
                                                         className="tm-related-shipment-link"
                                                         onClick={(event) => {
                                                             event.preventDefault();
                                                             event.stopPropagation();
-                                                            openRelatedShipment(row.relatedShipmentId!);
+                                                            openRelatedShipment(row.relatedTrackingNumber!);
                                                         }}
-                                                        to={`/shipments/${row.relatedShipmentId}/edit`}
+                                                        to={`/shipments/tracking/${encodeURIComponent(row.relatedTrackingNumber)}/edit`}
                                                     >
-                                                        #{row.relatedShipmentId}
+                                                        {row.relatedTrackingNumber}
                                                     </Link>
                                                 ) : pl.common.dash}
                                             </td>

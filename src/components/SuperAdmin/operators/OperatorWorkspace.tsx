@@ -1,7 +1,8 @@
-import React, {useMemo, useState} from "react";
+import React, {FormEvent, useMemo, useState} from "react";
 import {
     AddBusiness,
     AdminPanelSettings,
+    AttachMoney,
     Business,
     CheckCircle,
     DevicesOther,
@@ -10,7 +11,6 @@ import {
     LockOpen,
     PersonAddAlt,
     Refresh,
-    Save,
     Search,
     SupportAgent,
     SecurityOutlined,
@@ -22,17 +22,21 @@ import {
 import {CourierDto} from "../../Couriers/dto/CourierDto";
 import Department from "../../../class/depots/Department";
 import {User} from "../../Users/model/User";
-import {Operator, OperatorDraft, ShippingCapabilities} from "../../Operators/model/Operator";
+import {Feature, hasFeature, Operator, OperatorDraft} from "../../Operators/model/Operator";
+import {FeatureLabel} from "./featureLabels";
 import pl from "../../../i18n/translate";
 import {getOperatorIdValue} from "./operatorPanelUtils";
 import OperatorAccessPanel from "./OperatorAccessPanel";
 import OperatorAdminActions from "./OperatorAdminActions";
-import OperatorDataPanel from "./OperatorDataPanel";
+import OperatorDataPanel, {isOperatorDraftDirty, validateOperatorData} from "./OperatorDataPanel";
+import OperatorDraftSaveBar from "./OperatorDraftSaveBar";
 import OperatorDevicesPanel from "./OperatorDevicesPanel";
 import OperatorOnboardingCard from "./OperatorOnboardingCard";
+import OperatorPaymentsSwitch from "./OperatorPaymentsSwitch";
 import OperatorPrivacyPanel from "./OperatorPrivacyPanel";
 import OperatorLimitsFields from "./OperatorLimitsFields";
 import OperatorReadModelPanel from "./OperatorReadModelPanel";
+import OperatorSectionHeader from "./OperatorSectionHeader";
 import OperatorSettingsPanel from "./OperatorSettingsPanel";
 import OperatorSubscriptionPanel from "./OperatorSubscriptionPanel";
 
@@ -42,17 +46,12 @@ type OperatorWorkspaceTab = "users"
     | "data"
     | "configuration"
     | "settings"
+    | "payments"
     | "access"
     | "subscription"
     | "devices"
     | "readModels"
     | "privacy";
-
-type CapabilityLabel = {
-    key: keyof ShippingCapabilities;
-    label: string;
-    hint: string;
-};
 
 type OperatorWorkspaceProps = {
     operator: Operator;
@@ -62,14 +61,14 @@ type OperatorWorkspaceProps = {
     couriers: CourierDto[];
     loading: boolean;
     saving: boolean;
-    capabilityLabels: CapabilityLabel[];
+    featureLabels: FeatureLabel[];
     onAddUser: () => void;
     onAddDepartment: () => void;
     onAddCourier: () => void;
     onRefresh: () => void;
     onImpersonate: () => void;
     onSaveConfiguration: () => void;
-    onToggleCapability: (key: keyof ShippingCapabilities) => void;
+    onToggleFeature: (key: Feature) => void;
     onUpdateDraft: <K extends keyof OperatorDraft>(key: K, value: OperatorDraft[K]) => void;
     onResetDraft: () => void;
     onChangeStatus: (status: "ACTIVE" | "INACTIVE") => Promise<void>;
@@ -97,14 +96,14 @@ function OperatorWorkspace({
     couriers,
     loading,
     saving,
-    capabilityLabels,
+    featureLabels,
     onAddUser,
     onAddDepartment,
     onAddCourier,
     onRefresh,
     onImpersonate,
     onSaveConfiguration,
-    onToggleCapability,
+    onToggleFeature,
     onUpdateDraft,
     onResetDraft,
     onChangeStatus,
@@ -130,15 +129,52 @@ function OperatorWorkspace({
                 || fullName(left.firstName, left.lastName).localeCompare(fullName(right.firstName, right.lastName)));
     }, [roleFilter, userQuery, users]);
     const operatorId = getOperatorIdValue(operator);
+    const draftDirty = useMemo(() => isOperatorDraftDirty(operator, draft), [draft, operator]);
+    const draftErrors = useMemo(() => validateOperatorData(draft), [draft]);
+    const enabledFeatureCount = featureLabels.filter((feature) => hasFeature(draft.configuration, feature.key)).length;
+    const sectionCounts: Partial<Record<OperatorWorkspaceTab, number>> = loading ? {} : {
+        users: users.length,
+        departments: departments.length,
+        couriers: couriers.length,
+    };
+    const draftSections: OperatorWorkspaceTab[] = ["data", "configuration"];
+    const sectionGroups: {label: string; sections: readonly (readonly [OperatorWorkspaceTab, string, typeof Business])[]}[] = [
+        {
+            label: pl.superAdmin.workspace.groups.structure,
+            sections: [
+                ["users", pl.superAdmin.workspace.usersTab, AdminPanelSettings],
+                ["departments", pl.superAdmin.workspace.departmentsTab, Business],
+                ["couriers", pl.superAdmin.workspace.couriersTab, LocalShipping],
+            ],
+        },
+        {
+            label: pl.superAdmin.workspace.groups.configuration,
+            sections: [
+                ["data", pl.superAdmin.workspace.dataTab, EditOutlined],
+                ["configuration", pl.superAdmin.workspace.configurationTab, SettingsSuggest],
+                ["settings", pl.superAdmin.workspace.settingsTab, Tune],
+                ["payments", pl.superAdmin.workspace.paymentsTab, AttachMoney],
+                ["subscription", pl.superAdmin.workspace.subscriptionTab, WorkspacePremium],
+            ],
+        },
+        {
+            label: pl.superAdmin.workspace.groups.administration,
+            sections: [
+                ["access", pl.superAdmin.workspace.accessTab, LockOpen],
+                ["devices", pl.superAdmin.workspace.devicesTab, DevicesOther],
+                ["readModels", pl.superAdmin.workspace.readModelsTab, SyncAlt],
+                ["privacy", pl.superAdmin.workspace.privacyTab, SecurityOutlined],
+            ],
+        },
+    ];
 
     const renderUsers = () => (
         <div className="super-admin-directory-list">
-            <div className="super-admin-directory-list-header">
-                <div><strong>{pl.usersManagement.page.listTitle}</strong><span>{visibleUsers.length} / {users.length} · {pl.superAdmin.workspace.records}</span></div>
-                <button className="super-admin-primary-button super-admin-compact-button" onClick={onAddUser} type="button">
-                    <PersonAddAlt fontSize="small" /><span>{pl.superAdmin.workspace.addUser}</span>
-                </button>
-            </div>
+            <OperatorSectionHeader
+                actions={<button className="super-admin-primary-button super-admin-compact-button" onClick={onAddUser} type="button"><PersonAddAlt fontSize="small" /><span>{pl.superAdmin.workspace.addUser}</span></button>}
+                subtitle={`${visibleUsers.length} / ${users.length} · ${pl.superAdmin.workspace.records}`}
+                title={pl.usersManagement.page.listTitle}
+            />
             <div className="super-admin-member-toolbar">
                 <label className="super-admin-member-search">
                     <Search fontSize="small" />
@@ -197,12 +233,11 @@ function OperatorWorkspace({
 
     const renderDepartments = () => (
         <div className="super-admin-directory-list">
-            <div className="super-admin-directory-list-header">
-                <div><strong>{pl.departments.page.listTitle}</strong><span>{departments.length} · {pl.superAdmin.workspace.records}</span></div>
-                <button className="super-admin-primary-button super-admin-compact-button" onClick={onAddDepartment} type="button">
-                    <AddBusiness fontSize="small" /><span>{pl.superAdmin.workspace.addDepartment}</span>
-                </button>
-            </div>
+            <OperatorSectionHeader
+                actions={<button className="super-admin-primary-button super-admin-compact-button" onClick={onAddDepartment} type="button"><AddBusiness fontSize="small" /><span>{pl.superAdmin.workspace.addDepartment}</span></button>}
+                subtitle={`${departments.length} · ${pl.superAdmin.workspace.records}`}
+                title={pl.departments.page.listTitle}
+            />
             <div className="super-admin-directory-table">
                 <div className="super-admin-directory-row super-admin-directory-head">
                     <span>{pl.departments.columns.code}</span><span>{pl.departments.columns.city}</span><span>{pl.departments.columns.departmentType}</span><span>{pl.departments.columns.status}</span>
@@ -222,12 +257,11 @@ function OperatorWorkspace({
 
     const renderCouriers = () => (
         <div className="super-admin-directory-list">
-            <div className="super-admin-directory-list-header">
-                <div><strong>{pl.couriers.page.listTitle}</strong><span>{couriers.length} · {pl.superAdmin.workspace.records}</span></div>
-                <button className="super-admin-primary-button super-admin-compact-button" onClick={onAddCourier} type="button">
-                    <LocalShipping fontSize="small" /><span>{pl.superAdmin.workspace.addCourier}</span>
-                </button>
-            </div>
+            <OperatorSectionHeader
+                actions={<button className="super-admin-primary-button super-admin-compact-button" onClick={onAddCourier} type="button"><LocalShipping fontSize="small" /><span>{pl.superAdmin.workspace.addCourier}</span></button>}
+                subtitle={`${couriers.length} · ${pl.superAdmin.workspace.records}`}
+                title={pl.couriers.page.listTitle}
+            />
             <div className="super-admin-directory-table">
                 <div className="super-admin-directory-row super-admin-directory-head">
                     <span>{pl.couriers.fields.firstName}</span><span>{pl.couriers.create.fields.supplierCode}</span><span>{pl.couriers.fields.department}</span><span>{pl.couriers.columns.status}</span>
@@ -245,27 +279,45 @@ function OperatorWorkspace({
         </div>
     );
 
+    const submitConfiguration = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (draftDirty && !draftErrors.length && !saving) {
+            onSaveConfiguration();
+        }
+    };
+
     const renderConfiguration = () => (
-        <div className="super-admin-configuration-workspace">
-            <div className="super-admin-directory-list-header">
-                <div><strong>{pl.superAdmin.editor.featuresTitle}</strong><span>{pl.superAdmin.editor.featuresSubtitle}</span></div>
-                <button className="super-admin-primary-button super-admin-compact-button" disabled={saving} onClick={onSaveConfiguration} type="button">
-                    <Save fontSize="small" /><span>{saving ? pl.superAdmin.editor.saving : pl.superAdmin.workspace.saveConfiguration}</span>
-                </button>
-            </div>
-            <div className="super-admin-feature-grid">
-                {capabilityLabels.map((capability) => {
-                    const enabled = Boolean(draft.configuration.shippingCapabilities[capability.key]);
-                    return (
-                        <button className={`super-admin-feature${enabled ? " super-admin-feature-enabled" : ""}`} key={capability.key} onClick={() => onToggleCapability(capability.key)} type="button">
-                            <span><strong>{capability.label}</strong><small>{capability.hint}</small></span>
-                            <span className="super-admin-feature-state">{enabled ? pl.superAdmin.workspace.enabled : pl.superAdmin.workspace.disabled}</span>
-                        </button>
-                    );
-                })}
-            </div>
+        <form className="super-admin-configuration-workspace" onSubmit={submitConfiguration}>
+            <OperatorSectionHeader
+                subtitle={pl.superAdmin.workspace.featuresEnabled
+                    .replace("{count}", String(enabledFeatureCount))
+                    .replace("{total}", String(featureLabels.length))}
+                title={pl.superAdmin.editor.featuresTitle}
+            />
+            <fieldset className="super-admin-data-section">
+                <legend>{pl.superAdmin.editor.featuresSubtitle}</legend>
+                <div className="super-admin-feature-toggles">
+                    {featureLabels.map((feature) => {
+                        const enabled = Boolean(hasFeature(draft.configuration, feature.key));
+                        return (
+                            <button
+                                aria-checked={enabled}
+                                className={`super-admin-feature-toggle${enabled ? " is-enabled" : ""}`}
+                                key={feature.key}
+                                onClick={() => onToggleFeature(feature.key)}
+                                role="switch"
+                                type="button"
+                            >
+                                <span className="super-admin-feature-toggle-text"><strong>{feature.label}</strong><small>{feature.hint}</small></span>
+                                <span aria-hidden="true" className="super-admin-switch"><span /></span>
+                            </button>
+                        );
+                    })}
+                </div>
+            </fieldset>
             <OperatorLimitsFields draft={draft} onUpdateDraft={onUpdateDraft} />
-        </div>
+            <OperatorDraftSaveBar dirty={draftDirty} onReset={onResetDraft} saving={saving} validationErrors={draftErrors} />
+        </form>
     );
 
     return (
@@ -273,10 +325,13 @@ function OperatorWorkspace({
             <div className="super-admin-workspace-heading">
                 <div className="super-admin-workspace-identity">
                     <span className="super-admin-workspace-avatar">{operator.companyName.slice(0, 2).toUpperCase()}</span>
-                    <div><span className="super-admin-kicker">{pl.superAdmin.workspace.operatorDetails}</span><h2>{operator.companyName}</h2><p>#{operatorId} · {operator.contactEmail || pl.common.dash}</p></div>
+                    <div>
+                        <h2>{operator.companyName}<span className={`super-admin-status ${operator.status === "ACTIVE" ? "is-active" : "is-inactive"}`}>{operator.status === "ACTIVE" ? pl.superAdmin.editor.active : pl.superAdmin.editor.inactive}</span></h2>
+                        <p>#{operatorId} · {operator.contactEmail || pl.common.dash}</p>
+                    </div>
                 </div>
                 <div className="super-admin-workspace-heading-side">
-                    <span className={`super-admin-status ${operator.status === "ACTIVE" ? "is-active" : "is-inactive"}`}>{operator.status === "ACTIVE" ? pl.superAdmin.editor.active : pl.superAdmin.editor.inactive}</span>
+                    <button className="super-admin-secondary-button super-admin-compact-button super-admin-impersonate-button" onClick={onImpersonate} type="button"><SupportAgent fontSize="small" /><span>{pl.superAdmin.impersonation.action}</span></button>
                     <OperatorAdminActions
                         active={operator.status === "ACTIVE"}
                         departments={departments}
@@ -286,17 +341,8 @@ function OperatorWorkspace({
                         operatorId={operatorId}
                         operatorName={operator.companyName}
                     />
+                    <button aria-label={pl.superAdmin.workspace.refresh} className="super-admin-icon-button" onClick={onRefresh} title={pl.superAdmin.workspace.refresh} type="button"><Refresh fontSize="small" /></button>
                 </div>
-            </div>
-
-            <div className="super-admin-workspace-actions">
-                <button className="super-admin-primary-button" onClick={onAddUser} type="button"><PersonAddAlt fontSize="small" /><span>{pl.superAdmin.workspace.addUser}</span></button>
-                <button className="super-admin-secondary-button" onClick={onAddDepartment} type="button"><AddBusiness fontSize="small" /><span>{pl.superAdmin.workspace.addDepartment}</span></button>
-                <button className="super-admin-secondary-button" onClick={onAddCourier} type="button"><LocalShipping fontSize="small" /><span>{pl.superAdmin.workspace.addCourier}</span></button>
-                <button className="super-admin-secondary-button" onClick={() => setTab("data")} type="button"><EditOutlined fontSize="small" /><span>{pl.superAdmin.workspace.editData}</span></button>
-                <button className="super-admin-secondary-button" onClick={() => setTab("configuration")} type="button"><SettingsSuggest fontSize="small" /><span>{pl.superAdmin.workspace.configuration}</span></button>
-                <button className="super-admin-secondary-button super-admin-impersonate-button" onClick={onImpersonate} type="button"><SupportAgent fontSize="small" /><span>{pl.superAdmin.impersonation.action}</span></button>
-                <button aria-label={pl.superAdmin.workspace.refresh} className="super-admin-icon-button" onClick={onRefresh} type="button"><Refresh fontSize="small" /></button>
             </div>
 
             <OperatorOnboardingCard
@@ -309,48 +355,50 @@ function OperatorWorkspace({
                 refreshKey={users.length + departments.length + couriers.length}
             />
 
-            <div className="super-admin-workspace-tabs" role="tablist">
-                {([
-                    ["users", pl.superAdmin.workspace.usersTab, AdminPanelSettings],
-                    ["departments", pl.superAdmin.workspace.departmentsTab, Business],
-                    ["couriers", pl.superAdmin.workspace.couriersTab, LocalShipping],
-                    ["data", pl.superAdmin.workspace.dataTab, EditOutlined],
-                    ["configuration", pl.superAdmin.workspace.configurationTab, SettingsSuggest],
-                    ["settings", pl.superAdmin.workspace.settingsTab, Tune],
-                    ["access", pl.superAdmin.workspace.accessTab, LockOpen],
-                    ["subscription", pl.superAdmin.workspace.subscriptionTab, WorkspacePremium],
-                    ["devices", pl.superAdmin.workspace.devicesTab, DevicesOther],
-                    ["readModels", pl.superAdmin.workspace.readModelsTab, SyncAlt],
-                    ["privacy", pl.superAdmin.workspace.privacyTab, SecurityOutlined],
-                ] as const).map(([value, label, Icon]) => (
-                    <button aria-selected={tab === value} className={tab === value ? "super-admin-workspace-tab-active" : ""} key={value} onClick={() => setTab(value)} role="tab" type="button"><Icon fontSize="small" /><span>{label}</span></button>
-                ))}
-            </div>
+            <div className="super-admin-workspace-body">
+                <nav aria-label={pl.superAdmin.workspace.sectionsLabel} className="super-admin-section-nav" role="tablist" aria-orientation="vertical">
+                    {sectionGroups.map((group) => (
+                        <div className="super-admin-section-nav-group" key={group.label}>
+                            <span className="super-admin-section-nav-label">{group.label}</span>
+                            {group.sections.map(([value, label, Icon]) => (
+                                <button aria-selected={tab === value} className={tab === value ? "is-active" : ""} key={value} onClick={() => setTab(value)} role="tab" type="button">
+                                    <Icon fontSize="small" /><span>{label}</span>
+                                    {sectionCounts[value] !== undefined ? <small>{sectionCounts[value]}</small> : null}
+                                    {draftDirty && draftSections.includes(value) ? <i aria-label={pl.superAdmin.operatorData.unsaved} className="super-admin-section-dirty" role="img" title={pl.superAdmin.operatorData.unsaved} /> : null}
+                                </button>
+                            ))}
+                        </div>
+                    ))}
+                </nav>
 
-            {loading ? <div className="super-admin-directory-loading"><Refresh fontSize="small" />{pl.superAdmin.workspace.loading}</div> : null}
-            {!loading && tab === "users" ? renderUsers() : null}
-            {!loading && tab === "departments" ? renderDepartments() : null}
-            {!loading && tab === "couriers" ? renderCouriers() : null}
-            {!loading && tab === "configuration" ? renderConfiguration() : null}
-            {tab === "data" ? (
-                <OperatorDataPanel
-                    draft={draft}
-                    error={saveError}
-                    onReset={onResetDraft}
-                    onSave={onSaveConfiguration}
-                    onUpdateDraft={onUpdateDraft}
-                    operator={operator}
-                    saving={saving}
-                />
-            ) : null}
-            {tab === "settings" ? <OperatorSettingsPanel operatorId={operatorId} /> : null}
-            {tab === "access" ? (
-                <OperatorAccessPanel onChangeStatus={onChangeStatus} onImpersonate={onImpersonate} operator={operator} users={users} />
-            ) : null}
-            {tab === "subscription" ? <OperatorSubscriptionPanel key={operatorId} operatorId={operatorId} /> : null}
-            {tab === "devices" ? <OperatorDevicesPanel operatorId={operatorId} users={users} /> : null}
-            {tab === "readModels" ? <OperatorReadModelPanel operatorId={operatorId} /> : null}
-            {tab === "privacy" ? <OperatorPrivacyPanel onErased={onDataErased} operator={operator} /> : null}
+                <div className="super-admin-section-content">
+                    {loading ? <div className="super-admin-directory-loading"><Refresh fontSize="small" />{pl.superAdmin.workspace.loading}</div> : null}
+                    {!loading && tab === "users" ? renderUsers() : null}
+                    {!loading && tab === "departments" ? renderDepartments() : null}
+                    {!loading && tab === "couriers" ? renderCouriers() : null}
+                    {!loading && tab === "configuration" ? renderConfiguration() : null}
+                    {tab === "data" ? (
+                        <OperatorDataPanel
+                            draft={draft}
+                            error={saveError}
+                            onReset={onResetDraft}
+                            onSave={onSaveConfiguration}
+                            onUpdateDraft={onUpdateDraft}
+                            operator={operator}
+                            saving={saving}
+                        />
+                    ) : null}
+                    {tab === "settings" ? <OperatorSettingsPanel operatorId={operatorId} /> : null}
+                    {tab === "payments" ? <OperatorPaymentsSwitch key={operatorId} operatorId={operatorId} /> : null}
+                    {tab === "access" ? (
+                        <OperatorAccessPanel onChangeStatus={onChangeStatus} operator={operator} users={users} />
+                    ) : null}
+                    {tab === "subscription" ? <OperatorSubscriptionPanel key={operatorId} operatorId={operatorId} /> : null}
+                    {tab === "devices" ? <OperatorDevicesPanel operatorId={operatorId} users={users} /> : null}
+                    {tab === "readModels" ? <OperatorReadModelPanel operatorId={operatorId} /> : null}
+                    {tab === "privacy" ? <OperatorPrivacyPanel onErased={onDataErased} operator={operator} /> : null}
+                </div>
+            </div>
         </article>
     );
 }

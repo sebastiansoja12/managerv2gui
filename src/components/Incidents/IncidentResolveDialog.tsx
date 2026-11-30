@@ -93,8 +93,11 @@ function IncidentResolveDialog({incident, resolving, error, onClose, onResolve, 
         setNoteTouched(false);
         setRepackagingDraft(emptyRepackagingDraft);
         setShipment(null);
+        if (!incident.trackingNumber) {
+            return undefined;
+        }
         let active = true;
-        ShipmentService.get(incident.shipmentId.value)
+        ShipmentService.getByTrackingNumber(incident.trackingNumber)
             .then((response) => {
                 if (active) {
                     setShipment(response.data);

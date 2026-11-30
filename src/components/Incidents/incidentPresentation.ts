@@ -33,6 +33,6 @@ export const incidentDetailsTab = (incidentId: string): AppTabDefinition => ({
 });
 
 export const incidentShipmentTab = (incident: IncidentDto): AppTabDefinition => ({
-    label: pl.home.trackingLookup.detailsByIdTabLabel.replace("{shipmentId}", incident.shipmentId.value),
-    path: `/shipments/${encodeURIComponent(incident.shipmentId.value)}/edit`,
+    label: pl.home.trackingLookup.detailsTabLabel.replace("{trackingNumber}", incident.trackingNumber || ""),
+    path: `/shipments/tracking/${encodeURIComponent(incident.trackingNumber || "")}/edit`,
 });

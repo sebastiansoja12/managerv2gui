@@ -35,7 +35,7 @@ const operator = (id: number, name: string, lockers: boolean): Operator => ({
     status: "ACTIVE",
     configuration: {
         ...defaultConfiguration,
-        shippingCapabilities: {...defaultConfiguration.shippingCapabilities, supportsParcelLockers: lockers},
+        features: lockers ? [...defaultConfiguration.features, "PARCEL_LOCKERS"] : defaultConfiguration.features,
     },
 });
 
@@ -47,9 +47,9 @@ describe("FeatureMatrixPanel", () => {
     test("shows adoption of every feature across operators", () => {
         render(<FeatureMatrixPanel operators={[operator(1, "Acme", true), operator(2, "Beta", false)]} />);
 
-        const lockersHeader = screen.getByTitle(pl.superAdmin.capabilities.supportsParcelLockers.hint);
+        const lockersHeader = screen.getByTitle(pl.superAdmin.features.PARCEL_LOCKERS.hint);
         expect(lockersHeader).toHaveTextContent("1/2");
-        expect(screen.getByRole("button", {name: `Acme: ${pl.superAdmin.capabilities.supportsParcelLockers.label}`}))
+        expect(screen.getByRole("button", {name: `Acme: ${pl.superAdmin.features.PARCEL_LOCKERS.label}`}))
             .toHaveAttribute("aria-pressed", "true");
     });
 
@@ -59,13 +59,13 @@ describe("FeatureMatrixPanel", () => {
         const onOperatorSaved = jest.fn();
         render(<FeatureMatrixPanel onOperatorSaved={onOperatorSaved} operators={[operator(1, "Acme", true), operator(2, "Beta", false)]} />);
 
-        fireEvent.click(screen.getByRole("button", {name: `Beta: ${pl.superAdmin.capabilities.supportsParcelLockers.label}`}));
+        fireEvent.click(screen.getByRole("button", {name: `Beta: ${pl.superAdmin.features.PARCEL_LOCKERS.label}`}));
 
         await waitFor(() => expect(onOperatorSaved).toHaveBeenCalledWith(saved));
         const request = service.update.mock.calls[0][1];
         expect(service.update.mock.calls[0][0]).toBe("2");
         expect(request.supportsLockers).toBe(true);
-        expect(request.configuration.shippingCapabilities.supportsParcelLockers).toBe(true);
+        expect(request.configuration.features).toContain("PARCEL_LOCKERS");
     });
 
     test("filters operators by name", () => {

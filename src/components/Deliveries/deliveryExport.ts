@@ -18,7 +18,7 @@ import {
 
 const detailRows = (delivery: Delivery, departments: Department[]): [string, string][] => [
     [pl.deliveries.columns.id, delivery.id],
-    [pl.deliveries.columns.shipment, delivery.shipmentId || pl.common.dash],
+    [pl.deliveries.columns.shipment, delivery.trackingNumber || pl.common.dash],
     [pl.deliveries.columns.target, `${deliveryTargetLabel(delivery.targetType)} · ${delivery.targetId}`],
     [pl.deliveries.columns.type, deliveryTypeLabel(delivery.type)],
     [pl.deliveries.columns.status, deliveryStatusLabel(delivery.deliveryStatus)],

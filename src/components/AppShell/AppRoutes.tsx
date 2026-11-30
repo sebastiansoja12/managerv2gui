@@ -15,6 +15,12 @@ import ModulePlaceholder from "../Home/ModulePlaceholder";
 import IncidentDetails from "../Incidents/IncidentDetails";
 import IncidentList from "../Incidents/IncidentList";
 import AnalyticsDashboard from "../Analytics/AnalyticsDashboard";
+import BillingCustomers from "../Billing/BillingCustomers";
+import InvoiceList from "../Billing/InvoiceList";
+import InvoiceDetails from "../Billing/InvoiceDetails";
+import PaymentDetails from "../Billing/PaymentDetails";
+import PaymentList from "../Billing/PaymentList";
+import PriceListEditor from "../Billing/PriceListEditor";
 import FleetTrackingMap from "../FleetTracking/FleetTrackingMap";
 import LoginPage from "../LoginPage/LoginPage";
 import ProcessDetails from "../Process/ProcessDetails";
@@ -45,7 +51,7 @@ import {isPathAllowedForRole} from "../../config/roleAccess";
 import {useAuthState} from "../../auth/AuthState";
 import pl from "../../i18n/translate";
 import {AppTabDefinition} from "./types";
-import {useOperatorCapabilities} from "./OperatorCapabilitiesContext";
+import {arePickupPointsDisabled, useOperatorCapabilities} from "./OperatorCapabilitiesContext";
 
 type AppRoutesProps = {
     onOpenTab?: (tab: AppTabDefinition) => void;
@@ -54,7 +60,7 @@ type AppRoutesProps = {
 };
 
 function AppRoutes({onOpenTab, operationalProfile = "warehouse", location}: AppRoutesProps) {
-    const {returnsStatus} = useOperatorCapabilities();
+    const {returnsStatus, paymentsStatus = "unavailable", features} = useOperatorCapabilities();
     const {user} = useAuthState();
     const guarded = (path: string, element: React.ReactElement) => (
         isPathAllowedForProfile(path, operationalProfile) && isPathAllowedForRole(path, user?.role)
@@ -67,13 +73,26 @@ function AppRoutes({onOpenTab, operationalProfile = "warehouse", location}: AppR
                 : <ModulePlaceholder description={pl.modules.placeholder.returnDisabledDescription}
                                      forbidden title={pl.modules.placeholder.forbiddenTitle}/>
     );
+    const guardedBilling = (path: string, element: React.ReactElement) => (
+        paymentsStatus === "loading" ? null
+            : paymentsStatus === "available" ? guarded(path, element)
+                : <ModulePlaceholder description={pl.modules.placeholder.paymentsDisabledDescription}
+                                     forbidden title={pl.modules.placeholder.forbiddenTitle}/>
+    );
+
+    const guardedPickupPoints = (element: React.ReactElement) => (
+        arePickupPointsDisabled(features)
+            ? <ModulePlaceholder description={pl.modules.placeholder.pickupPointsDisabledDescription}
+                                 forbidden title={pl.modules.placeholder.forbiddenTitle}/>
+            : guarded("/pickup-points", element)
+    );
 
     return (
         <Routes location={location}>
             <Route path="/" element={<OperationalDashboard onOpenTab={onOpenTab}/>}/>
             <Route path="depots" element={guarded("/depots", <Departments onOpenTab={onOpenTab}/>)}/>
             <Route path="departments/:departmentId" element={guarded("/departments/1", <DepartmentDetailsView onOpenTab={onOpenTab}/>)}/>
-            <Route path="pickup-points" element={guarded("/pickup-points", <PickupPointCatalog/>)}/>
+            <Route path="pickup-points" element={guardedPickupPoints(<PickupPointCatalog/>)}/>
             <Route path="parcels" element={guarded("/shipments/list", <ShipmentList onOpenTab={onOpenTab}/>)}/>
             <Route path="shipment-details" element={guarded("/shipment-details", <ShipmentList onOpenTab={onOpenTab} variant="details"/>)}/>
             <Route path="shipment-control-center" element={guarded("/shipment-details", <ShipmentList onOpenTab={onOpenTab} variant="details"/>)}/>
@@ -82,8 +101,6 @@ function AppRoutes({onOpenTab, operationalProfile = "warehouse", location}: AppR
             <Route path="shipments/create" element={guarded("/shipments/create", <ShipmentCreate/>)}/>
             <Route path="shipments/tracking/:trackingNumber/edit" element={guarded("/shipments/tracking/:trackingNumber/edit", <ShipmentDetails/>)}/>
             <Route path="shipments/tracking/:trackingNumber/history" element={guarded("/shipments/tracking/:trackingNumber/history", <ShipmentHistoryDetails/>)}/>
-            <Route path="shipments/:shipmentId/edit" element={guarded("/shipments/1/edit", <ShipmentDetails/>)}/>
-            <Route path="shipments/:shipmentId/history" element={guarded("/shipments/1/history", <ShipmentHistoryDetails/>)}/>
             <Route path="analytics" element={guarded("/analytics", <AnalyticsDashboard/>)}/>
             <Route path="processes" element={guarded("/processes", <Processes/>)}/>
             <Route path="processes/:processId" element={guarded("/processes/1", <ProcessDetails/>)}/>
@@ -119,7 +136,12 @@ function AppRoutes({onOpenTab, operationalProfile = "warehouse", location}: AppR
             <Route path="users" element={guarded("/users", <UsersPage/>)}/>
             <Route path="chat" element={guarded("/chat", <OrganizationChat/>)}/>
             <Route path="deals" element={guarded("/deals", <ModulePlaceholder title={pl.navigation.deals}/>)}/>
-            <Route path="billing" element={guarded("/billing", <ModulePlaceholder title={pl.navigation.billing}/>)}/>
+            <Route path="billing" element={guardedBilling("/billing", <PaymentList onOpenTab={onOpenTab}/>)}/>
+            <Route path="billing/payments/:paymentId" element={guardedBilling("/billing", <PaymentDetails/>)}/>
+            <Route path="billing/invoices" element={guardedBilling("/billing/invoices", <InvoiceList/>)}/>
+            <Route path="billing/invoices/:invoiceId" element={guardedBilling("/billing/invoices", <InvoiceDetails/>)}/>
+            <Route path="billing/price-list" element={guardedBilling("/billing/price-list", <PriceListEditor/>)}/>
+            <Route path="billing/customers" element={guardedBilling("/billing/customers", <BillingCustomers/>)}/>
             <Route path="support" element={guarded("/support", <ModulePlaceholder title={pl.navigation.support}/>)}/>
             <Route path="login" element={<LoginPage/>}/>
             <Route path="profile" element={<UserProfile/>}/>

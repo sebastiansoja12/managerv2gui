@@ -4,18 +4,19 @@ import {Alert, Select, Snackbar} from "components/ui";
 import pl from "../../../i18n/translate";
 import {
     DeliveryTimeConfiguration,
+    Feature,
     FirstDepartmentDraft,
+    hasFeature,
     Operator,
     OperatorDraft,
     OperatorGeocodingConfigurationDraft,
     ShipmentLimits,
-    ShippingCapabilities,
 } from "../../Operators/model/Operator";
 import {
     GeocodingConfigurationField,
     GeocodingProviderDefinition,
 } from "../../GlobalConfiguration/model/GeocodingConfiguration";
-import {getCapabilityLabels} from "./capabilityLabels";
+import {getFeatureLabels} from "./featureLabels";
 import OperatorUserDialog from "./OperatorUserDialog";
 
 type OperatorEditorProps = {
@@ -27,7 +28,7 @@ type OperatorEditorProps = {
     selectedOperator?: Operator;
     onCreate: () => void;
     onSave: () => void;
-    onToggleCapability: (key: keyof ShippingCapabilities) => void;
+    onToggleFeature: (key: Feature) => void;
     onToggleStatus: () => void;
     onUpdateDraft: <K extends keyof OperatorDraft>(key: K, value: OperatorDraft[K]) => void;
 };
@@ -70,14 +71,14 @@ function OperatorEditor({
     selectedOperator,
     onCreate,
     onSave,
-    onToggleCapability,
+    onToggleFeature,
     onToggleStatus,
     onUpdateDraft,
 }: OperatorEditorProps) {
     const [userDialogOpen, setUserDialogOpen] = useState(false);
     const [userCreated, setUserCreated] = useState(false);
     const [createStep, setCreateStep] = useState<OperatorCreateStep>("data");
-    const capabilityLabels = getCapabilityLabels();
+    const featureLabels = getFeatureLabels();
     const selectedGeocodingProvider = geocodingProviders.find((definition) => (
         definition.provider === draft.geocodingConfiguration.provider
     ));
@@ -384,19 +385,19 @@ function OperatorEditor({
                     <span>{pl.superAdmin.editor.featuresSubtitle}</span>
                 </div>
                 <div className="super-admin-feature-grid">
-                    {capabilityLabels.map((capability) => {
-                        const enabled = Boolean(draft.configuration.shippingCapabilities[capability.key]);
+                    {featureLabels.map((feature) => {
+                        const enabled = Boolean(hasFeature(draft.configuration, feature.key));
 
                         return (
                             <button
                                 className={`super-admin-feature${enabled ? " super-admin-feature-enabled" : ""}`}
-                                key={capability.key}
-                                onClick={() => onToggleCapability(capability.key)}
+                                key={feature.key}
+                                onClick={() => onToggleFeature(feature.key)}
                                 type="button"
                             >
                                 <span>
-                                    <strong>{capability.label}</strong>
-                                    <small>{capability.hint}</small>
+                                    <strong>{feature.label}</strong>
+                                    <small>{feature.hint}</small>
                                 </span>
                                 {enabled ? <ToggleOn fontSize="small"/> : <ToggleOff fontSize="small"/>}
                             </button>

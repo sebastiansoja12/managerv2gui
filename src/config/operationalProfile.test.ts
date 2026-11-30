@@ -15,4 +15,12 @@ describe("operationalProfile", () => {
         expect(resolveOperationalProfile("MANAGER", "courier")).toBe("courier");
         expect(resolveOperationalProfile(undefined, "warehouse")).toBe("warehouse");
     });
+
+    it("shows billing screens only in the warehouse profile", () => {
+        expect(isPathAllowedForProfile("/billing", "warehouse")).toBe(true);
+        expect(isPathAllowedForProfile("/billing/payments/15", "warehouse")).toBe(true);
+        expect(isPathAllowedForProfile("/billing/price-list", "warehouse")).toBe(true);
+        expect(isPathAllowedForProfile("/billing", "courier")).toBe(false);
+        expect(isPathAllowedForProfile("/billing/payments/15", "courier")).toBe(false);
+    });
 });

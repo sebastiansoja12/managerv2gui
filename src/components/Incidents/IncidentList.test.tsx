@@ -7,7 +7,7 @@ import {IncidentDto} from "./model/Incident";
 
 jest.mock("../../hooks/ShipmentService", () => ({
     __esModule: true,
-    default: {get: () => Promise.resolve({data: {shipmentStatus: "SENT", declaredValue: null}})},
+    default: {getByTrackingNumber: () => Promise.resolve({data: {shipmentStatus: "SENT", declaredValue: null}})},
 }));
 
 jest.mock("../../hooks/IncidentService", () => ({
@@ -75,7 +75,7 @@ describe("IncidentList", () => {
         fireEvent.click(await screen.findByRole("button", {name: pl.incidents.list.openShipment.replace("{trackingNumber}", "KT1")}));
 
         expect(onOpenTab).toHaveBeenCalledTimes(1);
-        expect(onOpenTab).toHaveBeenCalledWith(expect.objectContaining({path: "/shipments/5748961476996084888/edit"}));
+        expect(onOpenTab).toHaveBeenCalledWith(expect.objectContaining({path: "/shipments/tracking/KT1/edit"}));
     });
 
     it("opens incident details when a row is clicked", async () => {

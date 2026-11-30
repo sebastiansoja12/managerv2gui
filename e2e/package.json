@@ -1,0 +1,13 @@
+{
+  "name": "managerv2gui-e2e",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:public": "playwright test --project=public",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "^20.11.0"
+  }
+}

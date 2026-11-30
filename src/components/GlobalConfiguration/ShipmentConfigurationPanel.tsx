@@ -85,6 +85,13 @@ type ShipmentConfigurationDraft = {
     maxCashOnDeliveryAmount: string;
     cashOnDeliveryPaymentMethod: string;
     requireInsuranceAboveValue: string;
+    paymentDeadlineHours: string;
+    paymentsEnabled: boolean;
+    billingStreet: string;
+    billingPostalCode: string;
+    billingCity: string;
+    billingCountryCode: string;
+    bankAccount: string;
     economySlaHours: string;
     standardSlaHours: string;
     expressSlaHours: string;
@@ -96,7 +103,9 @@ type ShipmentConfigurationDraft = {
     deliveryPhotoRetentionDays: string;
 };
 
-type TrackingNumberPrefixMode = "custom" | "departmentCode" | "none";
+type TrackingNumberPrefixMode = "custom" | "departmentCode" | "destinationDepartmentCode" | "none";
+
+const DESTINATION_DEPARTMENT_CODE_SAMPLE = "DST";
 
 type ShipmentConfigurationGroup =
     | "validation"
@@ -188,6 +197,13 @@ const sectionDraftFields: Record<ShipmentConfigurationSection, (keyof ShipmentCo
         "maxCashOnDeliveryAmount",
         "cashOnDeliveryPaymentMethod",
         "requireInsuranceAboveValue",
+        "paymentDeadlineHours",
+        "paymentsEnabled",
+        "billingStreet",
+        "billingPostalCode",
+        "billingCity",
+        "billingCountryCode",
+        "bankAccount",
     ],
     slaConfiguration: [
         "economySlaHours",
@@ -289,6 +305,13 @@ const defaultShipmentConfiguration: ShipmentConfigurationDraft = {
     maxCashOnDeliveryAmount: "5000",
     cashOnDeliveryPaymentMethod: "both",
     requireInsuranceAboveValue: "0",
+    paymentDeadlineHours: "72",
+    paymentsEnabled: false,
+    billingStreet: "",
+    billingPostalCode: "",
+    billingCity: "",
+    billingCountryCode: "",
+    bankAccount: "",
     economySlaHours: "96",
     standardSlaHours: "48",
     expressSlaHours: "24",
@@ -337,12 +360,14 @@ const serviceLevelToApi: Record<string, ShipmentServiceLevelApi> = {
 const trackingPrefixModeFromApi: Record<TrackingNumberPrefixModeApi, TrackingNumberPrefixMode> = {
     CUSTOM: "custom",
     DEPARTMENT_CODE: "departmentCode",
+    DESTINATION_DEPARTMENT_CODE: "destinationDepartmentCode",
     NONE: "none",
 };
 
 const trackingPrefixModeToApi: Record<TrackingNumberPrefixMode, TrackingNumberPrefixModeApi> = {
     custom: "CUSTOM",
     departmentCode: "DEPARTMENT_CODE",
+    destinationDepartmentCode: "DESTINATION_DEPARTMENT_CODE",
     none: "NONE",
 };
 
@@ -441,6 +466,7 @@ const getTrackingSourcePreview = (rule: TrackingNumberRuleDraft) => {
 const getTrackingNumberPrefix = (rule: TrackingNumberRuleDraft, departmentCode: string) => {
     if (rule.trackingNumberPrefixMode === "none") return "";
     if (rule.trackingNumberPrefixMode === "departmentCode") return departmentCode.trim();
+    if (rule.trackingNumberPrefixMode === "destinationDepartmentCode") return DESTINATION_DEPARTMENT_CODE_SAMPLE;
     return rule.trackingNumberKey.trim();
 };
 
@@ -589,6 +615,13 @@ const mapApiToDraft = (
         cashOnDeliveryPaymentMethod: cashOnDeliveryPaymentMethodFromApi[configuration.paymentConfiguration?.cashOnDeliveryPaymentMethod]
             || defaultShipmentConfiguration.cashOnDeliveryPaymentMethod,
         requireInsuranceAboveValue: toTextNumber(configuration.paymentConfiguration?.requireInsuranceAboveValue, defaultShipmentConfiguration.requireInsuranceAboveValue),
+        paymentDeadlineHours: toTextNumber(configuration.paymentConfiguration?.paymentDeadlineHours ?? undefined, defaultShipmentConfiguration.paymentDeadlineHours),
+        paymentsEnabled: Boolean(configuration.paymentConfiguration?.paymentsEnabled),
+        billingStreet: configuration.paymentConfiguration?.billingStreet || "",
+        billingPostalCode: configuration.paymentConfiguration?.billingPostalCode || "",
+        billingCity: configuration.paymentConfiguration?.billingCity || "",
+        billingCountryCode: configuration.paymentConfiguration?.billingCountryCode || "",
+        bankAccount: configuration.paymentConfiguration?.bankAccount || "",
         economySlaHours: toTextNumber(configuration.slaConfiguration?.economySlaHours, defaultShipmentConfiguration.economySlaHours),
         standardSlaHours: toTextNumber(configuration.slaConfiguration?.standardSlaHours, defaultShipmentConfiguration.standardSlaHours),
         expressSlaHours: toTextNumber(configuration.slaConfiguration?.expressSlaHours, defaultShipmentConfiguration.expressSlaHours),
@@ -683,6 +716,13 @@ const mapDraftToApi = (
         maxCashOnDeliveryAmount: toApiNumber(configuration.maxCashOnDeliveryAmount, defaultShipmentConfiguration.maxCashOnDeliveryAmount),
         cashOnDeliveryPaymentMethod: cashOnDeliveryPaymentMethodToApi[configuration.cashOnDeliveryPaymentMethod] || "BOTH",
         requireInsuranceAboveValue: toApiNumber(configuration.requireInsuranceAboveValue, defaultShipmentConfiguration.requireInsuranceAboveValue),
+        paymentDeadlineHours: toApiNumber(configuration.paymentDeadlineHours, defaultShipmentConfiguration.paymentDeadlineHours),
+        paymentsEnabled: Boolean(configuration.paymentsEnabled),
+        billingStreet: (configuration.billingStreet || "").trim() || null,
+        billingPostalCode: (configuration.billingPostalCode || "").trim() || null,
+        billingCity: (configuration.billingCity || "").trim() || null,
+        billingCountryCode: (configuration.billingCountryCode || "").trim().toUpperCase() || null,
+        bankAccount: (configuration.bankAccount || "").replace(/\s/g, "") || null,
     },
     slaConfiguration: {
         economySlaHours: toApiNumber(configuration.economySlaHours, defaultShipmentConfiguration.economySlaHours),
@@ -1119,6 +1159,12 @@ export function ShipmentConfigurationPanel({
                             {value: "both", label: shipmentConfiguration.cashOnDeliveryPaymentMethodOptions.both},
                         ])}
                         {renderInputSetting("requireInsuranceAboveValue", shipmentConfiguration.fields.requireInsuranceAboveValue.label, shipmentConfiguration.fields.requireInsuranceAboveValue.hint, {min: "0", step: "0.01", type: "number", unit: shipmentConfiguration.units.currency})}
+                        {renderInputSetting("paymentDeadlineHours", pl.billing.operatorBilling.paymentDeadlineHours.label, pl.billing.operatorBilling.paymentDeadlineHours.hint, {min: "1", step: "1", type: "number", unit: shipmentConfiguration.units.hours})}
+                        {renderInputSetting("billingStreet", pl.billing.operatorBilling.billingStreet.label, pl.billing.operatorBilling.billingStreet.hint)}
+                        {renderInputSetting("billingPostalCode", pl.billing.operatorBilling.billingPostalCode.label, pl.billing.operatorBilling.billingPostalCode.hint)}
+                        {renderInputSetting("billingCity", pl.billing.operatorBilling.billingCity.label, pl.billing.operatorBilling.billingCity.hint)}
+                        {renderInputSetting("billingCountryCode", pl.billing.operatorBilling.billingCountryCode.label, pl.billing.operatorBilling.billingCountryCode.hint)}
+                        {renderInputSetting("bankAccount", pl.billing.operatorBilling.bankAccount.label, pl.billing.operatorBilling.bankAccount.hint)}
                     </div>
                 </section>
 
@@ -1176,6 +1222,9 @@ export function ShipmentConfigurationPanel({
                                     departmentCode || pl.common.dash,
                                 )}
                             </MenuItem>
+                            <MenuItem value="destinationDepartmentCode">
+                                {shipmentConfiguration.trackingNumber.prefixModes.destinationDepartmentCode}
+                            </MenuItem>
                             <MenuItem value="none">
                                 {shipmentConfiguration.trackingNumber.prefixModes.none}
                             </MenuItem>
@@ -1193,11 +1242,14 @@ export function ShipmentConfigurationPanel({
                                 disabled
                                 fullWidth
                                 label={trackingNumberRuleDraft.trackingNumberPrefixMode === "departmentCode"
+                                    || trackingNumberRuleDraft.trackingNumberPrefixMode === "destinationDepartmentCode"
                                     ? shipmentConfiguration.trackingNumber.departmentCodeLabel
                                     : shipmentConfiguration.trackingNumber.keyLabel}
                                 value={trackingNumberRuleDraft.trackingNumberPrefixMode === "departmentCode"
                                     ? departmentCode
-                                    : shipmentConfiguration.trackingNumber.noPrefixValue}
+                                    : trackingNumberRuleDraft.trackingNumberPrefixMode === "destinationDepartmentCode"
+                                        ? shipmentConfiguration.trackingNumber.destinationDepartmentCodeValue
+                                        : shipmentConfiguration.trackingNumber.noPrefixValue}
                             />
                         )}
                         <TextField

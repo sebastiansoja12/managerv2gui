@@ -95,7 +95,7 @@ function DeliveryTable({deliveries, departments, sort, selectedId, onSort, onSel
                                     {targetPath
                                         ? <Link className="dlv-target" to={targetPath} title={delivery.targetId}
                                                 onClick={(event) => event.stopPropagation()}>
-                                            {delivery.shipmentId || delivery.targetId}</Link>
+                                            {delivery.trackingNumber || delivery.targetId}</Link>
                                         : <span className="dlv-target" title={delivery.targetId}>{delivery.targetId}</span>}
                                     <span className="dlv-secondary">{deliveryTargetLabel(delivery.targetType)}</span>
                                 </div>

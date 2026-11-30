@@ -1,4 +1,4 @@
-import React, {ChangeEvent, useState} from "react";
+import React, {ChangeEvent, useEffect, useState} from "react";
 import {
     Alert,
     Box,
@@ -33,6 +33,8 @@ import pl from "../../i18n/translate";
 import {PickupPointSummary} from "../PickupPoints/model/PickupPoint";
 import ShipmentDeliveryPointMapDialog from "./ShipmentDeliveryPointMapDialog";
 import ShipmentPostalCodeField from "./ShipmentPostalCodeField";
+import {isFeatureDisabled, useOperatorCapabilities} from "../AppShell/OperatorCapabilitiesContext";
+import {Feature} from "../Operators/model/Operator";
 import {emitOnboardingEvent} from "../Onboarding/onboardingEvents";
 import "./styles/shipments.css";
 
@@ -64,6 +66,11 @@ const lengthUnits: LengthUnitDto[] = ["MM", "CM", "M"];
 const weightUnits: WeightUnitDto[] = ["G", "KG"];
 const packagingTypes: Array<PackagingTypeDto | ""> = ["", "ENVELOPE", "BAG", "BOX", "TUBE", "CRATE", "OTHER"];
 const serviceLevels: Array<ShipmentServiceLevelDto | ""> = ["", "ECONOMY", "STANDARD", "EXPRESS"];
+const methodFeatures: Record<string, Feature> = {
+    COURIER: "HOME_DELIVERY",
+    LOCKER: "PARCEL_LOCKERS",
+    PICKUP_POINT: "PICKUP_POINTS",
+};
 
 const legacySizeForPickupPointSearch = (
     length: string,
@@ -116,6 +123,14 @@ const ShipmentCreate: React.FC = () => {
     const [weightUnit, setWeightUnit] = useState<WeightUnitDto>(similarShipment?.weight?.unit || "KG");
     const [contentDescription, setContentDescription] = useState<string>(similarShipment?.contentDescription || "");
     const [customerReference, setCustomerReference] = useState<string>(similarShipment?.customerReference || "");
+    const [buyerTaxId, setBuyerTaxId] = useState<string>("");
+    const {paymentsStatus, features} = useOperatorCapabilities();
+    const featureEnabled = (feature: Feature | undefined) => !feature || !isFeatureDisabled(features, feature);
+    const availablePickupMethods = pickupMethods.filter((method) => method === "COURIER" || featureEnabled(methodFeatures[method]));
+    const availableDeliveryMethods = deliveryMethods.filter((method) => featureEnabled(methodFeatures[method]));
+    const availablePriorities = shipmentPriorities.filter((priority) => priority !== "EXPRESS" || featureEnabled("EXPRESS_SHIPPING"));
+    const availableServiceLevels = serviceLevels.filter((level) => level !== "EXPRESS" || featureEnabled("EXPRESS_SHIPPING"));
+    const insuranceAvailable = featureEnabled("INSURANCE");
     const [declaredValueAmount, setDeclaredValueAmount] = useState<string>(
         similarShipment?.declaredValue?.amount?.toString() || "",
     );
@@ -129,6 +144,21 @@ const ShipmentCreate: React.FC = () => {
     const [currency, setCurrency] = useState<string>(similarShipment?.currency || initialCurrency);
     const [pickupMethod, setPickupMethod] = useState<PickupMethodDto>(similarShipment?.pickupMethod || initialPickupMethod);
     const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethodDto>(similarShipment?.deliveryMethod || initialDeliveryMethod);
+
+    useEffect(() => {
+        if (availableDeliveryMethods.length > 0 && !availableDeliveryMethods.includes(deliveryMethod)) {
+            setDeliveryMethod(availableDeliveryMethods[0]);
+        }
+        if (availablePickupMethods.length > 0 && !availablePickupMethods.includes(pickupMethod)) {
+            setPickupMethod(availablePickupMethods[0]);
+        }
+        if (availablePriorities.length > 0 && !availablePriorities.includes(shipmentPriority)) {
+            setShipmentPriority(availablePriorities[0]);
+        }
+        if (!availableServiceLevels.includes(serviceLevel)) {
+            setServiceLevel("");
+        }
+    }, [features]); // eslint-disable-line react-hooks/exhaustive-deps
     const [deliveryMapOpen, setDeliveryMapOpen] = useState(false);
     const [deliveryPickupPoint, setDeliveryPickupPoint] = useState<PickupPointSummary | null>(null);
     const [deliveryPickupPointId, setDeliveryPickupPointId] = useState<string>(
@@ -240,8 +270,9 @@ const ShipmentCreate: React.FC = () => {
             unit: weightUnit,
         },
         ...(customerReference.trim() ? {customerReference: customerReference.trim()} : {}),
+        ...(paymentsStatus === "available" && buyerTaxId.trim() ? {buyerTaxId: buyerTaxId.trim()} : {}),
         ...(contentDescription.trim() ? {contentDescription: contentDescription.trim()} : {}),
-        ...(declaredValueAmount.trim() ? {
+        ...(insuranceAvailable && declaredValueAmount.trim() ? {
             declaredValue: {amount: Number(declaredValueAmount), currency: declaredValueCurrency},
         } : {}),
         price: {
@@ -314,7 +345,6 @@ const ShipmentCreate: React.FC = () => {
             setNotice({
                 severity: "success",
                 message: shipmentTranslations.messages.createSuccess
-                    .replace("{shipmentId}", String(response.data.shipmentId))
                     .replace("{trackingNumber}", String(response.data.trackingNumber)),
             });
             resetForm();
@@ -392,18 +422,25 @@ const ShipmentCreate: React.FC = () => {
                         })}
                         {textField(shipmentTranslations.form.fields.contentDescription, contentDescription, setContentDescription)}
                         {textField(shipmentTranslations.form.fields.customerReference, customerReference, setCustomerReference)}
-                        {textField(shipmentTranslations.form.fields.declaredValue, declaredValueAmount, setDeclaredValueAmount, "number")}
-                        {textField(shipmentTranslations.form.fields.declaredValueCurrency, declaredValueCurrency, setDeclaredValueCurrency)}
-                        {selectField(shipmentTranslations.form.fields.priority, shipmentPriority, shipmentPriorities, setShipmentPriority, (option) => shipmentTranslations.priority[option])}
+                        {paymentsStatus === "available"
+                            ? textField(shipmentTranslations.form.fields.buyerTaxId, buyerTaxId, setBuyerTaxId)
+                            : null}
+                        {insuranceAvailable
+                            ? textField(shipmentTranslations.form.fields.declaredValue, declaredValueAmount, setDeclaredValueAmount, "number")
+                            : null}
+                        {insuranceAvailable
+                            ? textField(shipmentTranslations.form.fields.declaredValueCurrency, declaredValueCurrency, setDeclaredValueCurrency)
+                            : null}
+                        {selectField(shipmentTranslations.form.fields.priority, shipmentPriority, availablePriorities, setShipmentPriority, (option) => shipmentTranslations.priority[option])}
                         {selectField(shipmentTranslations.form.fields.packagingType, packagingType, packagingTypes,
                             setPackagingType, (option) => option ? shipmentTranslations.packagingType[option] : pl.common.dash)}
-                        {selectField(shipmentTranslations.form.fields.serviceLevel, serviceLevel, serviceLevels,
+                        {selectField(shipmentTranslations.form.fields.serviceLevel, serviceLevel, availableServiceLevels,
                             setServiceLevel, (option) => option ? shipmentTranslations.serviceLevel[option] : pl.common.dash)}
                         {textField(shipmentTranslations.form.fields.amount, priceAmount, setPriceAmount, "number")}
                         {textField(shipmentTranslations.form.fields.currency, currency, setCurrency)}
-                        {selectField(shipmentTranslations.form.fields.pickupMethod, pickupMethod, pickupMethods, setPickupMethod, (option) => shipmentTranslations.pickupMethod[option])}
+                        {selectField(shipmentTranslations.form.fields.pickupMethod, pickupMethod, availablePickupMethods, setPickupMethod, (option) => shipmentTranslations.pickupMethod[option])}
                         <div className="shipment-delivery-method-field">
-                            {selectField(shipmentTranslations.form.fields.deliveryMethod, deliveryMethod, deliveryMethods, (value) => {
+                            {selectField(shipmentTranslations.form.fields.deliveryMethod, deliveryMethod, availableDeliveryMethods, (value) => {
                                 setDeliveryMethod(value);
                                 setDeliveryMapOpen(false);
                                 clearDeliveryPickupPoint();

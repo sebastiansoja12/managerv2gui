@@ -6,6 +6,7 @@ import OperatorOperationsService from "../../../hooks/OperatorOperationsService"
 import pl from "../../../i18n/translate";
 import {User} from "../../Users/model/User";
 import {isPairKeyActive, OperatorApiKey, OperatorDevice} from "./model/OperatorOperations";
+import OperatorSectionHeader from "./OperatorSectionHeader";
 
 type OperatorDevicesPanelProps = {
     operatorId: string;
@@ -93,12 +94,11 @@ function OperatorDevicesPanel({operatorId, users}: OperatorDevicesPanelProps) {
 
     return (
         <div className="super-admin-configuration-workspace super-admin-operator-devices">
-            <div className="super-admin-directory-list-header">
-                <div><strong>{texts.title}</strong><span>{texts.subtitle}</span></div>
-                <button aria-label={texts.refresh} className="super-admin-icon-button" disabled={loading} onClick={load} type="button">
-                    <Refresh fontSize="small" />
-                </button>
-            </div>
+            <OperatorSectionHeader
+                actions={<button aria-label={texts.refresh} title={texts.refresh} className="super-admin-icon-button" disabled={loading} onClick={load} type="button"><Refresh fontSize="small" /></button>}
+                subtitle={texts.subtitle}
+                title={texts.title}
+            />
 
             {error ? <Alert severity="error">{error}</Alert> : null}
             {notice ? <Alert severity="success">{notice}</Alert> : null}

@@ -5,13 +5,13 @@ import OperatorService from "../../../hooks/OperatorService";
 import OperatorDirectoryService from "../../../hooks/OperatorDirectoryService";
 import GeocodingConfigurationService from "../../../hooks/GeocodingConfigurationService";
 import pl from "../../../i18n/translate";
-import {createEmptyOperatorDraft, Operator, OperatorDraft, operatorToDraft, ShippingCapabilities} from "../../Operators/model/Operator";
+import {createEmptyOperatorDraft, Feature, hasFeature, Operator, OperatorDraft, operatorToDraft} from "../../Operators/model/Operator";
 import {CourierDto} from "../../Couriers/dto/CourierDto";
 import {GeocodingProviderDefinition} from "../../GlobalConfiguration/model/GeocodingConfiguration";
 import Department from "../../../class/depots/Department";
 import {User} from "../../Users/model/User";
 import SuperAdminLayout from "../layout/SuperAdminLayout";
-import {getCapabilityLabels} from "./capabilityLabels";
+import {getFeatureLabels} from "./featureLabels";
 import ImpersonationDialog from "./ImpersonationDialog";
 import OperatorDirectoryDialog from "./OperatorDirectoryDialog";
 import OperatorEditor from "./OperatorEditor";
@@ -19,7 +19,7 @@ import OperatorList from "./OperatorList";
 import OperatorMetrics from "./OperatorMetrics";
 import OperatorWorkspace from "./OperatorWorkspace";
 import OperatorUserDialog from "./OperatorUserDialog";
-import {getOperatorIdValue, toCreateRequest, toUpdateRequest, withCapability} from "./operatorPanelUtils";
+import {getOperatorIdValue, toCreateRequest, toUpdateRequest, withFeature} from "./operatorPanelUtils";
 
 function SuperAdminOperatorsPage() {
     const [operators, setOperators] = useState<Operator[]>([]);
@@ -38,7 +38,7 @@ function SuperAdminOperatorsPage() {
     const [userDialogOpen, setUserDialogOpen] = useState(false);
     const [impersonationDialogOpen, setImpersonationDialogOpen] = useState(false);
     const [directoryDialogMode, setDirectoryDialogMode] = useState<"department" | "courier" | null>(null);
-    const capabilityLabels = getCapabilityLabels();
+    const featureLabels = getFeatureLabels();
 
     useEffect(() => {
         let active = true;
@@ -124,8 +124,8 @@ function SuperAdminOperatorsPage() {
     const activeOperators = operators.filter((operator) => operator.status === "ACTIVE").length;
     const lockerOperators = operators.filter((operator) => operator.supportsLockers).length;
     const internationalOperators = operators.filter((operator) => operator.supportsInternationalShipping).length;
-    const enabledFeatures = capabilityLabels.reduce((total, capability) => (
-        total + operators.filter((operator) => operator.configuration?.shippingCapabilities?.[capability.key]).length
+    const enabledFeatures = featureLabels.reduce((total, feature) => (
+        total + operators.filter((operator) => hasFeature(operator.configuration, feature.key)).length
     ), 0);
 
     const selectOperator = (operator: Operator) => {
@@ -158,8 +158,8 @@ function SuperAdminOperatorsPage() {
         }));
     };
 
-    const toggleCapability = (key: keyof ShippingCapabilities) => {
-        setDraft((currentDraft) => withCapability(currentDraft, key, !currentDraft.configuration.shippingCapabilities[key]));
+    const toggleFeature = (key: Feature) => {
+        setDraft((currentDraft) => withFeature(currentDraft, key, !hasFeature(currentDraft.configuration, key)));
     };
 
     const replaceOperator = (savedOperator: Operator) => {
@@ -261,7 +261,7 @@ function SuperAdminOperatorsPage() {
                 />
                 {selectedOperator ? (
                     <OperatorWorkspace
-                        capabilityLabels={capabilityLabels}
+                        featureLabels={featureLabels}
                         couriers={directoryCouriers}
                         departments={directoryDepartments}
                         draft={draft}
@@ -275,7 +275,7 @@ function SuperAdminOperatorsPage() {
                         onRefresh={refreshDirectory}
                         onResetDraft={resetDraft}
                         onSaveConfiguration={saveDraft}
-                        onToggleCapability={toggleCapability}
+                        onToggleFeature={toggleFeature}
                         onUpdateDraft={updateDraft}
                         saveError={error}
                         operator={selectedOperator}
@@ -307,7 +307,7 @@ function SuperAdminOperatorsPage() {
                     geocodingProviders={geocodingProviders}
                     onCreate={closeCreate}
                     onSave={saveDraft}
-                    onToggleCapability={toggleCapability}
+                    onToggleFeature={toggleFeature}
                     onToggleStatus={toggleStatus}
                     onUpdateDraft={updateDraft}
                     saving={saving}

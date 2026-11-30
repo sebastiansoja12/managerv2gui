@@ -42,7 +42,7 @@ jest.mock("../../hooks/DeliveryService", () => ({
 
 jest.mock("../../hooks/ShipmentService", () => ({
     __esModule: true,
-    default: {get: jest.fn()},
+    default: {getByTrackingNumber: jest.fn()},
 }));
 
 jest.mock("../../hooks/PickupPointService", () => ({
@@ -99,6 +99,7 @@ const delivery: Delivery = {
     targetType: "SHIPMENT",
     targetId: "9223372036854775001",
     shipmentId: "9223372036854775001",
+    trackingNumber: "TRK-555",
     type: "OUTBOUND",
     deliveryStatus: "DEPOT",
     lifecycleStatus: "CREATED",
@@ -179,7 +180,7 @@ describe("Deliveries", () => {
         (DepartmentService.getAll as jest.Mock).mockResolvedValue({data: departments});
         (CourierService.getAll as jest.Mock).mockResolvedValue({data: couriers});
         (CarrierService.findAll as jest.Mock).mockResolvedValue({data: carriers});
-        (ShipmentService.get as jest.Mock).mockRejectedValue({status: 404});
+        (ShipmentService.getByTrackingNumber as jest.Mock).mockRejectedValue({status: 404});
         (PickupPointService.getById as jest.Mock).mockRejectedValue({status: 404});
         (PickupPointService.search as jest.Mock).mockResolvedValue({data: {items: []}});
         mockedService.getRelated.mockResolvedValue({data: [], status: 200});
@@ -340,7 +341,7 @@ describe("Deliveries", () => {
             comment: "Nobody home", supplierId: null, vehicleId: null, userId: null};
         const signedStep = {...delivery.steps[0], signatureId: "55"};
         const withAttempt = {...delivery, plannedAt: "2020-01-01T10:00:00", steps: [signedStep, failedStep]};
-        const source = {...delivery, id: "source-delivery", shipmentId: "100", targetId: "100",
+        const source = {...delivery, id: "source-delivery", shipmentId: "100", targetId: "100", trackingNumber: "TRK-100",
             lifecycleStatus: "COMPLETED"};
         mockedService.query.mockResolvedValue(listPage([listItem(withAttempt)]));
         mockedService.get.mockResolvedValue({data: withAttempt, status: 200});
@@ -349,7 +350,7 @@ describe("Deliveries", () => {
             {...historyEntry, eventType: "CREATED", occurredAt: "2026-09-30T09:00:00Z"},
             {...historyEntry, eventType: "MODIFIED", occurredAt: "2026-09-30T10:00:00Z", destinationDepartmentId: "7"},
         ], status: 200});
-        (ShipmentService.get as jest.Mock).mockResolvedValue({data: {
+        (ShipmentService.getByTrackingNumber as jest.Mock).mockResolvedValue({data: {
             trackingNumber: {value: "TRK-555"}, shipmentStatus: "SENT",
             recipient: {firstName: "Anna", lastName: "Kowalska", street: "Długa 1", postalCode: "00-001", city: "Warszawa"},
             weight: {value: 2.5, unit: "KILOGRAM"},
@@ -365,11 +366,11 @@ describe("Deliveries", () => {
         expect(screen.getByText(pl.deliveries.details.sla.OVERDUE)).toBeInTheDocument();
         openTab(pl.deliveries.destinationCardTitle);
         expect(await screen.findByText("TRK-555")).toBeInTheDocument();
-        expect(screen.getByRole("link", {name: /TRK-555/}))
-            .toHaveAttribute("href", "/shipments/9223372036854775001/edit");
+        expect(screen.getByRole("link", {name: /^TRK-555/}))
+            .toHaveAttribute("href", "/shipments/tracking/TRK-555/edit");
         expect(screen.queryByText(/9223372036854775001/)).not.toBeInTheDocument();
         expect(screen.getByText("Anna Kowalska")).toBeInTheDocument();
-        const related = await screen.findByRole("link", {name: /100/});
+        const related = await screen.findByRole("link", {name: /TRK-100/});
         expect(related).toHaveAttribute("href", "/deliveries/source-delivery/edit");
         expect(screen.getByText(pl.deliveries.details.relation.SOURCE)).toBeInTheDocument();
         expect(screen.getByRole("navigation", {name: pl.deliveries.details.progressTitle}))

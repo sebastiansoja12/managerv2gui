@@ -1,18 +1,39 @@
 import React, {createContext, ReactNode, useContext, useEffect, useState} from "react";
 import {useAuthState} from "../../auth/AuthState";
 import OperatorConfigurationService from "../../hooks/OperatorConfigurationService";
+import {Feature} from "../Operators/model/Operator";
 
 export const CAPABILITIES_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
-type ReturnsStatus = "loading" | "available" | "unavailable";
+type CapabilityStatus = "loading" | "available" | "unavailable";
 
 type OperatorCapabilitiesContextValue = {
-    returnsStatus: ReturnsStatus;
+    returnsStatus: CapabilityStatus;
+    paymentsStatus?: CapabilityStatus;
+    features?: Feature[] | null;
+    featureStatus?: (feature: Feature) => CapabilityStatus;
+};
+
+type LoadedCapabilities = {
+    identity: string;
+    features: Feature[];
+    paymentsAvailable: boolean;
 };
 
 export const OperatorCapabilitiesContext = createContext<OperatorCapabilitiesContextValue>({
     returnsStatus: "unavailable",
+    paymentsStatus: "unavailable",
+    features: null,
+    featureStatus: () => "unavailable",
 });
+
+export const isFeatureDisabled = (features: Feature[] | null | undefined, feature: Feature) => (
+    Array.isArray(features) && !features.includes(feature)
+);
+
+export const arePickupPointsDisabled = (features: Feature[] | null | undefined) => (
+    isFeatureDisabled(features, "PICKUP_POINTS") && isFeatureDisabled(features, "PARCEL_LOCKERS")
+);
 
 export const useOperatorCapabilities = () => useContext(OperatorCapabilitiesContext);
 
@@ -20,7 +41,7 @@ export function OperatorCapabilitiesProvider({children}: {children: ReactNode}) 
     const {status, user} = useAuthState();
     const identity = status === "authenticated" && user?.operatorId
         ? `${user.operatorId.value}:${user.userId.value}` : "";
-    const [capabilities, setCapabilities] = useState<{identity: string; returnsAvailable: boolean} | null>(null);
+    const [capabilities, setCapabilities] = useState<LoadedCapabilities | null>(null);
 
     useEffect(() => {
         if (!identity) {
@@ -33,20 +54,18 @@ export function OperatorCapabilitiesProvider({children}: {children: ReactNode}) 
         const loadCapabilities = () => {
             const request = ++latestRequest;
             lastRequestedAt = Date.now();
-            OperatorConfigurationService.getCurrent()
-                .then((response) => {
-                    if (active && request === latestRequest) {
-                        setCapabilities({
-                            identity,
-                            returnsAvailable: response.data?.shippingCapabilities?.supportsReturnShipments === true,
-                        });
-                    }
-                })
-                .catch(() => {
-                    if (active && request === latestRequest) {
-                        setCapabilities({identity, returnsAvailable: false});
-                    }
-                });
+            Promise.all([
+                OperatorConfigurationService.getCurrent()
+                    .then((response) => response.data?.features ?? [])
+                    .catch((): Feature[] => []),
+                OperatorConfigurationService.getCurrentShipmentConfiguration()
+                    .then((response) => response.data?.paymentConfiguration?.paymentsEnabled === true)
+                    .catch(() => false),
+            ]).then(([features, paymentsAvailable]) => {
+                if (active && request === latestRequest) {
+                    setCapabilities({identity, features, paymentsAvailable});
+                }
+            });
         };
         const refreshWhenStale = () => {
             if (document.visibilityState === "visible"
@@ -65,12 +84,18 @@ export function OperatorCapabilitiesProvider({children}: {children: ReactNode}) 
         };
     }, [identity]);
 
-    const returnsStatus: ReturnsStatus = !identity ? "unavailable"
-        : capabilities?.identity !== identity ? "loading"
-            : capabilities.returnsAvailable ? "available" : "unavailable";
+    const capabilityStatus = (available: (loaded: LoadedCapabilities) => boolean): CapabilityStatus => (
+        !identity ? "unavailable"
+            : !capabilities || capabilities.identity !== identity ? "loading"
+                : available(capabilities) ? "available" : "unavailable"
+    );
+    const featureStatus = (feature: Feature) => capabilityStatus((loaded) => loaded.features.includes(feature));
+    const returnsStatus = featureStatus("RETURN_SHIPMENTS");
+    const paymentsStatus = capabilityStatus((loaded) => loaded.paymentsAvailable);
+    const features = identity && capabilities?.identity === identity ? capabilities.features : null;
 
     return (
-        <OperatorCapabilitiesContext.Provider value={{returnsStatus}}>
+        <OperatorCapabilitiesContext.Provider value={{returnsStatus, paymentsStatus, features, featureStatus}}>
             {children}
         </OperatorCapabilitiesContext.Provider>
     );

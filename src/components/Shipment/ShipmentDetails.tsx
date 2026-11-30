@@ -75,6 +75,7 @@ import {valueObjectValue} from "../../utils/valueObject";
 import {shipmentEventDescription} from "./shipmentEventDescription";
 import "./styles/shipments.css";
 import ShipmentReturnSummary from "./ShipmentReturnSummary";
+import ShipmentPaymentRows from "../Billing/ShipmentPaymentRows";
 import IncidentReportDialog from "../Incidents/IncidentReportDialog";
 import ShipmentIncidentCard from "./ShipmentIncidentCard";
 import ShipmentAddressRouteMap from "./ShipmentAddressRouteMap";
@@ -278,7 +279,7 @@ const incidentNoteLabel = (note: ShipmentNote) => {
 
 const ShipmentDetails: React.FC = () => {
     const navigate = useNavigate();
-    const {shipmentId, trackingNumber} = useParams();
+    const {trackingNumber} = useParams();
     const [shipment, setShipment] = useState<ShipmentDto | null>(null);
     const [delivery, setDelivery] = useState<Delivery | null>(null);
     const {userName, courierCode} = useDeliveryPeople();
@@ -288,7 +289,6 @@ const ShipmentDetails: React.FC = () => {
     const [deliveryHistoryOpen, setDeliveryHistoryOpen] = useState<boolean>(false);
     const [deliveryPickupPointCode, setDeliveryPickupPointCode] = useState<string | null>(null);
     const [returnPackage, setReturnPackage] = useState<ReturnPackageDto | null>(null);
-    const [relatedTrackingNumber, setRelatedTrackingNumber] = useState<string | null>(null);
     const [returnPackageUnavailable, setReturnPackageUnavailable] = useState<boolean>(false);
     const [activeDetailTab, setActiveDetailTab] = useState<ShipmentDetailsTab>("overview");
     const [activeWorkspaceTab, setActiveWorkspaceTab] = useState<ShipmentWorkspaceTab>("history");
@@ -334,7 +334,6 @@ const ShipmentDetails: React.FC = () => {
     const attachmentInputRef = useRef<HTMLInputElement | null>(null);
     const detailTabsRef = useRef<HTMLElement | null>(null);
 
-    const validShipmentId = Boolean(shipmentId && /^\d+$/.test(shipmentId) && !/^0+$/.test(shipmentId));
     const decodedTrackingNumber = trackingNumber ? decodeURIComponent(trackingNumber) : "";
     const personDialogSource = personDialogType === "SENDER" ? shipment?.sender : shipment?.recipient;
     const personDialogChanged = personDialogType ? !personsEqual(personDialogSource, personDraft) : false;
@@ -343,7 +342,7 @@ const ShipmentDetails: React.FC = () => {
         shipment
         && !shipmentReadOnly
         && !shipment.locked
-        && !["SENT", "HANDOVER", "DELIVERY", "RETURN"].includes(shipment.shipmentStatus)
+        && !["SENT", "OUT_FOR_DELIVERY", "HANDOVER", "DELIVERY", "RETURN"].includes(shipment.shipmentStatus)
     );
     const shipmentStatusMutable = Boolean(shipment && !shipmentReadOnly
         && !["DELIVERY", "CANCELED"].includes(shipment.shipmentStatus));
@@ -400,9 +399,7 @@ const ShipmentDetails: React.FC = () => {
         shipment
         && draftShipmentStatuses.includes(shipment.shipmentStatus)
     );
-    const historyPath = decodedTrackingNumber
-        ? `/shipments/tracking/${encodeURIComponent(decodedTrackingNumber)}/history`
-        : `/shipments/${shipmentId || shipment?.shipmentId.value || ""}/history`;
+    const historyPath = `/shipments/tracking/${encodeURIComponent(decodedTrackingNumber || shipment?.trackingNumber?.value || "")}/history`;
 
     const showError = (error: unknown, fallback = pl.shipments.messages.operationFailed) => {
         setNotice({
@@ -425,9 +422,9 @@ const ShipmentDetails: React.FC = () => {
         setDownloadingDocument(documentType);
         try {
             if (documentType === "qr") {
-                await DocumentService.downloadQrLabel(shipment.shipmentId.value);
+                await DocumentService.downloadQrLabel(shipment.trackingNumber.value);
             } else {
-                await DocumentService.exportToExcel(shipment.shipmentId.value);
+                await DocumentService.exportToExcel(shipment.trackingNumber.value);
             }
             setNotice({severity: "success", message: pl.shipments.messages.documentDownloadSuccess});
         } catch (error) {
@@ -447,7 +444,7 @@ const ShipmentDetails: React.FC = () => {
         setQrMenuAnchor(null);
         setDownloadingDocument("qr");
         try {
-            const label = await DocumentService.getQrLabel(shipment.shipmentId.value);
+            const label = await DocumentService.getQrLabel(shipment.trackingNumber.value);
             setQrPreviewUrl(URL.createObjectURL(label.blob));
         } catch (error) {
             showError(error, pl.shipments.messages.qrCodeDownloadError);
@@ -498,7 +495,7 @@ const ShipmentDetails: React.FC = () => {
 
         setSavingNote(true);
         try {
-            const response = await ShipmentContentService.addNote(shipment.shipmentId.value, {body, internal: internalNote});
+            const response = await ShipmentContentService.addNote(shipment.trackingNumber.value, {body, internal: internalNote});
             setShipmentNotes((current) => [response.data, ...current]);
             setNoteDraft("");
             setInternalNote(false);
@@ -525,7 +522,7 @@ const ShipmentDetails: React.FC = () => {
 
         setUploadingDocument(true);
         try {
-            const response = await ShipmentContentService.addDocument(shipment.shipmentId.value, file);
+            const response = await ShipmentContentService.addDocument(shipment.trackingNumber.value, file);
             setShipmentDocuments((current) => [response.data, ...current]);
             setDocumentsError(null);
             setActiveWorkspaceTab("documents");
@@ -543,7 +540,7 @@ const ShipmentDetails: React.FC = () => {
         }
         setDownloadingAttachmentId(shipmentDocument.documentId);
         try {
-            await ShipmentContentService.downloadDocument(shipment.shipmentId.value, shipmentDocument);
+            await ShipmentContentService.downloadDocument(shipment.trackingNumber.value, shipmentDocument);
         } catch (error) {
             showError(error, pl.shipments.dashboard.documentDownloadError);
         } finally {
@@ -566,7 +563,7 @@ const ShipmentDetails: React.FC = () => {
     };
 
     const loadShipment = async () => {
-        if (!decodedTrackingNumber && !validShipmentId) {
+        if (!decodedTrackingNumber) {
             setLoadingShipment(false);
             setNotice({severity: "error", message: pl.shipments.messages.invalidTrackingNumber});
             return;
@@ -577,9 +574,7 @@ const ShipmentDetails: React.FC = () => {
         setReturnPackage(null);
         setReturnPackageUnavailable(false);
         try {
-            const response = decodedTrackingNumber
-                ? await ShipmentService.getControlCenterByTrackingNumber(decodedTrackingNumber)
-                : await ShipmentService.getControlCenter(shipmentId || "");
+            const response = await ShipmentService.getControlCenterByTrackingNumber(decodedTrackingNumber);
             applyShipment(response.data.shipment);
             setDeliveryReloadKey((current) => current + 1);
             setRouteLog(response.data.routeLog);
@@ -596,39 +591,20 @@ const ShipmentDetails: React.FC = () => {
     useEffect(() => {
         loadShipment();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [shipmentId, trackingNumber]);
-
-    useEffect(() => {
-        const relatedShipmentId = shipment?.shipmentRelatedId?.value;
-        setRelatedTrackingNumber(null);
-        if (!relatedShipmentId) {
-            return;
-        }
-        let cancelled = false;
-        ShipmentService.get(relatedShipmentId)
-            .then((response) => {
-                if (!cancelled) {
-                    setRelatedTrackingNumber(response.data.trackingNumber?.value || null);
-                }
-            })
-            .catch(() => undefined);
-        return () => {
-            cancelled = true;
-        };
-    }, [shipment?.shipmentRelatedId?.value]);
+    }, [trackingNumber]);
 
     useEffect(() => {
         setNoteDraft("");
         setInternalNote(false);
-    }, [shipment?.shipmentId.value]);
+    }, [shipment?.trackingNumber?.value]);
 
     useEffect(() => {
-        const currentShipmentId = shipment?.shipmentId.value;
+        const currentTrackingNumber = shipment?.trackingNumber?.value;
         setShipmentNotes([]);
         setShipmentDocuments([]);
         setNotesError(null);
         setDocumentsError(null);
-        if (!currentShipmentId) {
+        if (!currentTrackingNumber) {
             setLoadingNotes(false);
             setLoadingDocuments(false);
             return;
@@ -637,7 +613,7 @@ const ShipmentDetails: React.FC = () => {
         let active = true;
         setLoadingNotes(true);
         setLoadingDocuments(true);
-        ShipmentContentService.listNotes(currentShipmentId)
+        ShipmentContentService.listNotes(currentTrackingNumber)
             .then((response) => {
                 if (active) {
                     setShipmentNotes(response.data);
@@ -653,7 +629,7 @@ const ShipmentDetails: React.FC = () => {
                     setLoadingNotes(false);
                 }
             });
-        ShipmentContentService.listDocuments(currentShipmentId)
+        ShipmentContentService.listDocuments(currentTrackingNumber)
             .then((response) => {
                 if (active) {
                     setShipmentDocuments(response.data);
@@ -673,11 +649,11 @@ const ShipmentDetails: React.FC = () => {
         return () => {
             active = false;
         };
-    }, [contentReloadKey, shipment?.shipmentId.value]);
+    }, [contentReloadKey, shipment?.trackingNumber?.value]);
 
     useEffect(() => {
-        const currentShipmentId = shipment?.shipmentId.value;
-        if (!currentShipmentId) {
+        const currentTrackingNumber = shipment?.trackingNumber?.value;
+        if (!currentTrackingNumber) {
             setDelivery(null);
             setLoadingDelivery(false);
             setDeliveryError(null);
@@ -687,7 +663,7 @@ const ShipmentDetails: React.FC = () => {
         let active = true;
         setLoadingDelivery(true);
         setDeliveryError(null);
-        DeliveryService.getByShipmentId(currentShipmentId)
+        DeliveryService.getByTrackingNumber(currentTrackingNumber)
             .then((response) => {
                 if (active) {
                     setDelivery(response.data);
@@ -715,7 +691,7 @@ const ShipmentDetails: React.FC = () => {
         return () => {
             active = false;
         };
-    }, [deliveryReloadKey, shipment?.shipmentId.value]);
+    }, [deliveryReloadKey, shipment?.trackingNumber?.value]);
 
     useEffect(() => {
         DepartmentService.getAll()
@@ -821,14 +797,9 @@ const ShipmentDetails: React.FC = () => {
 
         setSavingStatus(true);
         try {
-            await ShipmentService.updateStatus({
-                shipmentId: shipment.shipmentId,
-                shipmentStatus: status,
-            });
+            await ShipmentService.updateStatus(shipment.trackingNumber.value, status);
 
-            const response = shipment.trackingNumber?.value
-                ? await ShipmentService.getControlCenterByTrackingNumber(shipment.trackingNumber.value)
-                : await ShipmentService.getControlCenter(shipment.shipmentId.value);
+            const response = await ShipmentService.getControlCenterByTrackingNumber(shipment.trackingNumber.value);
             applyShipment(response.data.shipment);
             setRouteLog(response.data.routeLog);
             setReturnPackage(response.data.returnPackage ?? null);
@@ -863,7 +834,7 @@ const ShipmentDetails: React.FC = () => {
 
         setCancelingShipment(true);
         try {
-            await ShipmentService.cancel(shipment.shipmentId.value);
+            await ShipmentService.cancel(shipment.trackingNumber.value);
             await loadShipment();
             setCancelShipmentDialogOpen(false);
             setNotice({severity: "success", message: pl.shipments.messages.cancelSuccess});
@@ -914,14 +885,12 @@ const ShipmentDetails: React.FC = () => {
         setSavingPersonType(personType);
         try {
             if (personType === "SENDER") {
-                await ShipmentService.updateSender(shipment.shipmentId.value, personDraft);
+                await ShipmentService.updateSender(shipment.trackingNumber.value, personDraft);
             } else {
-                await ShipmentService.updateRecipient(shipment.shipmentId.value, personDraft);
+                await ShipmentService.updateRecipient(shipment.trackingNumber.value, personDraft);
             }
 
-            const response = shipment.trackingNumber?.value
-                ? await ShipmentService.getControlCenterByTrackingNumber(shipment.trackingNumber.value)
-                : await ShipmentService.getControlCenter(shipment.shipmentId.value);
+            const response = await ShipmentService.getControlCenterByTrackingNumber(shipment.trackingNumber.value);
             applyShipment(response.data.shipment);
             setRouteLog(response.data.routeLog);
             setReturnPackage(response.data.returnPackage ?? null);
@@ -1168,14 +1137,14 @@ const ShipmentDetails: React.FC = () => {
             );
         }
 
-        if (activeWorkspaceTab === "related" && shipment?.shipmentRelatedId?.value) {
+        if (activeWorkspaceTab === "related" && shipment?.relatedTrackingNumber?.value) {
             return (
                 <div className="shipment-workspace-related">
                     <div>
                         <span>{pl.shipments.summary.relatedShipment}</span>
-                        <strong>{relatedTrackingNumber || shipment.shipmentRelatedId.value}</strong>
+                        <strong>{shipment.relatedTrackingNumber?.value || pl.common.dash}</strong>
                     </div>
-                    <Button variant="outlined" onClick={() => navigate(`/shipments/${shipment.shipmentRelatedId?.value}/edit`)}>
+                    <Button variant="outlined" onClick={() => navigate(`/shipments/tracking/${encodeURIComponent(shipment.relatedTrackingNumber?.value || "")}/edit`)}>
                         {pl.shipments.actions.details}
                     </Button>
                 </div>
@@ -1388,7 +1357,7 @@ const ShipmentDetails: React.FC = () => {
 
                 {!loadingShipment && shipment ? (
                     <ShipmentIncidentCard
-                        shipmentId={shipment.shipmentId.value}
+                        trackingNumber={shipment.trackingNumber.value}
                         shipmentStatus={shipment.shipmentStatus}
                         reloadKey={incidentReloadKey}
                         onOpenIncident={(incidentId) => navigate(`/incidents/${encodeURIComponent(incidentId)}`)}
@@ -1419,7 +1388,7 @@ const ShipmentDetails: React.FC = () => {
                                         <div className="shipment-dashboard-facts shipment-dashboard-facts-primary">
                                             <div><span>{pl.shipments.summary.tracking}</span><strong>{shipment.trackingNumber?.value || pl.common.dash}</strong></div>
                                             <div><span>{pl.shipments.summary.type}</span><strong>{pl.shipments.type[shipment.shipmentType]}</strong></div>
-                                            <div><span>{pl.shipments.summary.relatedShipment}</span><strong>{relatedTrackingNumber || shipment.shipmentRelatedId?.value || pl.common.dash}</strong></div>
+                                            <div><span>{pl.shipments.summary.relatedShipment}</span><strong>{shipment.relatedTrackingNumber?.value || pl.common.dash}</strong></div>
                                             <div className="shipment-dashboard-person-fact">
                                                 <span>{pl.shipments.form.sections.sender}</span>
                                                 <strong>{fullName(sender)}</strong>
@@ -1673,9 +1642,7 @@ const ShipmentDetails: React.FC = () => {
                                     <div><dt>{pl.shipments.dashboard.basePrice}</dt><dd>{formatPrice(shipment)}</dd></div>
                                     <div><dt>{pl.shipments.dashboard.surcharges}</dt><dd>{pl.common.dash}</dd></div>
                                     <div className="shipment-dashboard-finance-total"><dt>{pl.shipments.dashboard.total}</dt><dd>{formatPrice(shipment)}</dd></div>
-                                    <div><dt>{pl.shipments.dashboard.paymentMethod}</dt><dd>{pl.shipments.dashboard.unavailable}</dd></div>
-                                    <div><dt>{pl.shipments.dashboard.paymentStatus}</dt><dd>{pl.shipments.dashboard.unavailable}</dd></div>
-                                    <div><dt>{pl.shipments.dashboard.invoice}</dt><dd>{pl.shipments.dashboard.unavailable}</dd></div>
+                                    <ShipmentPaymentRows shipment={shipment} />
                                 </dl>
                             </section>
                         </aside>
@@ -1928,7 +1895,7 @@ const ShipmentDetails: React.FC = () => {
 
             <IncidentReportDialog
                 open={incidentReportOpen}
-                shipmentId={shipment ? shipment.shipmentId.value : null}
+                trackingNumber={shipment ? shipment.trackingNumber.value : null}
                 onClose={() => setIncidentReportOpen(false)}
                 onReported={(incidentId) => {
                     setIncidentReportOpen(false);

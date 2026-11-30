@@ -30,8 +30,8 @@ const searchParams = ({variant, page, size}: PalletSearchParams): QueryParams =>
 
 const createEmpty = () => client.post<Record<string, never>, PalletDto>("/pallets", {});
 
-const createFromShipments = (shipmentIds: string[]) =>
-    client.post<CreatePalletRequestApi, PalletDto>("/pallets/shipments", {shipmentIds});
+const createFromShipments = (trackingNumbers: string[]) =>
+    client.post<CreatePalletRequestApi, PalletDto>("/pallets/shipments", {trackingNumbers});
 
 const search = (params: PalletSearchParams) =>
     client.get<PalletPageDto>("/pallets", {params: searchParams(params)});
@@ -48,16 +48,16 @@ const revertLoading = (palletId: string) =>
     client.put<undefined, PalletDto>(`/pallets/${encodeURIComponent(palletId)}/revert-loading`);
 
 // Shipment IDs stay strings: they can exceed Number.MAX_SAFE_INTEGER and the backend accepts them as Long.
-const unload = (palletId: string, missingShipmentIds: string[] = []) =>
-    client.put<{missingShipmentIds: string[]}, PalletDto>(`/pallets/${encodeURIComponent(palletId)}/unload`,
-        {missingShipmentIds});
+const unload = (palletId: string, missingTrackingNumbers: string[] = []) =>
+    client.put<{missingTrackingNumbers: string[]}, PalletDto>(`/pallets/${encodeURIComponent(palletId)}/unload`,
+        {missingTrackingNumbers});
 
-const addShipments = (palletId: string, shipmentIds: string[]) =>
-    client.put<CreatePalletRequestApi, PalletDto>(`/pallets/${encodeURIComponent(palletId)}/shipments`, {shipmentIds});
+const addShipments = (palletId: string, trackingNumbers: string[]) =>
+    client.put<CreatePalletRequestApi, PalletDto>(`/pallets/${encodeURIComponent(palletId)}/shipments`, {trackingNumbers});
 
-const removeShipment = (palletId: string, shipmentId: string) =>
+const removeShipment = (palletId: string, trackingNumber: string) =>
     client.delete<undefined, PalletDto>(
-        `/pallets/${encodeURIComponent(palletId)}/shipments/${encodeURIComponent(shipmentId)}`, undefined);
+        `/pallets/${encodeURIComponent(palletId)}/shipments/tracking-numbers/${encodeURIComponent(trackingNumber)}`, undefined);
 
 const setMaxWeight = (palletId: string, maxGrossWeight: number) =>
     client.put<PalletMaxWeightRequestApi, PalletDto>(`/pallets/${encodeURIComponent(palletId)}/max-weight`, {maxGrossWeight});

@@ -13,7 +13,6 @@ import {
     ShipmentReturnRequestApi,
     ShipmentSearchRequestApi,
     ShipmentStatusRequestApi,
-    ShipmentTypeDto,
     ShipmentUpdateRequestApi,
 } from "../components/Shipment/dto/ShipmentDto";
 
@@ -30,50 +29,22 @@ const search = (data: ShipmentSearchRequestApi) => {
     return client.post<ShipmentSearchRequestApi, ShipmentPageDto>("/shipments/read-model/search", data);
 };
 
-const get = async (shipmentId: string) => {
-    try {
-        return await client.get<ShipmentDto>(`/shipments/${shipmentId}`);
-    } catch (error) {
-        const apiError = error as { status?: number };
-        if (apiError.status !== 404) {
-            throw error;
-        }
-
-        const response = await search({
-            shipmentId,
-            page: 0,
-            size: 1,
-        });
-        const shipment = response.data.content[0];
-        if (!shipment) {
-            throw error;
-        }
-
-        return {
-            data: shipment,
-            status: response.status,
-        };
-    }
-};
+const trackingPath = (trackingNumber: string) => `/shipments/tracking-numbers/${encodeURIComponent(trackingNumber)}`;
 
 const getByTrackingNumber = (trackingNumber: string) => {
-    return client.get<ShipmentDto>(`/shipments/tracking-numbers/${trackingNumber}`);
-};
-
-const getControlCenter = (shipmentId: string) => {
-    return client.get<ShipmentDetailsDto>(`/shipments/${shipmentId}/control-center`);
+    return client.get<ShipmentDto>(trackingPath(trackingNumber));
 };
 
 const getControlCenterByTrackingNumber = (trackingNumber: string) => {
-    return client.get<ShipmentDetailsDto>(`/shipments/tracking-numbers/${trackingNumber}/control-center`);
+    return client.get<ShipmentDetailsDto>(`${trackingPath(trackingNumber)}/control-center`);
 };
 
 const update = (data: ShipmentUpdateRequestApi) => {
     return client.put<ShipmentUpdateRequestApi, void>("/shipments", data);
 };
 
-const cancel = (shipmentId: string) => {
-    return client.put<undefined, ShipmentResponseInformation>(`/shipments/cancel/${shipmentId}`, undefined);
+const cancel = (trackingNumber: string) => {
+    return client.put<undefined, void>(`${trackingPath(trackingNumber)}/cancel`, undefined);
 };
 
 const returnShipment = (data: ShipmentReturnRequestApi) => {
@@ -84,53 +55,38 @@ const deliverShipment = (data: ShipmentDeliveryRequestApiDto) => {
     return client.put<ShipmentDeliveryRequestApiDto, ShipmentResponseInformation>("/shipments/deliveries", data);
 };
 
-const updateStatus = (data: ShipmentStatusRequestApi) => {
-    return client.put<ShipmentStatusRequestApi, ShipmentResponseInformation>("/shipments/status", data);
+const updateStatus = (trackingNumber: string, shipmentStatus: ShipmentStatusRequestApi["shipmentStatus"]) => {
+    return client.put<Pick<ShipmentStatusRequestApi, "shipmentStatus">, ShipmentResponseInformation>(
+        `${trackingPath(trackingNumber)}/status`, {shipmentStatus});
 };
 
-const exists = (shipmentId: string) => {
-    return client.get<boolean>(`/shipments/exists/${shipmentId}`);
-};
-
-const updatePerson = (shipmentId: string, personType: PersonType, data: PersonApi) => {
-    return client.put<PersonApi, ShipmentResponseInformation>("/shipments/person", data, {
-        shipmentId,
+const updatePerson = (trackingNumber: string, personType: PersonType, data: PersonApi) => {
+    return client.put<PersonApi, ShipmentResponseInformation>(`${trackingPath(trackingNumber)}/person`, data, {
         personType,
     });
 };
 
-const updateSender = (shipmentId: string, data: PersonApi) => {
-    return updatePerson(shipmentId, "SENDER", data);
+const updateSender = (trackingNumber: string, data: PersonApi) => {
+    return updatePerson(trackingNumber, "SENDER", data);
 };
 
-const updateRecipient = (shipmentId: string, data: PersonApi) => {
-    return updatePerson(shipmentId, "RECIPIENT", data);
-};
-
-const changeShipmentType = (shipmentId: string, shipmentType: ShipmentTypeDto) => {
-    return client.put<undefined, ShipmentResponseInformation>("/shipments/shipment-type", undefined, {
-        shipmentId,
-        shipmentType,
-    });
+const updateRecipient = (trackingNumber: string, data: PersonApi) => {
+    return updatePerson(trackingNumber, "RECIPIENT", data);
 };
 
 const ShipmentService = {
     create,
-    get,
     search,
     getByTrackingNumber,
-    getControlCenter,
     getControlCenterByTrackingNumber,
     update,
     cancel,
     returnShipment,
     deliverShipment,
     updateStatus,
-    exists,
     updatePerson,
     updateSender,
     updateRecipient,
-    changeShipmentType,
 };
 
 export default ShipmentService;

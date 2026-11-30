@@ -1,6 +1,7 @@
 import {
     canEditDepartmentConfiguration,
     canEditOperatorConfiguration,
+    canManageBilling,
     canManageCourierConfiguration,
     isPathAllowedForRole,
 } from "./roleAccess";
@@ -22,6 +23,17 @@ describe("roleAccess", () => {
     it("lets a superadmin change the whole configuration", () => {
         expect(isPathAllowedForRole("/global-configuration", "SUPERADMIN")).toBe(true);
         expect(canEditOperatorConfiguration("SUPERADMIN")).toBe(true);
+    });
+
+    it.each(["MANAGER", "ADMIN", "SUPERADMIN"])("lets %s manage billing customers and refunds", (role) => {
+        expect(canManageBilling(role)).toBe(true);
+        expect(isPathAllowedForRole("/billing/customers", role)).toBe(true);
+    });
+
+    it.each(["USER", "SUPPLIER", undefined])("hides billing customers from %s", (role) => {
+        expect(canManageBilling(role)).toBe(false);
+        expect(isPathAllowedForRole("/billing/customers", role)).toBe(false);
+        expect(isPathAllowedForRole("/billing", role)).toBe(true);
     });
 
     it("does not restrict other paths", () => {

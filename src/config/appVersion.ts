@@ -11,5 +11,5 @@ export const getAppVersion = () => {
         return version;
     }
 
-    return `${version}-SNAPSHOT`;
+    return `${version}`;
 };

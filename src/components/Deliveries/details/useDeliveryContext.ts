@@ -31,8 +31,8 @@ export const useDeliveryContext = (delivery: Delivery | null): DeliveryContext =
         const pickupPointIds = Array.from(new Set([delivery.pickupPointId, delivery.deliveryPickupPointId]
             .filter((value): value is string => Boolean(value))));
         Promise.all([
-            delivery.shipmentId
-                ? settle<ShipmentDto | null>(ShipmentService.get(delivery.shipmentId), null)
+            delivery.trackingNumber
+                ? settle<ShipmentDto | null>(ShipmentService.getByTrackingNumber(delivery.trackingNumber), null)
                 : Promise.resolve(null),
             delivery.steps.some((step) => step.signatureId)
                 ? settle<DeliverySignature | null>(DeliveryService.getSignature(delivery.id), null)

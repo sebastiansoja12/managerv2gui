@@ -16,7 +16,7 @@ const renderCreateEditor = () => render(
         }]}
         onCreate={jest.fn()}
         onSave={jest.fn()}
-        onToggleCapability={jest.fn()}
+        onToggleFeature={jest.fn()}
         onToggleStatus={jest.fn()}
         onUpdateDraft={jest.fn()}
         saving={false}

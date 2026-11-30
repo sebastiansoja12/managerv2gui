@@ -2,21 +2,23 @@ export type Identifier<T extends string | number = string | number> = {
     value: T;
 };
 
-export type ShippingCapabilities = {
-    supportsDomesticShipping: boolean;
-    supportsInternationalShipping: boolean;
-    supportsExpressShipping: boolean;
-    supportsSameDayDelivery: boolean;
-    supportsCashOnDelivery: boolean;
-    supportsParcelLockers: boolean;
-    supportsPickupPoints: boolean;
-    supportsHomeDelivery: boolean;
-    supportsSaturdayDelivery: boolean;
-    supportsSundayDelivery: boolean;
-    supportsReturnShipments: boolean;
-    providesTracking: boolean;
-    providesInsurance: boolean;
-};
+export const FEATURES = [
+    "DOMESTIC_SHIPPING",
+    "INTERNATIONAL_SHIPPING",
+    "EXPRESS_SHIPPING",
+    "SAME_DAY_DELIVERY",
+    "CASH_ON_DELIVERY",
+    "PARCEL_LOCKERS",
+    "PICKUP_POINTS",
+    "HOME_DELIVERY",
+    "SATURDAY_DELIVERY",
+    "SUNDAY_DELIVERY",
+    "RETURN_SHIPMENTS",
+    "TRACKING",
+    "INSURANCE",
+] as const;
+
+export type Feature = typeof FEATURES[number];
 
 export type ShipmentLimits = {
     maxWeight: number;
@@ -36,7 +38,7 @@ export type DeliveryTimeConfiguration = {
 };
 
 export type OperatorConfiguration = {
-    shippingCapabilities: ShippingCapabilities;
+    features: Feature[];
     shipmentLimits: ShipmentLimits;
     deliveryTimeConfiguration: DeliveryTimeConfiguration;
 };
@@ -128,24 +130,19 @@ export type OperatorDraft = CreateOperatorRequest & {
     status: "ACTIVE" | "INACTIVE" | string;
 };
 
-export const defaultCapabilities: ShippingCapabilities = {
-    supportsDomesticShipping: true,
-    supportsInternationalShipping: false,
-    supportsExpressShipping: false,
-    supportsSameDayDelivery: false,
-    supportsCashOnDelivery: false,
-    supportsParcelLockers: false,
-    supportsPickupPoints: true,
-    supportsHomeDelivery: true,
-    supportsSaturdayDelivery: false,
-    supportsSundayDelivery: false,
-    supportsReturnShipments: true,
-    providesTracking: true,
-    providesInsurance: false,
-};
+export const defaultFeatures: Feature[] = [
+    "DOMESTIC_SHIPPING",
+    "PICKUP_POINTS",
+    "HOME_DELIVERY",
+    "RETURN_SHIPMENTS",
+    "TRACKING",
+];
+
+export const hasFeature = (configuration: Pick<OperatorConfiguration, "features"> | undefined, feature: Feature) =>
+    Boolean(configuration?.features?.includes(feature));
 
 export const defaultConfiguration: OperatorConfiguration = {
-    shippingCapabilities: defaultCapabilities,
+    features: defaultFeatures,
     shipmentLimits: {
         maxWeight: 31.5,
         minWeight: 0.1,
@@ -203,7 +200,7 @@ export const createEmptyOperatorDraft = (geocodingProvider = ""): OperatorDraft 
     foundedDate: "",
     configuration: {
         ...defaultConfiguration,
-        shippingCapabilities: {...defaultCapabilities},
+        features: [...defaultFeatures],
         shipmentLimits: {...defaultConfiguration.shipmentLimits},
         deliveryTimeConfiguration: {...defaultConfiguration.deliveryTimeConfiguration},
     },
@@ -231,7 +228,9 @@ export const operatorToDraft = (operator: Operator): OperatorDraft => ({
     contractStartDate: operator.contractStartDate || "",
     contractEndDate: operator.contractEndDate || "",
     foundedDate: operator.foundedDate || "",
-    configuration: operator.configuration || defaultConfiguration,
+    configuration: operator.configuration
+        ? {...operator.configuration, features: operator.configuration.features ?? []}
+        : defaultConfiguration,
     geocodingConfiguration: defaultGeocodingConfiguration(),
     firstDepartment: {...defaultFirstDepartment},
     status: operator.status || "ACTIVE",

@@ -29,6 +29,7 @@ jest.mock("./shipmentExcelExport", () => ({exportShipmentExcel: jest.fn()}));
 const shipment = {
     shipmentId: {value: "101"},
     shipmentRelatedId: {value: "202"},
+    relatedTrackingNumber: {value: "TRACK-202"},
     sender: {firstName: "Anna", lastName: "Nowak"},
     recipient: {firstName: "Jan", lastName: "Kowalski"},
     shipmentStatus: "CREATED",
@@ -153,14 +154,14 @@ describe("shipment list selection", () => {
         await waitFor(() => expect(exportShipmentExcel).toHaveBeenCalledWith(shipment));
         await waitFor(() => expect(labelButton).toBeEnabled());
         fireEvent.click(labelButton);
-        await waitFor(() => expect(DocumentService.getQrLabel).toHaveBeenCalledWith("101"));
+        await waitFor(() => expect(DocumentService.getQrLabel).toHaveBeenCalledWith("TRACK-101"));
         const dialog = await screen.findByRole("dialog");
         fireEvent.click(within(dialog).getByRole("button", {name: pl.common.close}));
         fireEvent.click(displayButton);
         expect(onOpenTab).toHaveBeenCalledWith(expect.objectContaining({path: "/shipments/tracking/TRACK-101/edit"}));
 
-        const relatedLink = within(row).getByRole("link", {name: "#202"});
+        const relatedLink = within(row).getByRole("link", {name: "TRACK-202"});
         fireEvent.click(relatedLink);
-        expect(onOpenTab).toHaveBeenCalledWith(expect.objectContaining({path: "/shipments/202/edit"}));
+        expect(onOpenTab).toHaveBeenCalledWith(expect.objectContaining({path: "/shipments/tracking/TRACK-202/edit"}));
     });
 });

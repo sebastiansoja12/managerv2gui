@@ -12,13 +12,13 @@ import ShipmentCreate from "./ShipmentCreate";
 import ShipmentDetails from "./ShipmentDetails";
 
 jest.mock("../../hooks/ShipmentService", () => ({__esModule: true, default: {
-    getControlCenter: jest.fn(), create: jest.fn(),
+    getControlCenterByTrackingNumber: jest.fn(), create: jest.fn(),
 }}));
 jest.mock("../../hooks/DepartmentService", () => ({__esModule: true, default: {
     getAll: jest.fn(),
 }}));
 jest.mock("../../hooks/DeliveryService", () => ({__esModule: true, default: {
-    getByShipmentId: jest.fn(),
+    getByTrackingNumber: jest.fn(),
 }}));
 jest.mock("../../hooks/OperatorConfigurationService", () => ({__esModule: true, default: {
     getCurrentShipmentConfiguration: jest.fn(),
@@ -60,21 +60,21 @@ it("copies all reusable shipment fields into the new create request", async () =
         pickupPointId, deliveryPickupPointId,
         createdAt: "2026-09-30T09:00:00", plannedAt: null, deliveredAt: null, steps: [],
     };
-    (ShipmentService.getControlCenter as jest.Mock).mockResolvedValue({
+    (ShipmentService.getControlCenterByTrackingNumber as jest.Mock).mockResolvedValue({
         data: {shipment, routeLog: null, returnPackage: null}, status: 200,
     });
     (ShipmentService.create as jest.Mock).mockReturnValue(new Promise(() => undefined));
     (DepartmentService.getAll as jest.Mock).mockResolvedValue({data: []});
-    (DeliveryService.getByShipmentId as jest.Mock).mockResolvedValue({data: delivery, status: 200});
+    (DeliveryService.getByTrackingNumber as jest.Mock).mockResolvedValue({data: delivery, status: 200});
     (OperatorConfigurationService.getCurrentShipmentConfiguration as jest.Mock).mockResolvedValue({data: {}});
     (PickupPointService.getById as jest.Mock).mockResolvedValue({data: {code: "BER-001"}});
     (ShipmentContentService.listNotes as jest.Mock).mockResolvedValue({data: []});
     (ShipmentContentService.listDocuments as jest.Mock).mockResolvedValue({data: []});
 
     render(
-        <MemoryRouter initialEntries={[`/shipments/${shipment.shipmentId.value}/edit`]}>
+        <MemoryRouter initialEntries={[`/shipments/tracking/${shipment.trackingNumber.value}/edit`]}>
             <Routes>
-                <Route path="/shipments/:shipmentId/edit" element={<ShipmentDetails />} />
+                <Route path="/shipments/tracking/:trackingNumber/edit" element={<ShipmentDetails />} />
                 <Route path="/shipments/create" element={<ShipmentCreate />} />
             </Routes>
         </MemoryRouter>,

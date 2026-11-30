@@ -15,7 +15,7 @@ function DeliveryRelatedTile({relations}: {relations: DeliveryRelation[]}) {
                         <li key={`${relation}-${delivery.id}`}>
                             <span className="deliveries-badge">{pl.deliveries.details.relation[relation]}</span>
                             <Link className="deliveries-shipment-link" to={`/deliveries/${encodeURIComponent(delivery.id)}/edit`}>
-                                {`${deliveryTargetLabel(delivery.targetType)} · ${delivery.shipmentId || delivery.targetId}`}</Link>
+                                {`${deliveryTargetLabel(delivery.targetType)} · ${delivery.trackingNumber || delivery.targetId}`}</Link>
                             <span>{deliveryLifecycleLabel(delivery.lifecycleStatus)}</span>
                         </li>
                     ))}

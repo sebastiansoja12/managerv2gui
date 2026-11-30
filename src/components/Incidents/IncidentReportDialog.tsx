@@ -8,12 +8,12 @@ import {INCIDENT_CATEGORIES, INCIDENT_SEVERITIES, IncidentCategory, IncidentSeve
 
 type IncidentReportDialogProps = {
     open: boolean;
-    shipmentId: string | null;
+    trackingNumber: string | null;
     onClose: () => void;
     onReported: (incidentId: string) => void;
 };
 
-function IncidentReportDialog({open, shipmentId, onClose, onReported}: IncidentReportDialogProps) {
+function IncidentReportDialog({open, trackingNumber, onClose, onReported}: IncidentReportDialogProps) {
     const translations = pl.incidents;
     const [category, setCategory] = useState<IncidentCategory>("DAMAGED");
     const [severity, setSeverity] = useState<IncidentSeverity>("MEDIUM");
@@ -33,7 +33,7 @@ function IncidentReportDialog({open, shipmentId, onClose, onReported}: IncidentR
     const descriptionMissing = category === "OTHER" && !description.trim();
 
     const submit = async () => {
-        if (!shipmentId || descriptionMissing) {
+        if (!trackingNumber || descriptionMissing) {
             setError(descriptionMissing ? translations.report.detailsRequired : translations.report.error);
             return;
         }
@@ -41,7 +41,7 @@ function IncidentReportDialog({open, shipmentId, onClose, onReported}: IncidentR
         setError(null);
         try {
             const response = await IncidentService.report({
-                shipmentId: {value: shipmentId},
+                trackingNumber,
                 category,
                 severity,
                 description: description.trim() || null,
@@ -82,7 +82,7 @@ function IncidentReportDialog({open, shipmentId, onClose, onReported}: IncidentR
             </DialogContent>
             <DialogActions>
                 <Button variant="outlined" disabled={submitting} onClick={onClose}>{pl.common.cancel}</Button>
-                <Button color="error" disabled={submitting || !shipmentId}
+                <Button color="error" disabled={submitting || !trackingNumber}
                         startIcon={submitting ? <CircularProgress size={16} /> : <ReportProblemOutlined fontSize="small" />}
                         onClick={submit}>
                     {translations.report.submit}

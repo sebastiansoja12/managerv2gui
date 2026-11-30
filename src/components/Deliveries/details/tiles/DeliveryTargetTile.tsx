@@ -15,11 +15,11 @@ function DeliveryTargetTile({delivery, shipment}: {delivery: Delivery; shipment:
             ? <Link className="deliveries-shipment-link" to={deliveryTargetPath(delivery) as string}>
                 {`${deliveryTargetLabel(delivery.targetType)} · ${delivery.targetId}`} ↗</Link>
             : deliveryTargetLabel(delivery.targetType)],
-        [pl.deliveries.details.trackingNumberLabel, shipment?.trackingNumber?.value && delivery.shipmentId
+        [pl.deliveries.details.trackingNumberLabel, delivery.trackingNumber
             ? <Link className="deliveries-shipment-link"
-                    to={`/shipments/${encodeURIComponent(delivery.shipmentId)}/edit`}>
-                {shipment.trackingNumber.value}<span aria-hidden="true"> ↗</span></Link>
-            : shipment?.trackingNumber?.value || pl.common.dash],
+                    to={`/shipments/tracking/${encodeURIComponent(delivery.trackingNumber)}/edit`}>
+                {delivery.trackingNumber}<span aria-hidden="true"> ↗</span></Link>
+            : pl.common.dash],
         [pl.deliveries.details.shipmentStatusLabel, shipment
             ? pl.shipments.status[shipment.shipmentStatus] || shipment.shipmentStatus : pl.common.dash],
         [pl.deliveries.details.recipientLabel, recipient

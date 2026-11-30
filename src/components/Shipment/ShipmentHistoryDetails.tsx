@@ -62,7 +62,7 @@ const fullName = (person?: ShipmentDto["sender"]) => {
 
 const ShipmentHistoryDetails: React.FC = () => {
     const navigate = useNavigate();
-    const {shipmentId, trackingNumber} = useParams();
+    const {trackingNumber} = useParams();
     const [shipment, setShipment] = useState<ShipmentDto | null>(null);
     const [routeLog, setRouteLog] = useState<RouteLogRecord | null>(null);
     const [departments, setDepartments] = useState<Department[]>([]);
@@ -79,9 +79,7 @@ const ShipmentHistoryDetails: React.FC = () => {
         setError(null);
         setMapError(null);
         try {
-            const response = decodedTrackingNumber
-                ? await ShipmentService.getControlCenterByTrackingNumber(decodedTrackingNumber)
-                : await ShipmentService.getControlCenter(shipmentId || "");
+            const response = await ShipmentService.getControlCenterByTrackingNumber(decodedTrackingNumber);
             setShipment(response.data.shipment);
             setRouteLog(response.data.routeLog);
 
@@ -108,11 +106,9 @@ const ShipmentHistoryDetails: React.FC = () => {
     useEffect(() => {
         loadHistory();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [shipmentId, trackingNumber]);
+    }, [trackingNumber]);
 
-    const backPath = shipment?.trackingNumber?.value
-        ? `/shipments/tracking/${encodeURIComponent(shipment.trackingNumber.value)}/edit`
-        : `/shipments/${shipment?.shipmentId.value || shipmentId}/edit`;
+    const backPath = `/shipments/tracking/${encodeURIComponent(shipment?.trackingNumber?.value || decodedTrackingNumber)}/edit`;
 
     return (
         <div className="shipments-page shipment-history-page">

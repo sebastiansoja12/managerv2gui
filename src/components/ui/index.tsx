@@ -462,7 +462,7 @@ export function Checkbox({checked, defaultChecked, onChange, disabled, className
 }
 
 export function Switch({checked, defaultChecked, onChange, disabled, className, sx, ...props}: CheckableProps) {
-    return <label data-ui="switch" className={join("relative inline-flex cursor-pointer items-center", disabled && "cursor-not-allowed opacity-50", className)} style={toStyle(sx)}><input data-ui="input" type="checkbox" className="peer sr-only" checked={checked} defaultChecked={defaultChecked} onChange={onChange} disabled={disabled} {...omitLegacyProps(props, ["color", "size"])} /><span className="h-6 w-11 rounded-full bg-muted transition peer-checked:bg-primary peer-focus:ring-2 peer-focus:ring-ring/30 after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:shadow-sm after:transition peer-checked:after:translate-x-5" /></label>;
+    return <span data-ui="switch" className={join("relative inline-flex cursor-pointer items-center", disabled && "cursor-not-allowed opacity-50", className)} style={toStyle(sx)}><input data-ui="input" type="checkbox" className="peer absolute inset-0 z-10 m-0 size-full cursor-pointer appearance-none opacity-0 disabled:cursor-not-allowed" checked={checked} defaultChecked={defaultChecked} onChange={onChange} disabled={disabled} {...omitLegacyProps(props, ["color", "size"])} /><span className="h-6 w-11 rounded-full bg-muted transition peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring/30 after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:shadow-sm after:transition peer-checked:after:translate-x-5" /></span>;
 }
 
 export function FormControlLabel({control, label, className, sx, ...props}: AnyProps) {

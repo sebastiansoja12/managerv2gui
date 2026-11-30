@@ -7,6 +7,7 @@ import OperatorOperationsService from "../../../hooks/OperatorOperationsService"
 import pl from "../../../i18n/translate";
 import {Operator} from "../../Operators/model/Operator";
 import {OperatorDataErasure} from "./model/OperatorOperations";
+import OperatorSectionHeader from "./OperatorSectionHeader";
 import {getOperatorIdValue} from "./operatorPanelUtils";
 
 type OperatorPrivacyPanelProps = {
@@ -98,9 +99,7 @@ function OperatorPrivacyPanel({operator, onErased}: OperatorPrivacyPanelProps) {
 
     return (
         <div className="super-admin-configuration-workspace super-admin-operator-privacy">
-            <div className="super-admin-directory-list-header">
-                <div><strong>{texts.title}</strong><span>{texts.subtitle}</span></div>
-            </div>
+            <OperatorSectionHeader subtitle={texts.subtitle} title={texts.title} />
 
             {error ? <Alert severity="error">{error}</Alert> : null}
             {notice ? <Alert severity="success">{notice}</Alert> : null}

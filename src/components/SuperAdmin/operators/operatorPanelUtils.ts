@@ -1,4 +1,4 @@
-import {CreateOperatorRequest, Operator, OperatorDraft, ShippingCapabilities, UpdateOperatorRequest} from "../../Operators/model/Operator";
+import {CreateOperatorRequest, Feature, Operator, OperatorDraft, UpdateOperatorRequest} from "../../Operators/model/Operator";
 
 export const getOperatorIdValue = (operator: Operator) => String(operator.operatorId?.value ?? "");
 
@@ -39,20 +39,20 @@ export const toUpdateRequest = (draft: OperatorDraft): UpdateOperatorRequest => 
     status: draft.status,
 });
 
-export const withCapability = (
+export const withFeature = (
     draft: OperatorDraft,
-    key: keyof ShippingCapabilities,
-    value: boolean,
-): OperatorDraft => ({
-    ...draft,
-    supportsLockers: key === "supportsParcelLockers" ? value : draft.supportsLockers,
-    supportsInternationalShipping: key === "supportsInternationalShipping" ? value : draft.supportsInternationalShipping,
-    supportsCashOnDelivery: key === "supportsCashOnDelivery" ? value : draft.supportsCashOnDelivery,
-    configuration: {
-        ...draft.configuration,
-        shippingCapabilities: {
-            ...draft.configuration.shippingCapabilities,
-            [key]: value,
+    feature: Feature,
+    enabled: boolean,
+): OperatorDraft => {
+    const otherFeatures = (draft.configuration.features ?? []).filter((current) => current !== feature);
+    return {
+        ...draft,
+        supportsLockers: feature === "PARCEL_LOCKERS" ? enabled : draft.supportsLockers,
+        supportsInternationalShipping: feature === "INTERNATIONAL_SHIPPING" ? enabled : draft.supportsInternationalShipping,
+        supportsCashOnDelivery: feature === "CASH_ON_DELIVERY" ? enabled : draft.supportsCashOnDelivery,
+        configuration: {
+            ...draft.configuration,
+            features: enabled ? [...otherFeatures, feature] : otherFeatures,
         },
-    },
-});
+    };
+};

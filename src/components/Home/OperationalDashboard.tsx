@@ -12,7 +12,6 @@ import {
     Search,
     TrendingUp,
 } from "components/ui/icons";
-import {MenuItem, TextField} from "components/ui";
 import {useNavigate} from "react-router-dom";
 import {getBackendErrorMessage} from "../../api/errorMessage";
 import {useAuthState} from "../../auth/AuthState";
@@ -28,8 +27,6 @@ import {DepartmentRelation} from "../Departments/model/DepartmentRelation";
 import {ReturnPackageDto} from "../Returns/model/ReturnPackage";
 import {ShipmentDto, ShipmentStatusDto} from "../Shipment/dto/ShipmentDto";
 import DepartmentNetworkMap from "./DepartmentNetworkMap";
-import ActingDepartmentSwitcher from "./ActingDepartmentSwitcher";
-import {canActOnBehalfOfAnyDepartment} from "../../config/roleAccess";
 import {
     buildTurnoverSeries,
     calculateMoneyTotals,
@@ -46,12 +43,11 @@ type OperationalDashboardProps = {
     onOpenTab?: (tab: AppTabDefinition) => void;
 };
 
-type ShipmentLookupCriterion = "TRACKING_NUMBER" | "SHIPMENT_ID";
 
 const SHIPMENT_PAGE_SIZE = 100;
 const MAX_SHIPMENT_PAGES = 20;
 const LONGEST_DASHBOARD_PERIOD: DashboardPeriodDays = 30;
-const ACTIVE_SHIPMENT_STATUSES: ShipmentStatusDto[] = ["PREPARED", "COLLECTED", "ACCEPTED", "REROUTE", "SENT", "HANDOVER", "REDIRECT"];
+const ACTIVE_SHIPMENT_STATUSES: ShipmentStatusDto[] = ["PREPARED", "COLLECTED", "ACCEPTED", "REROUTE", "SENT", "OUT_FOR_DELIVERY", "HANDOVER", "REDIRECT"];
 
 const formatDateTime = (value?: string | null) => {
     if (!value) {
@@ -258,7 +254,6 @@ function OperationalDashboard({onOpenTab}: OperationalDashboardProps) {
     const {user} = useAuthState();
     const {returnsStatus} = useOperatorCapabilities();
     const returnsAvailable = returnsStatus === "available";
-    const [lookupCriterion, setLookupCriterion] = useState<ShipmentLookupCriterion>("TRACKING_NUMBER");
     const [lookupValue, setLookupValue] = useState("");
     const [periodDays, setPeriodDays] = useState<DashboardPeriodDays>(7);
     const [shipments, setShipments] = useState<ShipmentDto[]>([]);
@@ -271,8 +266,7 @@ function OperationalDashboard({onOpenTab}: OperationalDashboardProps) {
     const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
     const departmentCode = user?.departmentCode || "";
     const trimmedLookupValue = lookupValue.trim();
-    const validLookupValue = Boolean(trimmedLookupValue)
-        && (lookupCriterion === "TRACKING_NUMBER" || /^\d+$/.test(trimmedLookupValue));
+    const validLookupValue = Boolean(trimmedLookupValue);
 
     useEffect(() => {
         if (!departmentCode || returnsStatus === "loading") {
@@ -344,27 +338,24 @@ function OperationalDashboard({onOpenTab}: OperationalDashboardProps) {
         }
 
         const encodedValue = encodeURIComponent(trimmedLookupValue);
-        const searchingByTrackingNumber = lookupCriterion === "TRACKING_NUMBER";
-        const tabLabelTemplate = searchingByTrackingNumber
-            ? (view === "details" ? pl.home.trackingLookup.detailsTabLabel : pl.home.trackingLookup.historyTabLabel)
-            : (view === "details" ? pl.home.trackingLookup.detailsByIdTabLabel : pl.home.trackingLookup.historyByIdTabLabel);
-        const path = searchingByTrackingNumber
-            ? (view === "details" ? `/shipments/tracking/${encodedValue}/edit` : `/shipments/tracking/${encodedValue}/history`)
-            : (view === "details" ? `/shipments/${encodedValue}/edit` : `/shipments/${encodedValue}/history`);
+        const tabLabelTemplate = view === "details"
+            ? pl.home.trackingLookup.detailsTabLabel
+            : pl.home.trackingLookup.historyTabLabel;
+        const path = view === "details"
+            ? `/shipments/tracking/${encodedValue}/edit`
+            : `/shipments/tracking/${encodedValue}/history`;
 
         openTab({
-            label: tabLabelTemplate
-                .replace("{trackingNumber}", trimmedLookupValue)
-                .replace("{shipmentId}", trimmedLookupValue),
+            label: tabLabelTemplate.replace("{trackingNumber}", trimmedLookupValue),
             path,
         });
     };
 
     const openShipmentDetails = (shipment: ShipmentDto) => {
-        const shipmentId = shipment.shipmentId.value;
+        const trackingNumber = shipment.trackingNumber.value;
         openTab({
-            label: pl.home.trackingLookup.detailsByIdTabLabel.replace("{shipmentId}", shipmentId),
-            path: `/shipments/${encodeURIComponent(shipmentId)}/edit`,
+            label: pl.home.trackingLookup.detailsTabLabel.replace("{trackingNumber}", trackingNumber),
+            path: `/shipments/tracking/${encodeURIComponent(trackingNumber)}/edit`,
         });
     };
 
@@ -393,15 +384,7 @@ function OperationalDashboard({onOpenTab}: OperationalDashboardProps) {
                 </div>
                 <div className="home-dashboard-context">
                     <span>{pl.home.dashboard.department}</span>
-                    {canActOnBehalfOfAnyDepartment(user?.role) && departmentCode ? (
-                        <ActingDepartmentSwitcher
-                            departmentCode={departmentCode}
-                            departments={departments}
-                            homeDepartmentCode={user?.homeDepartmentCode || departmentCode}
-                        />
-                    ) : (
-                        <strong><Business fontSize="small" />{departmentCode || pl.common.dash}</strong>
-                    )}
+                    <strong><Business fontSize="small" />{departmentCode || pl.common.dash}</strong>
                     <small>{lastUpdated
                         ? pl.home.dashboard.updatedAt.replace("{time}", lastUpdated.toLocaleTimeString(pl.common.locale, {hour: "2-digit", minute: "2-digit"}))
                         : pl.home.dashboard.waitingForData}</small>
@@ -432,35 +415,12 @@ function OperationalDashboard({onOpenTab}: OperationalDashboardProps) {
                     <div><span>{pl.home.trackingLookup.kicker}</span><strong>{pl.home.trackingLookup.title}</strong></div>
                 </div>
                 <form className="home-tracking-lookup-form" onSubmit={searchShipment}>
-                    <div className="home-tracking-criterion">
-                        <span>{pl.home.trackingLookup.criterionLabel}</span>
-                        <TextField
-                            aria-label={pl.home.trackingLookup.criterionLabel}
-                            select
-                            size="small"
-                            value={lookupCriterion}
-                            onChange={(event) => {
-                                setLookupCriterion(event.target.value as ShipmentLookupCriterion);
-                                setLookupValue("");
-                            }}
-                        >
-                            <MenuItem value="TRACKING_NUMBER">{pl.home.trackingLookup.criteria.trackingNumber}</MenuItem>
-                            <MenuItem value="SHIPMENT_ID">{pl.home.trackingLookup.criteria.shipmentId}</MenuItem>
-                        </TextField>
-                    </div>
                     <label className="home-tracking-value">
-                        <span>{lookupCriterion === "TRACKING_NUMBER"
-                            ? pl.home.trackingLookup.inputLabel
-                            : pl.home.trackingLookup.shipmentIdInputLabel}</span>
+                        <span>{pl.home.trackingLookup.inputLabel}</span>
                         <input
-                            aria-label={lookupCriterion === "TRACKING_NUMBER"
-                                ? pl.home.trackingLookup.inputLabel
-                                : pl.home.trackingLookup.shipmentIdInputLabel}
-                            inputMode={lookupCriterion === "SHIPMENT_ID" ? "numeric" : "text"}
-                            pattern={lookupCriterion === "SHIPMENT_ID" ? "[0-9]*" : undefined}
-                            placeholder={lookupCriterion === "TRACKING_NUMBER"
-                                ? pl.home.trackingLookup.placeholder
-                                : pl.home.trackingLookup.shipmentIdPlaceholder}
+                            aria-label={pl.home.trackingLookup.inputLabel}
+                            inputMode="text"
+                            placeholder={pl.home.trackingLookup.placeholder}
                             type="text"
                             value={lookupValue}
                             onChange={(event) => setLookupValue(event.target.value)}
@@ -566,8 +526,8 @@ function OperationalDashboard({onOpenTab}: OperationalDashboardProps) {
                     <div className="home-activity-list">
                         {loading ? Array.from({length: 4}, (_, index) => <i className="home-activity-skeleton" key={index} />) : undefined}
                         {!loading && recentShipments.map((shipment) => (
-                            <button className="home-activity-row" key={shipment.shipmentId.value} onClick={() => openShipmentDetails(shipment)} type="button">
-                                <span className="home-activity-id">#{shipment.shipmentId.value}</span>
+                            <button className="home-activity-row" key={shipment.trackingNumber.value} onClick={() => openShipmentDetails(shipment)} type="button">
+                                <span className="home-activity-id">{shipment.trackingNumber.value}</span>
                                 <span className="home-activity-main">
                                     <strong>{shipment.trackingNumber?.value || pl.common.dash}</strong>
                                     <small>{shipment.recipient?.city || pl.common.dash} · {formatDateTime(shipment.createdAt)}</small>

@@ -1,5 +1,4 @@
 import React from "react";
-import {CheckCircle, Inventory2, LocalShipping, TrendingUp} from "components/ui/icons";
 import pl from "../../../i18n/translate";
 
 type OperatorMetricsProps = {
@@ -10,29 +9,22 @@ type OperatorMetricsProps = {
 };
 
 function OperatorMetrics({activeOperators, lockerOperators, internationalOperators, enabledFeatures}: OperatorMetricsProps) {
+    const metrics = [
+        [activeOperators, pl.superAdmin.metrics.activeOperators],
+        [lockerOperators, pl.superAdmin.metrics.lockerOperators],
+        [internationalOperators, pl.superAdmin.metrics.internationalOperators],
+        [enabledFeatures, pl.superAdmin.metrics.enabledFeatures],
+    ] as const;
+
     return (
-        <section className="super-admin-metrics" aria-label={pl.superAdmin.metrics.ariaLabel}>
-            <article className="super-admin-metric-card">
-                <span className="super-admin-metric-icon super-admin-metric-icon-green"><CheckCircle fontSize="small"/></span>
-                <strong>{activeOperators}</strong>
-                <small>{pl.superAdmin.metrics.activeOperators}</small>
-            </article>
-            <article className="super-admin-metric-card">
-                <span className="super-admin-metric-icon super-admin-metric-icon-blue"><Inventory2 fontSize="small"/></span>
-                <strong>{lockerOperators}</strong>
-                <small>{pl.superAdmin.metrics.lockerOperators}</small>
-            </article>
-            <article className="super-admin-metric-card">
-                <span className="super-admin-metric-icon super-admin-metric-icon-orange"><LocalShipping fontSize="small"/></span>
-                <strong>{internationalOperators}</strong>
-                <small>{pl.superAdmin.metrics.internationalOperators}</small>
-            </article>
-            <article className="super-admin-metric-card">
-                <span className="super-admin-metric-icon super-admin-metric-icon-slate"><TrendingUp fontSize="small"/></span>
-                <strong>{enabledFeatures}</strong>
-                <small>{pl.superAdmin.metrics.enabledFeatures}</small>
-            </article>
-        </section>
+        <dl className="super-admin-metrics-inline" aria-label={pl.superAdmin.metrics.ariaLabel}>
+            {metrics.map(([value, label]) => (
+                <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                </div>
+            ))}
+        </dl>
     );
 }
 

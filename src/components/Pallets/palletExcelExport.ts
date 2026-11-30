@@ -8,7 +8,9 @@ const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.s
 
 const loadShipments = async (pallet: PalletDto): Promise<Array<ShipmentDto | null>> => {
     const results = await Promise.allSettled(
-        pallet.shipmentIds.map((shipmentId) => ShipmentService.getControlCenter(String(shipmentId))),
+        (pallet.shipmentTrackingNumbers || [])
+            .filter((trackingNumber): trackingNumber is string => Boolean(trackingNumber))
+            .map((trackingNumber) => ShipmentService.getControlCenterByTrackingNumber(trackingNumber)),
     );
     return results.map((result) => result.status === "fulfilled" ? result.value.data.shipment : null);
 };

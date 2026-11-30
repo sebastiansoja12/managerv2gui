@@ -3,6 +3,7 @@ import OperatorAdministrationService from "../../../hooks/OperatorAdministration
 import pl from "../../../i18n/translate";
 import ShipmentConfigurationPanel, {ShipmentConfigurationSource} from "../../GlobalConfiguration/ShipmentConfigurationPanel";
 import "../../GlobalConfiguration/styles/global-configuration.css";
+import OperatorSectionHeader from "./OperatorSectionHeader";
 
 type OperatorSettingsPanelProps = {
     operatorId: string;
@@ -16,12 +17,7 @@ function OperatorSettingsPanel({operatorId}: OperatorSettingsPanelProps) {
 
     return (
         <div className="super-admin-configuration-workspace super-admin-operator-settings">
-            <div className="super-admin-directory-list-header">
-                <div>
-                    <strong>{pl.superAdmin.operatorSettings.title}</strong>
-                    <span>{pl.superAdmin.operatorSettings.subtitle}</span>
-                </div>
-            </div>
+            <OperatorSectionHeader subtitle={pl.superAdmin.operatorSettings.subtitle} title={pl.superAdmin.operatorSettings.title} />
             <ShipmentConfigurationPanel departmentCode="" key={operatorId} persistLocally={false} source={source} />
         </div>
     );

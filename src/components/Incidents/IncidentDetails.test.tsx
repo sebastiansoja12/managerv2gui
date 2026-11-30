@@ -69,7 +69,7 @@ describe("IncidentDetails", () => {
 
         fireEvent.click(await screen.findByRole("button", {name: pl.incidents.details.openShipment}));
 
-        expect(onOpenTab).toHaveBeenCalledWith(expect.objectContaining({path: "/shipments/5748961476996084888/edit"}));
+        expect(onOpenTab).toHaveBeenCalledWith(expect.objectContaining({path: "/shipments/tracking/KT1202611/edit"}));
     });
 
     it("adds a comment and reloads the incident", async () => {

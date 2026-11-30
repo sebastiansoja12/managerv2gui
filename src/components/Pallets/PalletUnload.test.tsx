@@ -13,7 +13,7 @@ jest.mock("../../hooks/PalletService", () => ({
     palletErrorDetail: () => null,
     default: {getByTrackingNumber: jest.fn(), unload: jest.fn()},
 }));
-jest.mock("../../hooks/ShipmentService", () => ({__esModule: true, default: {getControlCenter: jest.fn()}}));
+jest.mock("../../hooks/ShipmentService", () => ({__esModule: true, default: {getControlCenterByTrackingNumber: jest.fn()}}));
 jest.mock("../ShipmentScanner/scanFeedbackSound", () => ({playScanFeedback: jest.fn()}));
 
 const palletService = PalletService as jest.Mocked<typeof PalletService>;
@@ -25,6 +25,7 @@ const pallet = {
     trackingNumber: "PAL000000000001",
     palletStatus: "IN_TRANSIT",
     shipmentIds: ["9007199254740993", "9007199254740995"],
+    shipmentTrackingNumbers: ["FTM-1", "FTM-2"],
     empty: false,
     loadable: false,
 };
@@ -65,8 +66,6 @@ describe("PalletUnload", () => {
     beforeEach(() => {
         jest.clearAllMocks();
         palletService.getByTrackingNumber.mockResolvedValue({status: 200, data: pallet} as never);
-        shipmentService.getControlCenter.mockImplementation((shipmentId: string) => Promise.resolve(
-            {status: 200, data: {shipment: {trackingNumber: {value: trackingNumbers[shipmentId]}}}} as never));
         palletService.unload.mockResolvedValue({status: 200, data: {...pallet, palletStatus: "DELIVERED"}} as never);
     });
 
@@ -99,7 +98,7 @@ describe("PalletUnload", () => {
         expect(within(dialog).getByText("FTM-2")).toBeInTheDocument();
         fireEvent.click(within(dialog).getByRole("button", {name: translations.confirmFinish}));
 
-        await waitFor(() => expect(palletService.unload).toHaveBeenCalledWith("pallet-1", ["9007199254740995"]));
+        await waitFor(() => expect(palletService.unload).toHaveBeenCalledWith("pallet-1", ["FTM-2"]));
         expect(await screen.findByText(translations.feedback.unloadedWithMissing)).toBeInTheDocument();
     });
 

@@ -33,6 +33,8 @@ export const resolveOperationalProfile = (
 
 export const isReturnPath = (path: string) => path === "/returns" || path.startsWith("/returns/");
 
+export const isBillingPath = (path: string) => path === "/billing" || path.startsWith("/billing/");
+
 export const isPathAllowedForProfile = (path: string, profile: OperationalProfile) => {
     if (path === "/" || path === "/login" || path === "/profile") {
         return true;
@@ -40,8 +42,6 @@ export const isPathAllowedForProfile = (path: string, profile: OperationalProfil
 
     if (/^\/shipments\/tracking\/[^/]+\/edit$/.test(path)
         || /^\/shipments\/tracking\/[^/]+\/history$/.test(path)
-        || /^\/shipments\/\d+\/edit$/.test(path)
-        || /^\/shipments\/\d+\/history$/.test(path)
         || /^\/processes\/[^/]+$/.test(path)) {
         return true;
     }
@@ -51,7 +51,8 @@ export const isPathAllowedForProfile = (path: string, profile: OperationalProfil
         || /^\/departments\/[^/]+$/.test(path)
         || /^\/carriers\/[^/]+$/.test(path)
         || /^\/drivers\/[^/]+$/.test(path)
-        || /^\/incidents\/[^/]+$/.test(path)) {
+        || /^\/incidents\/[^/]+$/.test(path)
+        || /^\/billing\/payments\/[^/]+$/.test(path)) {
         return profile === "warehouse";
     }
 
@@ -98,6 +99,10 @@ export const isPathAllowedForProfile = (path: string, profile: OperationalProfil
         "/deliveries/incomplete",
         "/analytics",
         "/global-configuration",
+        "/billing",
+        "/billing/invoices",
+        "/billing/price-list",
+        "/billing/customers",
         "/users",
         "/device-pairing",
         "/chat",
