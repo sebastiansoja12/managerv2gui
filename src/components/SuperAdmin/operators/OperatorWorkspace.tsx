@@ -22,7 +22,8 @@ import {
 import {CourierDto} from "../../Couriers/dto/CourierDto";
 import Department from "../../../class/depots/Department";
 import {User} from "../../Users/model/User";
-import {Operator, OperatorDraft, ShippingCapabilities} from "../../Operators/model/Operator";
+import {Feature, hasFeature, Operator, OperatorDraft} from "../../Operators/model/Operator";
+import {FeatureLabel} from "./featureLabels";
 import pl from "../../../i18n/translate";
 import {getOperatorIdValue} from "./operatorPanelUtils";
 import OperatorAccessPanel from "./OperatorAccessPanel";
@@ -52,12 +53,6 @@ type OperatorWorkspaceTab = "users"
     | "readModels"
     | "privacy";
 
-type CapabilityLabel = {
-    key: keyof ShippingCapabilities;
-    label: string;
-    hint: string;
-};
-
 type OperatorWorkspaceProps = {
     operator: Operator;
     draft: OperatorDraft;
@@ -66,14 +61,14 @@ type OperatorWorkspaceProps = {
     couriers: CourierDto[];
     loading: boolean;
     saving: boolean;
-    capabilityLabels: CapabilityLabel[];
+    featureLabels: FeatureLabel[];
     onAddUser: () => void;
     onAddDepartment: () => void;
     onAddCourier: () => void;
     onRefresh: () => void;
     onImpersonate: () => void;
     onSaveConfiguration: () => void;
-    onToggleCapability: (key: keyof ShippingCapabilities) => void;
+    onToggleFeature: (key: Feature) => void;
     onUpdateDraft: <K extends keyof OperatorDraft>(key: K, value: OperatorDraft[K]) => void;
     onResetDraft: () => void;
     onChangeStatus: (status: "ACTIVE" | "INACTIVE") => Promise<void>;
@@ -101,14 +96,14 @@ function OperatorWorkspace({
     couriers,
     loading,
     saving,
-    capabilityLabels,
+    featureLabels,
     onAddUser,
     onAddDepartment,
     onAddCourier,
     onRefresh,
     onImpersonate,
     onSaveConfiguration,
-    onToggleCapability,
+    onToggleFeature,
     onUpdateDraft,
     onResetDraft,
     onChangeStatus,
@@ -136,7 +131,7 @@ function OperatorWorkspace({
     const operatorId = getOperatorIdValue(operator);
     const draftDirty = useMemo(() => isOperatorDraftDirty(operator, draft), [draft, operator]);
     const draftErrors = useMemo(() => validateOperatorData(draft), [draft]);
-    const enabledCapabilities = capabilityLabels.filter((capability) => draft.configuration.shippingCapabilities[capability.key]).length;
+    const enabledFeatureCount = featureLabels.filter((feature) => hasFeature(draft.configuration, feature.key)).length;
     const sectionCounts: Partial<Record<OperatorWorkspaceTab, number>> = loading ? {} : {
         users: users.length,
         departments: departments.length,
@@ -295,25 +290,25 @@ function OperatorWorkspace({
         <form className="super-admin-configuration-workspace" onSubmit={submitConfiguration}>
             <OperatorSectionHeader
                 subtitle={pl.superAdmin.workspace.featuresEnabled
-                    .replace("{count}", String(enabledCapabilities))
-                    .replace("{total}", String(capabilityLabels.length))}
+                    .replace("{count}", String(enabledFeatureCount))
+                    .replace("{total}", String(featureLabels.length))}
                 title={pl.superAdmin.editor.featuresTitle}
             />
             <fieldset className="super-admin-data-section">
                 <legend>{pl.superAdmin.editor.featuresSubtitle}</legend>
                 <div className="super-admin-feature-toggles">
-                    {capabilityLabels.map((capability) => {
-                        const enabled = Boolean(draft.configuration.shippingCapabilities[capability.key]);
+                    {featureLabels.map((feature) => {
+                        const enabled = Boolean(hasFeature(draft.configuration, feature.key));
                         return (
                             <button
                                 aria-checked={enabled}
                                 className={`super-admin-feature-toggle${enabled ? " is-enabled" : ""}`}
-                                key={capability.key}
-                                onClick={() => onToggleCapability(capability.key)}
+                                key={feature.key}
+                                onClick={() => onToggleFeature(feature.key)}
                                 role="switch"
                                 type="button"
                             >
-                                <span className="super-admin-feature-toggle-text"><strong>{capability.label}</strong><small>{capability.hint}</small></span>
+                                <span className="super-admin-feature-toggle-text"><strong>{feature.label}</strong><small>{feature.hint}</small></span>
                                 <span aria-hidden="true" className="super-admin-switch"><span /></span>
                             </button>
                         );

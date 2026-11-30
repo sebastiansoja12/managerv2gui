@@ -4,20 +4,20 @@ import {CheckCircle, Close, Search} from "components/ui/icons";
 import {getBackendErrorMessage} from "../../../api/errorMessage";
 import OperatorService from "../../../hooks/OperatorService";
 import pl from "../../../i18n/translate";
-import {Operator, operatorToDraft, ShippingCapabilities} from "../../Operators/model/Operator";
-import {getCapabilityLabels} from "../operators/capabilityLabels";
-import {getOperatorIdValue, toUpdateRequest, withCapability} from "../operators/operatorPanelUtils";
+import {Feature, hasFeature, Operator, operatorToDraft} from "../../Operators/model/Operator";
+import {getFeatureLabels} from "../operators/featureLabels";
+import {getOperatorIdValue, toUpdateRequest, withFeature} from "../operators/operatorPanelUtils";
 
 type FeatureMatrixPanelProps = {
     operators?: Operator[];
     onOperatorSaved?: (operator: Operator) => void;
 };
 
-const cellKey = (operatorId: string, capability: keyof ShippingCapabilities) => `${operatorId}:${capability}`;
+const cellKey = (operatorId: string, feature: Feature) => `${operatorId}:${feature}`;
 
 function FeatureMatrixPanel({operators: providedOperators, onOperatorSaved}: FeatureMatrixPanelProps) {
     const texts = pl.superAdmin.featureMatrix;
-    const capabilities = getCapabilityLabels();
+    const features = getFeatureLabels();
     const [loadedOperators, setLoadedOperators] = useState<Operator[]>([]);
     const [loading, setLoading] = useState(!providedOperators);
     const [error, setError] = useState("");
@@ -43,18 +43,18 @@ function FeatureMatrixPanel({operators: providedOperators, onOperatorSaved}: Fea
             || getOperatorIdValue(operator).includes(normalizedQuery));
     }, [operators, query]);
 
-    const adoption = useMemo(() => new Map(capabilities.map((capability) => [
-        capability.key,
-        operators.filter((operator) => operator.configuration?.shippingCapabilities?.[capability.key]).length,
-    ])), [capabilities, operators]);
+    const adoption = useMemo(() => new Map(features.map((feature) => [
+        feature.key,
+        operators.filter((operator) => hasFeature(operator.configuration, feature.key)).length,
+    ])), [features, operators]);
 
-    const toggle = (operator: Operator, capability: keyof ShippingCapabilities) => {
+    const toggle = (operator: Operator, feature: Feature) => {
         const operatorId = getOperatorIdValue(operator);
         const draft = operatorToDraft(operator);
-        const nextValue = !draft.configuration.shippingCapabilities[capability];
-        setSavingCell(cellKey(operatorId, capability));
+        const nextValue = !hasFeature(draft.configuration, feature);
+        setSavingCell(cellKey(operatorId, feature));
         setError("");
-        OperatorService.update(operatorId, toUpdateRequest(withCapability(draft, capability, nextValue)))
+        OperatorService.update(operatorId, toUpdateRequest(withFeature(draft, feature, nextValue)))
             .then((response) => {
                 const savedOperator = response.data;
                 if (!providedOperators) {
@@ -89,10 +89,10 @@ function FeatureMatrixPanel({operators: providedOperators, onOperatorSaved}: Fea
                     <thead>
                         <tr>
                             <th scope="col">{texts.operator}</th>
-                            {capabilities.map((capability) => (
-                                <th key={capability.key} scope="col" title={capability.hint}>
-                                    <span>{capability.label}</span>
-                                    <small>{texts.adoption.replace("{count}", String(adoption.get(capability.key) || 0)).replace("{total}", String(operators.length))}</small>
+                            {features.map((feature) => (
+                                <th key={feature.key} scope="col" title={feature.hint}>
+                                    <span>{feature.label}</span>
+                                    <small>{texts.adoption.replace("{count}", String(adoption.get(feature.key) || 0)).replace("{total}", String(operators.length))}</small>
                                 </th>
                             ))}
                         </tr>
@@ -106,17 +106,17 @@ function FeatureMatrixPanel({operators: providedOperators, onOperatorSaved}: Fea
                                         <strong>{operator.companyName}</strong>
                                         <small>#{operatorId}{operator.status !== "ACTIVE" ? ` · ${pl.superAdmin.editor.inactive}` : ""}</small>
                                     </th>
-                                    {capabilities.map((capability) => {
-                                        const enabled = Boolean(operator.configuration?.shippingCapabilities?.[capability.key]);
-                                        const saving = savingCell === cellKey(operatorId, capability.key);
+                                    {features.map((feature) => {
+                                        const enabled = Boolean(hasFeature(operator.configuration, feature.key));
+                                        const saving = savingCell === cellKey(operatorId, feature.key);
                                         return (
-                                            <td key={capability.key}>
+                                            <td key={feature.key}>
                                                 <button
-                                                    aria-label={`${operator.companyName}: ${capability.label}`}
+                                                    aria-label={`${operator.companyName}: ${feature.label}`}
                                                     aria-pressed={enabled}
                                                     className={`super-admin-matrix-cell${enabled ? " is-enabled" : ""}`}
                                                     disabled={Boolean(savingCell)}
-                                                    onClick={() => toggle(operator, capability.key)}
+                                                    onClick={() => toggle(operator, feature.key)}
                                                     title={enabled ? pl.superAdmin.workspace.enabled : pl.superAdmin.workspace.disabled}
                                                     type="button"
                                                 >

@@ -15,12 +15,12 @@ import {
     ShipmentConfigurationApi,
     ShipmentConfigurationSection,
 } from "../components/GlobalConfiguration/model/ShipmentConfiguration";
-import {ShippingCapabilities} from "../components/Operators/model/Operator";
+import {Feature} from "../components/Operators/model/Operator";
 
 const client = new BackendClient(http);
 
 type CurrentOperatorConfiguration = {
-    shippingCapabilities: ShippingCapabilities;
+    features: Feature[];
 };
 
 const getCurrent = () => client.get<CurrentOperatorConfiguration>("/operator-configurations");

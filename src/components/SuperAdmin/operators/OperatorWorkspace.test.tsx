@@ -16,7 +16,7 @@ const departments = [{departmentId: 1, departmentCode: {value: "KT1"}, address: 
 
 const renderWorkspace = (onImpersonate = jest.fn(), draft = operatorToDraft(operator)) => render(
     <OperatorWorkspace
-        capabilityLabels={[]}
+        featureLabels={[]}
         couriers={[]}
         departments={departments}
         draft={draft}
@@ -29,7 +29,7 @@ const renderWorkspace = (onImpersonate = jest.fn(), draft = operatorToDraft(oper
         onRefresh={jest.fn()}
         onResetDraft={jest.fn()}
         onSaveConfiguration={jest.fn()}
-        onToggleCapability={jest.fn()}
+        onToggleFeature={jest.fn()}
         onUpdateDraft={jest.fn()}
         operator={operator}
         saving={false}

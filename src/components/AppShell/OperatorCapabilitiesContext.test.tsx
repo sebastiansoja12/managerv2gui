@@ -40,7 +40,7 @@ test.each([
     [false, "unavailable"],
 ])("resolves return capability %s as %s", async (supportsReturnShipments, expectedStatus) => {
     (OperatorConfigurationService.getCurrent as jest.Mock).mockResolvedValue({
-        data: {shippingCapabilities: {supportsReturnShipments}},
+        data: {features: supportsReturnShipments ? ["RETURN_SHIPMENTS"] : []},
     });
 
     render(<OperatorCapabilitiesProvider><Status /></OperatorCapabilitiesProvider>);
@@ -83,7 +83,7 @@ test("keeps payments unavailable when the shipment configuration cannot be loade
 test("refreshes capabilities on window focus only after the refresh interval", async () => {
     const nowSpy = jest.spyOn(Date, "now").mockReturnValue(1_000);
     (OperatorConfigurationService.getCurrent as jest.Mock).mockResolvedValue({
-        data: {shippingCapabilities: {supportsReturnShipments: true}},
+        data: {features: ["RETURN_SHIPMENTS"]},
     });
 
     render(<OperatorCapabilitiesProvider><Status /></OperatorCapabilitiesProvider>);
