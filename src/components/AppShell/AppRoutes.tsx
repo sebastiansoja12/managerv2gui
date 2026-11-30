@@ -51,7 +51,7 @@ import {isPathAllowedForRole} from "../../config/roleAccess";
 import {useAuthState} from "../../auth/AuthState";
 import pl from "../../i18n/translate";
 import {AppTabDefinition} from "./types";
-import {useOperatorCapabilities} from "./OperatorCapabilitiesContext";
+import {arePickupPointsDisabled, useOperatorCapabilities} from "./OperatorCapabilitiesContext";
 
 type AppRoutesProps = {
     onOpenTab?: (tab: AppTabDefinition) => void;
@@ -60,7 +60,7 @@ type AppRoutesProps = {
 };
 
 function AppRoutes({onOpenTab, operationalProfile = "warehouse", location}: AppRoutesProps) {
-    const {returnsStatus, paymentsStatus = "unavailable"} = useOperatorCapabilities();
+    const {returnsStatus, paymentsStatus = "unavailable", features} = useOperatorCapabilities();
     const {user} = useAuthState();
     const guarded = (path: string, element: React.ReactElement) => (
         isPathAllowedForProfile(path, operationalProfile) && isPathAllowedForRole(path, user?.role)
@@ -80,12 +80,19 @@ function AppRoutes({onOpenTab, operationalProfile = "warehouse", location}: AppR
                                      forbidden title={pl.modules.placeholder.forbiddenTitle}/>
     );
 
+    const guardedPickupPoints = (element: React.ReactElement) => (
+        arePickupPointsDisabled(features)
+            ? <ModulePlaceholder description={pl.modules.placeholder.pickupPointsDisabledDescription}
+                                 forbidden title={pl.modules.placeholder.forbiddenTitle}/>
+            : guarded("/pickup-points", element)
+    );
+
     return (
         <Routes location={location}>
             <Route path="/" element={<OperationalDashboard onOpenTab={onOpenTab}/>}/>
             <Route path="depots" element={guarded("/depots", <Departments onOpenTab={onOpenTab}/>)}/>
             <Route path="departments/:departmentId" element={guarded("/departments/1", <DepartmentDetailsView onOpenTab={onOpenTab}/>)}/>
-            <Route path="pickup-points" element={guarded("/pickup-points", <PickupPointCatalog/>)}/>
+            <Route path="pickup-points" element={guardedPickupPoints(<PickupPointCatalog/>)}/>
             <Route path="parcels" element={guarded("/shipments/list", <ShipmentList onOpenTab={onOpenTab}/>)}/>
             <Route path="shipment-details" element={guarded("/shipment-details", <ShipmentList onOpenTab={onOpenTab} variant="details"/>)}/>
             <Route path="shipment-control-center" element={guarded("/shipment-details", <ShipmentList onOpenTab={onOpenTab} variant="details"/>)}/>

@@ -30,6 +30,7 @@ import DepartmentService from "../../hooks/DepartmentService";
 import ShipmentService from "../../hooks/ShipmentService";
 import DocumentService from "../../hooks/DocumentService";
 import TrackingService from "../../hooks/TrackingService";
+import {isFeatureDisabled, useOperatorCapabilities} from "../AppShell/OperatorCapabilitiesContext";
 import PalletService from "../../hooks/PalletService";
 import {useAuthState} from "../../auth/AuthState";
 import {ApiErrorResponse} from "../../api/ApiResult";
@@ -220,6 +221,8 @@ const ShipmentList: React.FC<ShipmentListProps> = ({onOpenTab, variant = "list"}
     const [notice, setNotice] = useState<Notice | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
     const [searchSource, setSearchSource] = useState<"SYSTEM" | "EXTERNAL">("SYSTEM");
+    const {features: operatorFeatures} = useOperatorCapabilities();
+    const externalTrackingEnabled = !isFeatureDisabled(operatorFeatures, "TRACKING");
     const [trackingProviders, setTrackingProviders] = useState<TrackingProvider[]>(trackingProviderCache.providers);
     const [trackingProvider, setTrackingProvider] = useState<TrackingProviderId | "">("");
     const [externalLoading, setExternalLoading] = useState(false);
@@ -537,6 +540,12 @@ const ShipmentList: React.FC<ShipmentListProps> = ({onOpenTab, variant = "list"}
     }, [user?.username]);
 
     useEffect(() => {
+        if (!externalTrackingEnabled && searchSource === "EXTERNAL") {
+            setSearchSource("SYSTEM");
+        }
+    }, [externalTrackingEnabled, searchSource]);
+
+    useEffect(() => {
         if (searchSource !== "EXTERNAL") {
             setExternalResult(null);
             return;
@@ -777,7 +786,9 @@ const ShipmentList: React.FC<ShipmentListProps> = ({onOpenTab, variant = "list"}
                             onChange={(event) => setSearchSource(event.target.value as "SYSTEM" | "EXTERNAL")}
                         >
                             <MenuItem value="SYSTEM">{shipmentTranslations.externalSearch.system}</MenuItem>
-                            <MenuItem value="EXTERNAL">{shipmentTranslations.externalSearch.external}</MenuItem>
+                            {externalTrackingEnabled
+                                ? <MenuItem value="EXTERNAL">{shipmentTranslations.externalSearch.external}</MenuItem>
+                                : null}
                         </TextField>
                         {searchSource === "SYSTEM" ? (
                             <div className="tm-filter-cluster">

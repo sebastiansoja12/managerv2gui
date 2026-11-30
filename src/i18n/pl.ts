@@ -4092,6 +4092,7 @@ export const pl = {
             forbiddenDescription: "Wybrany profil operacyjny nie ma dostępu do tego modułu. Przełącz profil w górnym pasku, aby zobaczyć dostępne opcje.",
             returnDisabledDescription: "Obsługa zwrotów jest wyłączona w konfiguracji tego operatora.",
             paymentsDisabledDescription: "Płatności są wyłączone dla tego operatora. Włącza je administrator platformy.",
+            pickupPointsDisabledDescription: "Punkty odbioru i automaty paczkowe są wyłączone dla tego operatora. Włącza je administrator platformy.",
         },
     },
     shipmentRoute: {
@@ -4366,6 +4367,7 @@ export const pl = {
         title: "Integracje",
         subtitle: "Dodawaj i konfiguruj połączenia z zewnętrznymi usługami.",
         loading: "Ładowanie integracji...",
+        trackingDisabled: "Śledzenie przesyłek u przewoźników zewnętrznych jest wyłączone dla tego operatora. Włącza je administrator platformy.",
         emptyTitle: "Brak skonfigurowanych integracji",
         emptyDescription: "Dodaj integrację i podaj dane wymagane przez wybranego dostawcę.",
         inPost: {

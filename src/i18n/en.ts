@@ -4090,6 +4090,7 @@ export const en: typeof pl = {
             forbiddenDescription: "The selected operational profile does not have access to this module. Switch the profile in the top bar to see available options.",
             returnDisabledDescription: "Returns are disabled in this operator's configuration.",
             paymentsDisabledDescription: "Payments are turned off for this operator. The platform owner can turn them on.",
+            pickupPointsDisabledDescription: "Pickup points and parcel lockers are turned off for this operator. The platform owner can turn them on.",
         },
     },
     shipmentRoute: {
@@ -4364,6 +4365,7 @@ export const en: typeof pl = {
         title: "Integrations",
         subtitle: "Add and configure connections to external services.",
         loading: "Loading integrations...",
+        trackingDisabled: "Shipment tracking with external carriers is turned off for this operator. The platform owner can turn it on.",
         emptyTitle: "No configured integrations",
         emptyDescription: "Add an integration and provide the fields required by the selected provider.",
         inPost: {

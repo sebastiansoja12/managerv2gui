@@ -51,7 +51,7 @@ import pl from "../../i18n/translate";
 import {Language, translations} from "../../i18n";
 import {clearStoredTabs} from "../AppShell/tabStorage";
 import {AppTheme, useAppTheme} from "../../theme/ThemeProvider";
-import {useOperatorCapabilities} from "../AppShell/OperatorCapabilitiesContext";
+import {arePickupPointsDisabled, useOperatorCapabilities} from "../AppShell/OperatorCapabilitiesContext";
 import PalletCreateDialog from "../Pallets/PalletCreateDialog";
 import HomeModuleTiles from "../Home/HomeModuleTiles";
 import {emitOnboardingEvent} from "../Onboarding/onboardingEvents";
@@ -189,7 +189,7 @@ function Navbar({
     const islandRef = React.useRef<HTMLDivElement>(null);
     const expansionRef = React.useRef<HTMLDivElement>(null);
     const {user} = useAuthState();
-    const {returnsStatus, paymentsStatus = "unavailable"} = useOperatorCapabilities();
+    const {returnsStatus, paymentsStatus = "unavailable", features} = useOperatorCapabilities();
     const {theme, setTheme} = useAppTheme();
 
     const environment = getAppEnvironment();
@@ -322,7 +322,8 @@ function Navbar({
     const isVisiblePath = (path: string) => isPathAllowedForProfile(path, operationalProfile)
         && isPathAllowedForRole(path, user?.role)
         && (!isReturnPath(path) || returnsStatus === "available")
-        && (!isBillingPath(path) || paymentsStatus === "available");
+        && (!isBillingPath(path) || paymentsStatus === "available")
+        && (path !== "/pickup-points" || !arePickupPointsDisabled(features));
     const visibleGroups = (menu: NavbarMenu): NavbarGroup[] => (menu.groups || [])
         .map((group) => ({...group, items: group.items.filter((item) => isVisiblePath(item.path))}))
         .filter((group) => group.items.length > 0);

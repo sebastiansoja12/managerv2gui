@@ -31,6 +31,7 @@ import {
 } from "components/ui";
 import {getBackendErrorMessage} from "../../api/errorMessage";
 import TrackingService from "../../hooks/TrackingService";
+import {isFeatureDisabled, useOperatorCapabilities} from "../AppShell/OperatorCapabilitiesContext";
 import pl from "../../i18n/translate";
 import {
     TrackingIntegration,
@@ -41,6 +42,17 @@ import {trackingIntegrationDefinitions} from "./model/TrackingIntegrationRegistr
 import IntegrationConfigurationDialog from "./IntegrationConfigurationDialog";
 
 function IntegrationsConfigurationPanel() {
+    const {features} = useOperatorCapabilities();
+    return isFeatureDisabled(features, "TRACKING")
+        ? (
+            <section className="global-configuration-section integrations-configuration-panel">
+                <Alert severity="info">{pl.integrations.trackingDisabled}</Alert>
+            </section>
+        )
+        : <TrackingIntegrationsPanel/>;
+}
+
+function TrackingIntegrationsPanel() {
     const [configurations, setConfigurations] = useState<TrackingIntegration[]>([]);
     const [loading, setLoading] = useState(true);
     const [dialogOpen, setDialogOpen] = useState(false);

@@ -4087,6 +4087,7 @@ export const de: typeof pl = {
             forbiddenDescription: "Das ausgewählte operative Profil hat keinen Zugriff auf dieses Modul. Wechsle das Profil in der oberen Leiste, um verfügbare Optionen zu sehen.",
             returnDisabledDescription: "Retouren sind in der Konfiguration dieses Betreibers deaktiviert.",
             paymentsDisabledDescription: "Zahlungen sind für diesen Betreiber deaktiviert. Der Plattformbetreiber kann sie aktivieren.",
+            pickupPointsDisabledDescription: "Abholpunkte und Paketautomaten sind für diesen Betreiber deaktiviert. Der Plattformbetreiber kann sie aktivieren.",
         },
     },
     shipmentRoute: {
@@ -4361,6 +4362,7 @@ export const de: typeof pl = {
         title: "Integrationen",
         subtitle: "Verbindungen zu externen Diensten hinzufügen und konfigurieren.",
         loading: "Integrationen werden geladen...",
+        trackingDisabled: "Die Sendungsverfolgung bei externen Dienstleistern ist für diesen Betreiber deaktiviert. Der Plattformbetreiber kann sie aktivieren.",
         emptyTitle: "Keine Integrationen konfiguriert",
         emptyDescription: "Fügen Sie eine Integration hinzu und geben Sie die benötigten Felder ein.",
         inPost: {
