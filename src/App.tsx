@@ -3,6 +3,7 @@ import {BrowserRouter, Route, Routes} from 'react-router-dom';
 import './App.css';
 import AppShell from "./components/AppShell/AppShell";
 import MaintenanceGate from "./components/Maintenance/MaintenanceGate";
+import RateLimitNotice from "./components/RateLimit/RateLimitNotice";
 import {OperatorCapabilitiesProvider} from "./components/AppShell/OperatorCapabilitiesContext";
 import SetPasswordApplication from "./components/SetPassword/SetPasswordApplication";
 import ShipmentEditApplication from "./components/ShipmentEdit/ShipmentEditApplication";
@@ -14,6 +15,7 @@ function App() {
     return (
         <AppThemeProvider>
             <div className="App">
+                <RateLimitNotice/>
                 <div className="page-container">
                     <div className="content-wrapper">
                         <BrowserRouter>

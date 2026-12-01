@@ -3,6 +3,8 @@ import {AdminPanelSettings, Shield} from "components/ui/icons";
 import {Alert} from "components/ui";
 import {Navigate, useNavigate} from "react-router-dom";
 import pl from "../../../i18n/translate";
+import {AxiosError} from "axios";
+import {isRateLimitResponse} from "../../RateLimit/rateLimitStore";
 import {LoginRequest} from "../../LoginPage/model/LoginRequest";
 import {loginPlatformOwner, usePlatformOwnerSession} from "./PlatformOwnerSession";
 
@@ -21,7 +23,9 @@ function SuperAdminLogin() {
 
         loginPlatformOwner(request)
             .then(() => navigate("/super-admin/operators", {replace: true}))
-            .catch(() => setError(pl.superAdmin.login.error))
+            .catch((loginError: AxiosError) => setError(isRateLimitResponse(loginError?.response?.status)
+                ? pl.login.tooManyAttempts
+                : pl.superAdmin.login.error))
             .finally(() => setLoading(false));
     };
 
