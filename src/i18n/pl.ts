@@ -167,6 +167,11 @@ export const pl = {
         password: "Hasło",
         submit: "Zaloguj",
         error: "Nie udało się zalogować. Sprawdź login i hasło.",
+        tooManyAttempts: "Zbyt wiele prób logowania. Odczekaj chwilę i spróbuj ponownie.",
+    },
+    rateLimit: {
+        title: "Za dużo żądań",
+        retryIn: "Wysyłasz zapytania zbyt często. Spróbuj ponownie za {seconds} s.",
     },
     userProfile: {
         apiKeyReveal: "Pokaż klucz API na 5 sekund",

@@ -10,6 +10,13 @@ configuration screens, plus a separate super-admin area.
 
 ![Department dashboard](docs/screenshots/en/light/dashboard.png)
 
+## Production Environment
+
+The production build runs at **https://app.managerv2.net**, served by nginx together with the backend services on
+AWS. It is built by `scripts/aws/build-and-push.sh` in the backend repository with `REACT_APP_SERVER_URL=/v1/api`
+and `REACT_APP_GATEWAY_URL=/gateway`. nginx (`infra/ec2/nginx.conf` in the backend repository) routes
+`/gateway/<service>/` straight to the microservices. Infrastructure and deployment are described in the backend README.
+
 ## MCP access
 
 The user profile supports dedicated MCP keys with optional expiry, masked values, five-second reveal, copying and revocation. API keys use the same masking and reveal controls.

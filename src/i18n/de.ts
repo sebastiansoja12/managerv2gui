@@ -168,6 +168,11 @@ export const de: typeof pl = {
         password: "Passwort",
         submit: "Anmelden",
         error: "Anmeldung fehlgeschlagen. Prüfe Login und Passwort.",
+        tooManyAttempts: "Zu viele Anmeldeversuche. Warte einen Moment und versuche es erneut.",
+    },
+    rateLimit: {
+        title: "Zu viele Anfragen",
+        retryIn: "Du sendest zu viele Anfragen. Versuche es in {seconds} s erneut.",
     },
     userProfile: {
         apiKeyReveal: "API-Schlüssel für 5 Sekunden anzeigen",

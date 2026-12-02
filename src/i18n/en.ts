@@ -169,6 +169,11 @@ export const en: typeof pl = {
         password: "Password",
         submit: "Sign in",
         error: "Could not sign in. Check your username and password.",
+        tooManyAttempts: "Too many sign-in attempts. Wait a moment and try again.",
+    },
+    rateLimit: {
+        title: "Too many requests",
+        retryIn: "You are sending requests too often. Try again in {seconds} s.",
     },
     userProfile: {
         apiKeyReveal: "Show API key for 5 seconds",

@@ -10,6 +10,14 @@ Kuriere, Benutzer und Konfiguration sowie einen separaten Super-Admin-Bereich.
 
 ![Dashboard der Niederlassung](docs/screenshots/de/light/dashboard.png)
 
+## Produktionsumgebung
+
+Der Produktions-Build läuft unter **https://app.managerv2.net** und wird von nginx zusammen mit den Backend-Diensten
+auf AWS ausgeliefert. Gebaut wird er von `scripts/aws/build-and-push.sh` im Backend-Repository mit
+`REACT_APP_SERVER_URL=/v1/api` und `REACT_APP_GATEWAY_URL=/gateway`. nginx (`infra/ec2/nginx.conf` im
+Backend-Repository) leitet `/gateway/<dienst>/` direkt an die Microservices weiter. Infrastruktur und Deployment
+beschreibt die README des Backends.
+
 ## MCP-Zugriff
 
 Das Benutzerprofil unterstützt separate MCP-Schlüssel mit optionalem Ablaufdatum, fünfsekündiger Anzeige, Kopieren

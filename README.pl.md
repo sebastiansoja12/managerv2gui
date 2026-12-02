@@ -10,6 +10,13 @@ użytkowników i konfiguracji, a także osobny obszar superadministratora.
 
 ![Pulpit oddziału](docs/screenshots/pl/light/dashboard.png)
 
+## Środowisko produkcyjne
+
+Wersja produkcyjna działa pod adresem **https://app.managerv2.net**. Serwuje ją nginx razem z serwisami backendu
+na AWS. Buduje ją `scripts/aws/build-and-push.sh` z repozytorium backendu z `REACT_APP_SERVER_URL=/v1/api`
+i `REACT_APP_GATEWAY_URL=/gateway`. nginx (`infra/ec2/nginx.conf` w repozytorium backendu) kieruje
+`/gateway/<serwis>/` bezpośrednio do mikroserwisów. Infrastrukturę i deploy opisuje README backendu.
+
 ## Dostęp MCP
 
 Profil użytkownika obsługuje dedykowane klucze MCP: opcjonalny termin ważności, maskowanie i odsłanianie na pięć sekund,

@@ -5,6 +5,8 @@ import {LoginRequest} from "./model/LoginRequest";
 import { useNavigate } from 'react-router-dom';
 import {authenticateCurrentUser} from "../../auth/AuthSession";
 import pl from "../../i18n/translate";
+import {AxiosError} from "axios";
+import {isRateLimitResponse} from "../RateLimit/rateLimitStore";
 
 
 const Login: React.FC = () => {
@@ -24,7 +26,9 @@ const Login: React.FC = () => {
             navigate('/');
         } catch (error) {
             console.error('Login failed:', error);
-            setErrorMessage(pl.login.error);
+            setErrorMessage(isRateLimitResponse((error as AxiosError)?.response?.status)
+                ? pl.login.tooManyAttempts
+                : pl.login.error);
         } finally {
             setLoading(false);
         }

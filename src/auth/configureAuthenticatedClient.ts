@@ -1,6 +1,7 @@
 import axios, {AxiosError, AxiosHeaders, AxiosInstance, AxiosRequestConfig} from "axios";
 import {ACTING_DEPARTMENT_HEADER, getActingDepartment} from "./actingDepartment";
 import {setUnauthenticated} from "./AuthState";
+import {isRateLimitResponse, reportRateLimited} from "../components/RateLimit/rateLimitStore";
 
 type RetryableRequestConfig = AxiosRequestConfig & {
     _authRetry?: boolean;
@@ -116,6 +117,8 @@ const isAuthLifecycleRequest = (url?: string) => {
     return AUTH_LIFECYCLE_PATHS.some((authPath) => path.endsWith(authPath));
 };
 
+const isLoginRequest = (url?: string) => !!url && resolveRequestPath(url, serverUrl).endsWith("/auth/login");
+
 const isUnsafeRequest = (request?: AxiosRequestConfig) => {
     const method = request?.method?.toUpperCase();
     return !!method && UNSAFE_METHODS.has(method);
@@ -216,6 +219,13 @@ export const configureAuthenticatedClient = (
         },
         async (error: AxiosError) => {
             const request = error.config as RetryableRequestConfig | undefined;
+            if (isRateLimitResponse(error.response?.status)) {
+                // Login pages explain a throttled sign-in themselves.
+                if (!isLoginRequest(request?.url)) {
+                    reportRateLimited(error.response?.headers?.["retry-after"]);
+                }
+                return Promise.reject(error);
+            }
             if (error.response?.status === 403 && request && isUnsafeRequest(request) && !request._csrfRetry) {
                 request._csrfRetry = true;
                 csrfToken = null;
@@ -241,6 +251,9 @@ export const configureAuthenticatedClient = (
                 await refreshAccessToken(refreshPath);
                 return http.request(request);
             } catch (refreshError) {
+                if (isRateLimitResponse(responseStatus(refreshError))) {
+                    reportRateLimited((refreshError as AxiosError).response?.headers?.["retry-after"]);
+                }
                 if (isSessionRejected(refreshError)) {
                     onUnauthenticated();
                 }
