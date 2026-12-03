@@ -6,7 +6,7 @@
 
 Manager 2.0 GUI is a React/TypeScript frontend for the Manager 2.0 logistics
 backend. It provides warehouse, shipment, process, department, courier, user and
-configuration screens, plus a separate super-admin area.
+configuration screens, plus a separate Internal Panel for the platform owner.
 
 ![Department dashboard](docs/screenshots/en/light/dashboard.png)
 
@@ -184,8 +184,8 @@ The same screens in three of the available themes. Click a thumbnail or a theme 
 - Global configuration, geocoding configuration and integration configuration panels.
 - Microservice status page.
 - User profile page.
-- Super-admin application with its own login and operator management UI.
-- Operator subscription plans (`MINI`, `BASIC`, `ENTERPRISE`) managed in the super-admin operator workspace; operators
+- Internal Panel: the platform owner's application with its own login and operator management.
+- Operator subscription plans (`MINI`, `BASIC`, `ENTERPRISE`) managed in the Internal Panel operator workspace; operators
   without a plan or with an expired or not yet started plan see a screen asking them to contact support.
 - Pallet list, details, documents, carrier assignment, shipment scanning and a pallet unload scanning view.
 - Incident list, details, report and resolve dialogs (including repackaging) with statistics, filters and assignment.
@@ -198,12 +198,26 @@ The same screens in three of the available themes. Click a thumbnail or a theme 
 Some routes are placeholders for planned modules: vehicles, courier
 deliveries, suppliers, deals, billing and support.
 
+## Internal Panel
+
+The Internal Panel (`/super-admin`) is the platform owner's application with its own login. It manages operators
+(details, users, departments, couriers, features and limits, settings, payments, plan, access, devices, read models
+and GDPR), shows the feature matrix of all operators together with system status, maintenance mode, system variables
+and failed events, and holds the panel accounts, the platform audit log and announcements for operators.
+
+<p>
+  <a href="docs/screenshots/en/internal-panel/operators.png"><img src="docs/screenshots/en/internal-panel/operators.png" alt="Internal Panel – operators" width="49%"></a>
+  <a href="docs/screenshots/en/internal-panel/features.png"><img src="docs/screenshots/en/internal-panel/features.png" alt="Internal Panel – feature matrix" width="49%"></a>
+  <a href="docs/screenshots/en/internal-panel/accounts.png"><img src="docs/screenshots/en/internal-panel/accounts.png" alt="Internal Panel – panel accounts" width="49%"></a>
+  <a href="docs/screenshots/en/internal-panel/audit.png"><img src="docs/screenshots/en/internal-panel/audit.png" alt="Internal Panel – audit log" width="49%"></a>
+</p>
+
 ## Impersonation Mode
 
 A platform owner can work in an operator application on behalf of its superadministrator, but only with the
 operator's consent:
 
-- In the super-admin operator workspace, **Enter as operator** opens a dialog where the platform owner sends a consent
+- In the Internal Panel operator workspace, **Enter as operator** opens a dialog where the platform owner sends a consent
   request with an optional reason visible to the operator. The dialog refreshes the request status every five seconds.
 - The operator's superadministrators see the request in a bar at the top of the application and in the navbar
   notifications. They choose the access duration (30 minutes to 8 hours) and approve or reject it, and they can revoke
@@ -211,8 +225,13 @@ operator's consent:
 - After approval, **Enter application** opens the operator application in a new tab with the full permissions of its
   superadministrator. The session lasts at most 30 minutes and ends earlier when access expires or is revoked.
 - During the session an **Impersonation mode** banner shows who is working on the operator's behalf. **End session**
-  signs out and returns to the super-admin operator list. The maintenance screen is not shown during impersonation.
+  signs out and returns to the Internal Panel operator list. The maintenance screen is not shown during impersonation.
 - Every change made during impersonation is written to the platform audit log.
+
+<p>
+  <a href="docs/screenshots/en/internal-panel/impersonation-consent.png"><img src="docs/screenshots/en/internal-panel/impersonation-consent.png" alt="Impersonation – consent request" width="49%"></a>
+  <a href="docs/screenshots/en/internal-panel/impersonation-session.png"><img src="docs/screenshots/en/internal-panel/impersonation-session.png" alt="Impersonation – operator application with the impersonation banner" width="49%"></a>
+</p>
 
 It uses the backend endpoints `/operators/{operatorId}/impersonation-consents`, `/platform/auth/impersonations`,
 `/impersonation-consents` and `/auth/me/impersonation`.
