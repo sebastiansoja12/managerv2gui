@@ -2,7 +2,7 @@
 
 [English](README.md) | **Polski** | [Deutsch](README.de.md)
 
-**Wersja rozwojowa 1.0.0-RC - 26 listopada 2026**
+**Wersja przed wydaniem 1.0.0-RC - 26 listopada 2026**
 
 Manager 2.0 GUI to frontend w React/TypeScript dla backendu logistycznego
 Manager 2.0. Zawiera ekrany magazynu, przesyłek, procesów, oddziałów, kurierów,
@@ -23,7 +23,7 @@ Profil użytkownika obsługuje dedykowane klucze MCP: opcjonalny termin ważnoś
 kopiowanie i unieważnianie. Administrator w **Użytkownicy → Dostęp MCP** blokuje użytkownikowi MCP, unieważnia klucze
 i ustawia widoczność oraz odczyt/zapis dla obszarów w dotychczasowym zakresie zarządzania użytkownikami. Wymagana
 jest migracja backendu oraz endpointy `/auth/me/mcp-keys` i `/users/{userId}/mcp-access`.
-Po zmianie praw odśwież listę narzędzi w kliencie MCP.
+Klient MCP widzi zmienione prawa po odświeżeniu listy narzędzi.
 
 ## O aplikacji
 
@@ -258,8 +258,8 @@ Jeśli zmienne kafelków mapy nie są ustawione, aplikacja używa
 
 Style UI są podzielone na wspólne kontrolki i style należące do funkcji.
 Zasady własności plików i kaskady opisuje [Technical UI](src/theme/technical/README.md).
-Importy arkuszy stylów i kontrast podstawowego tekstu we wszystkich motywach
-sprawdzisz poleceniem:
+`check:styles` sprawdza importy arkuszy stylów i kontrast podstawowego tekstu we wszystkich
+motywach:
 
 ```bash
 npm run check:styles
@@ -309,9 +309,9 @@ Istotne argumenty budowania:
 
 Do pracy lokalnej frontend oczekuje backendu Managera pod
 `http://localhost:8080/v1/api` i bramy pod `http://localhost:8088/gateway`.
-Uwierzytelnianie opiera się na ciasteczkach/JWT, a konfiguracja CORS backendu musi
-dopuszczać adres GUI, zwykle `http://localhost:3000`.
+Uwierzytelnianie opiera się na ciasteczkach/JWT, a konfiguracja CORS backendu
+dopuszcza adres GUI, zwykle `http://localhost:3000`.
 
 Informacje o wydaniach są prowadzone w `CHANGELOG.md`.
 
-Klucze API i MCP są domyślnie zasłonięte. Odsłanianie wymaga migracji szyfrowania w backendzie; stare klucze zapisane tylko jako skrót trzeba jednorazowo wygenerować ponownie.
+Klucze API i MCP są domyślnie zasłonięte. Odsłanianie wymaga migracji szyfrowania w backendzie; starych kluczy zapisanych tylko jako skrót nie da się odsłonić, dopóki nie zostaną wygenerowane ponownie.
