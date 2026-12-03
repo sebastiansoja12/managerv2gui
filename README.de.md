@@ -2,7 +2,7 @@
 
 [English](README.md) | [Polski](README.pl.md) | **Deutsch**
 
-**Entwicklungsversion 1.0.0-RC - 26. November 2026**
+**Vorabversion 1.0.0-RC - 26. November 2026**
 
 Manager 2.0 GUI ist ein React/TypeScript-Frontend für das Logistik-Backend
 Manager 2.0. Es bietet Ansichten für Lager, Sendungen, Prozesse, Niederlassungen,
@@ -24,7 +24,7 @@ Das Benutzerprofil unterstützt separate MCP-Schlüssel mit optionalem Ablaufdat
 und Widerruf. Unter **Benutzer → MCP-Zugriff** sperren Administratoren MCP, widerrufen Schlüssel und legen
 Sichtbarkeit sowie Lese-/Schreibrechte je Bereich innerhalb ihres Verwaltungsbereichs fest. Benötigt werden die
 Backend-Migration und `/auth/me/mcp-keys` sowie `/users/{userId}/mcp-access`.
-Nach Berechtigungsänderungen die Werkzeugliste im MCP-Client aktualisieren.
+Ein MCP-Client sieht geänderte Berechtigungen, sobald er seine Werkzeugliste aktualisiert.
 
 ## Über die Anwendung
 
@@ -263,32 +263,32 @@ Sind die Kachelvariablen nicht gesetzt, verwendet die Anwendung
 
 Die UI-Styles sind in gemeinsame Bedienelemente und funktionsbezogene Styles
 aufgeteilt. Dateizuständigkeit und Kaskadenregeln beschreibt
-[Technical UI](src/theme/technical/README.md). Stylesheet-Importe und den
-Grundtextkontrast aller Designs prüfst du mit:
+[Technical UI](src/theme/technical/README.md). `check:styles` prüft
+Stylesheet-Importe und den Grundtextkontrast aller Designs:
 
 ```bash
 npm run check:styles
 ```
 
-Abhängigkeiten installieren:
+Abhängigkeiten:
 
 ```bash
 npm install
 ```
 
-Entwicklungsserver starten:
+Entwicklungsserver:
 
 ```bash
 npm start
 ```
 
-Tests ausführen:
+Tests:
 
 ```bash
 npm test -- --watchAll=false
 ```
 
-Produktions-Build erstellen:
+Produktions-Build:
 
 ```bash
 npm run build
@@ -315,8 +315,8 @@ Relevante Build-Argumente:
 Für die lokale Entwicklung erwartet das Frontend das Manager-Backend unter
 `http://localhost:8080/v1/api` und das Gateway unter `http://localhost:8088/gateway`.
 Die Authentifizierung basiert auf Cookies/JWT, und die CORS-Konfiguration des
-Backends muss den GUI-Ursprung erlauben, üblicherweise `http://localhost:3000`.
+Backends erlaubt den GUI-Ursprung, üblicherweise `http://localhost:3000`.
 
 Release Notes werden in `CHANGELOG.md` gepflegt.
 
-API- und MCP-Schlüssel sind standardmäßig maskiert. Die Anzeige benötigt die Verschlüsselungsmigrationen; ältere reine Hash-Schlüssel müssen einmal neu generiert werden.
+API- und MCP-Schlüssel sind standardmäßig maskiert. Die Anzeige benötigt die Verschlüsselungsmigrationen; ältere reine Hash-Schlüssel lassen sich erst nach einer Neugenerierung anzeigen.
