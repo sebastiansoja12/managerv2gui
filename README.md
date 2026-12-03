@@ -2,7 +2,7 @@
 
 **English** | [Polski](README.pl.md) | [Deutsch](README.de.md)
 
-**Development Version 1.0.0-RC - 26th November, 2026**
+**Pre-release Version 1.0.0-RC - 26th November, 2026**
 
 Manager 2.0 GUI is a React/TypeScript frontend for the Manager 2.0 logistics
 backend. It provides warehouse, shipment, process, department, courier, user and
@@ -22,7 +22,7 @@ and `REACT_APP_GATEWAY_URL=/gateway`. nginx (`infra/ec2/nginx.conf` in the backe
 The user profile supports dedicated MCP keys with optional expiry, masked values, five-second reveal, copying and revocation. API keys use the same masking and reveal controls.
 Administrators use **Users → MCP access** to block a user, revoke keys and set visibility and read/write rights per
 system area, within their existing user management scope. Requires the backend MCP access Liquibase migration
-and `/auth/me/mcp-keys` plus `/users/{userId}/mcp-access`. Refresh the MCP client's tool list after permission changes.
+and `/auth/me/mcp-keys` plus `/users/{userId}/mcp-access`. Connected MCP clients see changed permissions after refreshing their tool list.
 
 ## About the Application
 
@@ -254,33 +254,33 @@ If the map tile variables are not set, the application uses
 
 ## Available Scripts
 
-UI styling is split between shared controls and feature-owned styles. See
-[Technical UI](src/theme/technical/README.md) for file ownership and cascade rules.
-Check stylesheet imports and core text contrast across saved skins with:
+UI styling is split between shared controls and feature-owned styles.
+[Technical UI](src/theme/technical/README.md) describes file ownership and cascade rules.
+`check:styles` verifies stylesheet imports and core text contrast across saved skins:
 
 ```bash
 npm run check:styles
 ```
 
-Install dependencies:
+Dependencies:
 
 ```bash
 npm install
 ```
 
-Start the development server:
+Development server:
 
 ```bash
 npm start
 ```
 
-Run tests:
+Tests:
 
 ```bash
 npm test -- --watchAll=false
 ```
 
-Build production assets:
+Production build:
 
 ```bash
 npm run build
@@ -306,9 +306,9 @@ Relevant build arguments:
 
 For local development the frontend expects the Manager backend on
 `http://localhost:8080/v1/api` and the Gateway on `http://localhost:8088/gateway`.
-Authentication is cookie/JWT based and the backend CORS configuration must allow
+Authentication is cookie/JWT based and the backend CORS configuration allows
 the GUI origin, usually `http://localhost:3000`.
 
 Release notes are maintained in `CHANGELOG.md`.
 
-API and MCP keys are masked by default. Revealing requires the backend encrypted-key migrations; older hash-only keys need one regeneration.
+API and MCP keys are masked by default. Revealing requires the backend encrypted-key migrations; older hash-only keys cannot be revealed until they are regenerated.
