@@ -6,7 +6,7 @@
 
 Manager 2.0 GUI ist ein React/TypeScript-Frontend für das Logistik-Backend
 Manager 2.0. Es bietet Ansichten für Lager, Sendungen, Prozesse, Niederlassungen,
-Kuriere, Benutzer und Konfiguration sowie einen separaten Super-Admin-Bereich.
+Kuriere, Benutzer und Konfiguration sowie ein separates Internal Panel für den Plattformbetreiber.
 
 ![Dashboard der Niederlassung](docs/screenshots/de/light/dashboard.png)
 
@@ -188,8 +188,8 @@ Dieselben Ansichten in drei der verfügbaren Designs. Ein Klick auf ein Vorschau
 - Bereiche für globale Konfiguration, Geokodierung und Integrationen.
 - Statusseite der Microservices.
 - Benutzerprofilseite.
-- Super-Admin-Anwendung mit eigener Anmeldung und Betreiberverwaltung.
-- Abonnementpläne für Betreiber (`MINI`, `BASIC`, `ENTERPRISE`), verwaltet im Betreiberbereich des Super-Admins; Betreiber
+- Internal Panel: Anwendung des Plattformbetreibers mit eigener Anmeldung und Betreiberverwaltung.
+- Abonnementpläne für Betreiber (`MINI`, `BASIC`, `ENTERPRISE`), verwaltet im Betreiberbereich des Internal Panels; Betreiber
   ohne Plan oder mit abgelaufenem bzw. noch nicht begonnenem Plan sehen einen Hinweis, sich an den Support zu wenden.
 - Palettenliste, Details, Dokumente, Frachtführerzuordnung, Sendungsscan und eine Scanansicht für das Entladen von Paletten.
 - Vorfallliste, Details, Dialoge zum Melden und Lösen (einschließlich Umverpackung) mit Statistiken, Filtern und Zuweisung.
@@ -202,12 +202,27 @@ Dieselben Ansichten in drei der verfügbaren Designs. Ein Klick auf ein Vorschau
 Einige Routen sind Platzhalter für geplante Module: Fahrzeuge,
 Kurierzustellungen, Lieferanten, Verträge, Abrechnung und Support.
 
+## Internal Panel
+
+Das Internal Panel (`/super-admin`) ist die Anwendung des Plattformbetreibers mit eigener Anmeldung. Es verwaltet
+Betreiber (Daten, Benutzer, Niederlassungen, Kuriere, Funktionen und Limits, Einstellungen, Zahlungen, Plan, Zugriff,
+Geräte, Read-Modelle und DSGVO), zeigt die Funktionsmatrix aller Betreiber mit Systemstatus, Wartungsmodus,
+Systemvariablen und fehlgeschlagenen Ereignissen und enthält die Panelkonten, das Plattform-Auditprotokoll und
+Ankündigungen für Betreiber.
+
+<p>
+  <a href="docs/screenshots/de/internal-panel/operators.png"><img src="docs/screenshots/de/internal-panel/operators.png" alt="Internal Panel – Operatoren" width="49%"></a>
+  <a href="docs/screenshots/de/internal-panel/features.png"><img src="docs/screenshots/de/internal-panel/features.png" alt="Internal Panel – Funktionsmatrix" width="49%"></a>
+  <a href="docs/screenshots/de/internal-panel/accounts.png"><img src="docs/screenshots/de/internal-panel/accounts.png" alt="Internal Panel – Panelkonten" width="49%"></a>
+  <a href="docs/screenshots/de/internal-panel/audit.png"><img src="docs/screenshots/de/internal-panel/audit.png" alt="Internal Panel – Auditprotokoll" width="49%"></a>
+</p>
+
 ## Impersonationsmodus
 
 Ein Plattformbetreiber kann im Namen des Superadministrators eines Betreibers in dessen Anwendung arbeiten, aber nur
 mit Einwilligung des Betreibers:
 
-- Im Betreiberbereich der Super-Admin-Anwendung öffnet **Als Operator anmelden** einen Dialog, in dem der
+- Im Betreiberbereich des Internal Panels öffnet **Als Operator anmelden** einen Dialog, in dem der
   Plattformbetreiber eine Einwilligungsanfrage mit optionalem, für den Betreiber sichtbarem Grund sendet. Der Dialog
   aktualisiert den Status der Anfrage alle fünf Sekunden.
 - Die Superadministratoren des Betreibers sehen die Anfrage in einer Leiste oben in der Anwendung und in den
@@ -217,9 +232,14 @@ mit Einwilligung des Betreibers:
   Superadministrators. Die Sitzung dauert höchstens 30 Minuten und endet früher, wenn der Zugriff abläuft oder
   widerrufen wird.
 - Während der Sitzung zeigt ein Banner **Identitätsübernahme**, wer im Namen des Betreibers arbeitet. **Sitzung
-  beenden** meldet ab und führt zur Betreiberliste der Super-Admin-Anwendung zurück. Der Wartungsbildschirm wird
+  beenden** meldet ab und führt zur Betreiberliste des Internal Panels zurück. Der Wartungsbildschirm wird
   während der Impersonation nicht angezeigt.
 - Jede Änderung während der Impersonation wird im Plattform-Auditprotokoll gespeichert.
+
+<p>
+  <a href="docs/screenshots/de/internal-panel/impersonation-consent.png"><img src="docs/screenshots/de/internal-panel/impersonation-consent.png" alt="Identitätsübernahme – Einwilligungsanfrage" width="49%"></a>
+  <a href="docs/screenshots/de/internal-panel/impersonation-session.png"><img src="docs/screenshots/de/internal-panel/impersonation-session.png" alt="Identitätsübernahme – Betreiberanwendung mit Banner" width="49%"></a>
+</p>
 
 Genutzt werden die Backend-Endpunkte `/operators/{operatorId}/impersonation-consents`, `/platform/auth/impersonations`,
 `/impersonation-consents` und `/auth/me/impersonation`.
