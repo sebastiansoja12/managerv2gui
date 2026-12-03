@@ -1235,7 +1235,7 @@ export const pl = {
             loadError: "Nie udało się pobrać stanu trybu serwisowego.",
             saveError: "Nie udało się zmienić trybu serwisowego.",
         },
-        brand: "Operator Control",
+        brand: "Internal Panel",
         navigationLabel: "Nawigacja super admina",
         nav: {
             operators: "Operatorzy",
@@ -1612,7 +1612,7 @@ export const pl = {
         },
         owners: {
             title: "Konta panelu operatorów",
-            subtitle: "Osoby z dostępem do Operator Control.",
+            subtitle: "Osoby z dostępem do Internal Panel.",
             add: "Dodaj konto",
             createTitle: "Nowe konto panelu",
             passwordTitle: "Zmień hasło",

@@ -6,7 +6,7 @@
 
 Manager 2.0 GUI to frontend w React/TypeScript dla backendu logistycznego
 Manager 2.0. Zawiera ekrany magazynu, przesyłek, procesów, oddziałów, kurierów,
-użytkowników i konfiguracji, a także osobny obszar superadministratora.
+użytkowników i konfiguracji, a także osobny Internal Panel właściciela platformy.
 
 ![Pulpit oddziału](docs/screenshots/pl/light/dashboard.png)
 
@@ -185,8 +185,8 @@ Te same ekrany w trzech z dostępnych motywów. Kliknij miniaturę lub nazwę mo
 - Panele konfiguracji globalnej, geokodowania i integracji.
 - Strona statusu mikroserwisów.
 - Strona profilu użytkownika.
-- Aplikacja superadministratora z osobnym logowaniem i zarządzaniem operatorami.
-- Plany subskrypcji operatorów (`MINI`, `BASIC`, `ENTERPRISE`) zarządzane w obszarze operatora superadministratora; operatorzy
+- Internal Panel: aplikacja właściciela platformy z osobnym logowaniem i zarządzaniem operatorami.
+- Plany subskrypcji operatorów (`MINI`, `BASIC`, `ENTERPRISE`) zarządzane w obszarze operatora w Internal Panel; operatorzy
   bez planu albo z planem wygasłym lub jeszcze nierozpoczętym widzą ekran z prośbą o kontakt z pomocą techniczną.
 - Lista palet, szczegóły, dokumenty, przypisanie przewoźnika, skanowanie przesyłek i widok skanowania przy rozładunku palet.
 - Lista incydentów, szczegóły, okna zgłaszania i rozwiązywania (także przepakowanie) ze statystykami, filtrami i przypisaniem.
@@ -199,12 +199,27 @@ Te same ekrany w trzech z dostępnych motywów. Kliknij miniaturę lub nazwę mo
 Część tras to zaślepki planowanych modułów: pojazdy, doręczenia kurierskie,
 dostawcy, umowy, rozliczenia i pomoc.
 
+## Internal Panel
+
+Internal Panel (`/super-admin`) to aplikacja właściciela platformy z osobnym logowaniem. Służy do zarządzania
+operatorami (dane, użytkownicy, oddziały, kurierzy, funkcje i limity, ustawienia, płatności, plan, dostęp, urządzenia,
+read modele i RODO), pokazuje macierz funkcji wszystkich operatorów wraz ze statusem systemu, trybem serwisowym,
+zmiennymi systemowymi i nieudanymi zdarzeniami oraz zawiera konta panelu, dziennik audytu platformy i ogłoszenia
+dla operatorów.
+
+<p>
+  <a href="docs/screenshots/pl/internal-panel/operators.png"><img src="docs/screenshots/pl/internal-panel/operators.png" alt="Internal Panel – operatorzy" width="49%"></a>
+  <a href="docs/screenshots/pl/internal-panel/features.png"><img src="docs/screenshots/pl/internal-panel/features.png" alt="Internal Panel – macierz funkcji" width="49%"></a>
+  <a href="docs/screenshots/pl/internal-panel/accounts.png"><img src="docs/screenshots/pl/internal-panel/accounts.png" alt="Internal Panel – konta panelu" width="49%"></a>
+  <a href="docs/screenshots/pl/internal-panel/audit.png"><img src="docs/screenshots/pl/internal-panel/audit.png" alt="Internal Panel – dziennik audytu" width="49%"></a>
+</p>
+
 ## Tryb impersonacji
 
 Właściciel platformy może pracować w aplikacji operatora w imieniu jego superadministratora, ale tylko za zgodą
 operatora:
 
-- W obszarze operatora aplikacji superadministratora przycisk **Wejdź jako operator** otwiera okno, w którym właściciel
+- W obszarze operatora w Internal Panel przycisk **Tryb impersonacji** otwiera okno, w którym właściciel
   platformy wysyła prośbę o zgodę z opcjonalnym powodem widocznym dla operatora. Okno odświeża status prośby co pięć
   sekund.
 - Superadministratorzy operatora widzą prośbę na pasku u góry aplikacji i w powiadomieniach w nawigacji. Wybierają
@@ -213,8 +228,13 @@ operatora:
 - Po zatwierdzeniu **Wejdź do aplikacji** otwiera aplikację operatora w nowej karcie z pełnymi uprawnieniami jego
   superadministratora. Sesja trwa najwyżej 30 minut i kończy się wcześniej, gdy dostęp wygaśnie albo zostanie cofnięty.
 - Podczas sesji baner **Tryb impersonacji** pokazuje, kto pracuje w imieniu operatora. **Zakończ sesję** wylogowuje
-  i wraca do listy operatorów superadministratora. Ekran trybu serwisowego nie jest pokazywany podczas impersonacji.
+  i wraca do listy operatorów w Internal Panel. Ekran trybu serwisowego nie jest pokazywany podczas impersonacji.
 - Każda zmiana wykonana podczas impersonacji trafia do dziennika audytu platformy.
+
+<p>
+  <a href="docs/screenshots/pl/internal-panel/impersonation-consent.png"><img src="docs/screenshots/pl/internal-panel/impersonation-consent.png" alt="Impersonacja – prośba o zgodę" width="49%"></a>
+  <a href="docs/screenshots/pl/internal-panel/impersonation-session.png"><img src="docs/screenshots/pl/internal-panel/impersonation-session.png" alt="Impersonacja – aplikacja operatora z banerem impersonacji" width="49%"></a>
+</p>
 
 Korzysta z endpointów backendu `/operators/{operatorId}/impersonation-consents`, `/platform/auth/impersonations`,
 `/impersonation-consents` i `/auth/me/impersonation`.

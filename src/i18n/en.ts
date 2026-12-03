@@ -1232,7 +1232,7 @@ export const en: typeof pl = {
             loadError: "Could not load maintenance mode state.",
             saveError: "Could not change maintenance mode.",
         },
-        brand: "Operator Control",
+        brand: "Internal Panel",
         navigationLabel: "Super admin navigation",
         nav: {
             operators: "Operators",
@@ -1609,7 +1609,7 @@ export const en: typeof pl = {
         },
         owners: {
             title: "Operator panel accounts",
-            subtitle: "People with access to Operator Control.",
+            subtitle: "People with access to the Internal Panel.",
             add: "Add account",
             createTitle: "New panel account",
             passwordTitle: "Change password",

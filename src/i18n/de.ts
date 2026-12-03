@@ -1230,7 +1230,7 @@ export const de: typeof pl = {
             loadError: "Der Zustand des Wartungsmodus konnte nicht geladen werden.",
             saveError: "Der Wartungsmodus konnte nicht geändert werden.",
         },
-        brand: "Operator Control",
+        brand: "Internal Panel",
         navigationLabel: "Super-Admin-Navigation",
         nav: {
             operators: "Operatoren",
@@ -1607,7 +1607,7 @@ export const de: typeof pl = {
         },
         owners: {
             title: "Konten des Operator-Panels",
-            subtitle: "Personen mit Zugriff auf Operator Control.",
+            subtitle: "Personen mit Zugriff auf das Internal Panel.",
             add: "Konto hinzufügen",
             createTitle: "Neues Panelkonto",
             passwordTitle: "Passwort ändern",
