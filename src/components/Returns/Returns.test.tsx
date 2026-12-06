@@ -3,6 +3,7 @@ import {fireEvent, render, screen, waitFor, within} from "@testing-library/react
 import {MemoryRouter, Route, Routes} from "react-router-dom";
 import DepartmentService from "../../hooks/DepartmentService";
 import ReturnService from "../../hooks/ReturnService";
+import UserManagementService from "../../hooks/UserManagementService";
 import pl from "../../i18n/translate";
 import Returns from "./Returns";
 import {ReturnPackageDto} from "./model/ReturnPackage";
@@ -14,6 +15,7 @@ jest.mock("../../auth/AuthState", () => ({
 jest.mock("../../hooks/ReturnService", () => ({
     __esModule: true,
     default: {
+        assign: jest.fn(),
         cancel: jest.fn(),
         changeReasonCode: jest.fn(),
         complete: jest.fn(),
@@ -32,7 +34,15 @@ jest.mock("../../hooks/DepartmentService", () => ({
     },
 }));
 
+jest.mock("../../hooks/UserManagementService", () => ({
+    __esModule: true,
+    default: {
+        getAll: jest.fn(),
+    },
+}));
+
 const mockedReturnService = ReturnService as jest.Mocked<typeof ReturnService>;
+const mockedUserManagementService = UserManagementService as jest.Mocked<typeof UserManagementService>;
 const mockedDepartmentService = DepartmentService as jest.Mocked<typeof DepartmentService>;
 
 const returnPackage: ReturnPackageDto = {
@@ -71,6 +81,14 @@ describe("Returns", () => {
     beforeEach(() => {
         jest.clearAllMocks();
         mockedReturnService.getAllByDepartment.mockResolvedValue([returnPackage]);
+        mockedUserManagementService.getAll.mockResolvedValue({
+            data: [
+                {userId: {value: 41}, username: "jkowalski", firstName: "Jan", lastName: "Kowalski", departmentCode: "WAW01", deleted: false},
+                {userId: {value: 12}, username: "anowak", firstName: "Anna", lastName: "Nowak", departmentCode: "KRK02", deleted: false},
+                {userId: {value: 77}, username: "pzielinski", firstName: "Piotr", lastName: "Zieliński", departmentCode: "KT1", deleted: false},
+                {userId: {value: 78}, username: "usuniety", firstName: "Ewa", lastName: "Usunięta", departmentCode: "WAW01", deleted: true},
+            ],
+        } as Awaited<ReturnType<typeof UserManagementService.getAll>>);
         mockedDepartmentService.getAll.mockResolvedValue({
             data: [
                 {
@@ -171,6 +189,66 @@ describe("Returns", () => {
         expect(screen.queryByRole("button", {name: pl.returns.actions.complete})).not.toBeInTheDocument();
         expect(screen.queryByRole("table", {name: pl.returns.list.tableLabel})).not.toBeInTheDocument();
         expect(screen.getByRole("button", {name: pl.returns.actions.cancelReturn})).toBeInTheDocument();
+    });
+
+    it("shows usernames of the assigned and processing users instead of their ids", async () => {
+        mockedReturnService.get.mockResolvedValue({data: returnPackage, status: 200});
+
+        renderReturns({}, `/returns/${returnPackage.returnPackageId.value}`);
+
+        expect(await screen.findByText("@jkowalski")).toBeInTheDocument();
+        expect(screen.getByText(`${pl.returns.fields.processedBy}: @anowak`)).toBeInTheDocument();
+        expect(screen.queryByText("#41")).not.toBeInTheDocument();
+    });
+
+    it("falls back to the user id when the user list is unavailable", async () => {
+        mockedUserManagementService.getAll.mockRejectedValue(new Error("Forbidden"));
+        mockedReturnService.get.mockResolvedValue({data: returnPackage, status: 200});
+
+        renderReturns({}, `/returns/${returnPackage.returnPackageId.value}`);
+
+        expect(await screen.findByText("#41")).toBeInTheDocument();
+    });
+
+    it("prefers usernames resolved by the backend", async () => {
+        mockedUserManagementService.getAll.mockRejectedValue(new Error("Forbidden"));
+        mockedReturnService.get.mockResolvedValue({
+            data: {...returnPackage, assignedToUsername: {value: "kierownik"}, processedByUsername: {value: "magazyn"}},
+            status: 200,
+        });
+
+        renderReturns({}, `/returns/${returnPackage.returnPackageId.value}`);
+
+        expect(await screen.findByText("@kierownik")).toBeInTheDocument();
+        expect(screen.getByText(`${pl.returns.fields.processedBy}: @magazyn`)).toBeInTheDocument();
+    });
+
+    it("reassigns the return to an active user of its departments", async () => {
+        mockedReturnService.get
+            .mockResolvedValueOnce({data: returnPackage, status: 200})
+            .mockResolvedValueOnce({
+                data: {...returnPackage, assignedTo: {value: "12"}, assignedToUsername: {value: "anowak"}},
+                status: 200,
+            });
+        mockedReturnService.assign.mockResolvedValue({data: undefined, status: 204});
+
+        renderReturns({}, `/returns/${returnPackage.returnPackageId.value}`);
+
+        fireEvent.click(await screen.findByRole("button", {name: pl.returns.actions.assign}));
+        const dialog = await screen.findByRole("dialog");
+        fireEvent.mouseDown(within(dialog).getByRole("combobox"));
+        const options = await screen.findAllByRole("option");
+        expect(options.map((option) => option.textContent)).toEqual([
+            "@jkowalski · Jan Kowalski",
+            "@anowak · Anna Nowak",
+        ]);
+        fireEvent.click(screen.getByRole("option", {name: "@anowak · Anna Nowak"}));
+        fireEvent.click(within(dialog).getByRole("button", {name: pl.common.saveChanges}));
+
+        await waitFor(() => expect(mockedReturnService.assign)
+            .toHaveBeenCalledWith(returnPackage.returnPackageId.value, "12"));
+        expect(await screen.findByText(pl.returns.messages.assignSuccess)).toBeInTheDocument();
+        expect(screen.getByText("@anowak")).toBeInTheDocument();
     });
 
     it("starts processing a created return and then exposes completion", async () => {
