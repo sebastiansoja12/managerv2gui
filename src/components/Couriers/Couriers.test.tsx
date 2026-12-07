@@ -65,7 +65,7 @@ describe("Couriers", () => {
         const dialog = screen.getByRole("dialog");
 
         const departmentField = within(dialog).getByRole("combobox", {name: pl.couriers.fields.department});
-        await waitFor(() => expect(departmentField).toHaveTextContent("WAW01 - Warszawa"));
+        await waitFor(() => expect(departmentField).toHaveValue("WAW01 · Warszawa"));
         expect(departmentField).toBeDisabled();
 
         fireEvent.change(within(dialog).getByRole("textbox", {name: pl.couriers.create.fields.supplierCode}), {

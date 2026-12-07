@@ -73,11 +73,7 @@
     position: relative;
 }
 
-.department-picker.is-floating .department-picker-options {
-    left: 0;
-    min-width: 260px;
-    position: absolute;
-    right: 0;
-    top: calc(100% + 4px);
-    z-index: 30;
+.department-picker-options.is-floating {
+    box-sizing: border-box;
+    z-index: 1500;
 }
