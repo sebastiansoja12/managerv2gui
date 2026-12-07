@@ -60,8 +60,8 @@ import {
     storeShipmentSavedViews,
 } from "./shipmentSavedViews";
 import {palletDetailsPath, palletDetailsTab} from "../Pallets/palletNavigation";
-import {palletErrorMessage} from "../Pallets/palletLabels";
 import "./styles/shipments.css";
+import {getBackendErrorMessage} from "../../api/errorMessage";
 
 type Notice = {
     severity: "success" | "error" | "info";
@@ -510,7 +510,7 @@ const ShipmentList: React.FC<ShipmentListProps> = ({onOpenTab, variant = "list"}
                 navigate(tab.path);
             }
         } catch (error) {
-            setNotice({severity: "error", message: palletErrorMessage(error, shipmentTranslations.table.bulk.palletCreateError)});
+            setNotice({severity: "error", message: getBackendErrorMessage(error, shipmentTranslations.table.bulk.palletCreateError)});
         } finally {
             setBulkLoading(null);
         }
