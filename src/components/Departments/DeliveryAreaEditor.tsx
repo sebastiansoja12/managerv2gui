@@ -6,7 +6,6 @@ import {Coordinates} from "../../class/depots/Department";
 import Department from "../../class/depots/Department";
 import DeliveryAreaService from "../../hooks/DeliveryAreaService";
 import pl from "../../i18n/translate";
-import {deliveryAreaErrorMessage} from "./deliveryAreaErrorMessage";
 import {AreaPoint, insertionIndex, isValidArea} from "./deliveryAreaGeometry";
 import {DepartmentDeliveryAreasDto} from "./dto/DeliveryAreaDto";
 import {
@@ -17,6 +16,7 @@ import {
 } from "./model/DeliveryArea";
 import {countryBoundary, isEligibleForAutomaticAreas} from "./polandBoundary";
 import "./styles/delivery-area-editor.css";
+import {getBackendErrorMessage} from "../../api/errorMessage";
 
 type DeliveryAreaEditorProps = {
     departmentId: string;
@@ -115,7 +115,7 @@ const DeliveryAreaEditor: React.FC<DeliveryAreaEditorProps> = ({
                 setError(null);
             })
             .catch((cause) => {
-                if (current) setError(deliveryAreaErrorMessage(cause, labels.loadError));
+                if (current) setError(getBackendErrorMessage(cause, labels.loadError));
             })
             .finally(() => {
                 if (current) setLoading(false);
@@ -398,7 +398,7 @@ const DeliveryAreaEditor: React.FC<DeliveryAreaEditorProps> = ({
             setError(null);
             requestAnimationFrame(fitPoland);
         } catch (cause) {
-            setError(deliveryAreaErrorMessage(cause, labels.automaticGenerateError));
+            setError(getBackendErrorMessage(cause, labels.automaticGenerateError));
         } finally {
             setSaving(false);
         }
@@ -423,7 +423,7 @@ const DeliveryAreaEditor: React.FC<DeliveryAreaEditorProps> = ({
             notifyDeliveryAreasChanged();
             onAutomaticApplied?.(applied.length);
         } catch (cause) {
-            setError(deliveryAreaErrorMessage(cause, labels.automaticApplyError));
+            setError(getBackendErrorMessage(cause, labels.automaticApplyError));
         } finally {
             setSaving(false);
         }
@@ -443,7 +443,7 @@ const DeliveryAreaEditor: React.FC<DeliveryAreaEditorProps> = ({
             setError(null);
             notifyDeliveryAreasChanged();
         } catch (cause) {
-            setError(deliveryAreaErrorMessage(cause, labels.saveError));
+            setError(getBackendErrorMessage(cause, labels.saveError));
         } finally {
             setSaving(false);
         }

@@ -133,7 +133,7 @@ describe("DeliveryAreaEditor", () => {
         fireEvent.click(screen.getByRole("button", {name: pl.departments.deliveryArea.finishArea}));
         fireEvent.click(screen.getByRole("button", {name: pl.departments.deliveryArea.save}));
 
-        expect(await screen.findByText(pl.departments.deliveryArea.errors.INVALID_BOUNDARY)).toBeInTheDocument();
+        expect(await screen.findByText(pl.problems.INVALID_BOUNDARY)).toBeInTheDocument();
     });
 
     it("offers a larger map and closes a boundary by clicking its starting point", async () => {
