@@ -174,7 +174,7 @@ describe("DepartmentMapWorkspace", () => {
         fireEvent.change(screen.getByLabelText(pl.departmentMap.operations.palletNumber), {target: {value: "PAL1"}});
         fireEvent.click(screen.getByRole("button", {name: pl.departmentMap.operations.place}));
 
-        expect(await screen.findByText(pl.departmentMap.errors.LOCATION_CONCURRENT_MODIFICATION)).toBeInTheDocument();
+        expect(await screen.findByText(pl.problems.LOCATION_CONCURRENT_MODIFICATION)).toBeInTheDocument();
     });
 
     it("reloads the map when another user occupied the location first", async () => {
@@ -191,10 +191,10 @@ describe("DepartmentMapWorkspace", () => {
         fireEvent.change(screen.getByLabelText(pl.departmentMap.operations.palletNumber), {target: {value: "PAL1"}});
         fireEvent.click(screen.getByRole("button", {name: pl.departmentMap.operations.place}));
 
-        expect(await screen.findByText(pl.departmentMap.errors.LOCATION_OCCUPIED)).toBeInTheDocument();
+        expect(await screen.findByText(pl.problems.LOCATION_OCCUPIED)).toBeInTheDocument();
         await waitFor(() => expect(service.getMap).toHaveBeenCalledTimes(2));
         expect(await screen.findByRole("button", {name: "Miejsce A-01 – Zajęte"})).toBeInTheDocument();
-        expect(screen.getByText(pl.departmentMap.errors.LOCATION_OCCUPIED)).toBeInTheDocument();
+        expect(screen.getByText(pl.problems.LOCATION_OCCUPIED)).toBeInTheDocument();
     });
 
     it("disables placing a pallet on an occupied single-pallet location", async () => {
@@ -293,7 +293,7 @@ describe("DepartmentMapWorkspace", () => {
         fireEvent.click(screen.getByRole("button", {name: pl.departmentMap.editor.rotate90}));
         fireEvent.click(screen.getByRole("button", {name: pl.departmentMap.toolbar.save}));
 
-        expect(await screen.findByText(pl.departmentMap.errors.MAP_VERSION_CONFLICT)).toBeInTheDocument();
+        expect(await screen.findByText(pl.problems.MAP_VERSION_CONFLICT)).toBeInTheDocument();
         fireEvent.click(screen.getByRole("button", {name: pl.departmentMap.editor.reload}));
         await waitFor(() => expect(service.getMap).toHaveBeenCalledTimes(2));
     });

@@ -3,9 +3,10 @@ import {Button, Chip, CircularProgress, IconButton, MenuItem, TextField, Typogra
 import {Add, Close, DeleteOutline, History, LocationOn, SyncAlt} from "components/ui/icons";
 import DepartmentMapService from "../../hooks/DepartmentMapService";
 import pl from "../../i18n/translate";
-import {departmentMapErrorMessage, formatMapDate, movementDescription} from "./departmentMapLabels";
+import {formatMapDate, movementDescription} from "./departmentMapLabels";
 import {LOCATION_STATUS_COLOR} from "./mapGeometry";
 import {PalletMovementDto, StorageLocationDto} from "./model/DepartmentMap";
+import {getBackendErrorMessage} from "../../api/errorMessage";
 
 type StorageLocationPanelProps = {
     location: StorageLocationDto;
@@ -66,7 +67,7 @@ function StorageLocationPanel({
             await onChanged(message, focusPallet);
             return true;
         } catch (actionError) {
-            setError(departmentMapErrorMessage(actionError, fallback));
+            setError(getBackendErrorMessage(actionError, fallback));
             onRejected(actionError);
             return false;
         } finally {
@@ -124,7 +125,7 @@ function StorageLocationPanel({
         try {
             setHistory({pallet, movements: (await DepartmentMapService.palletHistory(pallet)).data || []});
         } catch (historyError) {
-            setError(departmentMapErrorMessage(historyError, translations.historyError));
+            setError(getBackendErrorMessage(historyError, translations.historyError));
         } finally {
             setHistoryLoading(false);
         }
