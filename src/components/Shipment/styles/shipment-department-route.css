@@ -1,0 +1,147 @@
+.shipment-details-route-tab {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+
+.shipment-department-route {
+    border: 0;
+    border-bottom: 1px solid var(--brand-border);
+    border-radius: 0;
+    margin: 0;
+    padding: 16px 20px;
+}
+
+.shipment-department-route {
+    display: grid;
+    gap: 16px;
+}
+
+.shipment-department-route-status {
+    align-items: center;
+    color: var(--brand-muted);
+    display: flex;
+    gap: 12px;
+}
+
+.shipment-department-route-facts {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+.shipment-department-route-facts div {
+    border: 1px solid var(--brand-border);
+    border-radius: 8px;
+    display: grid;
+    gap: 4px;
+    padding: 10px 12px;
+}
+
+.shipment-department-route-facts span,
+.shipment-department-route-contact-label,
+.shipment-department-route-stop small,
+.shipment-department-route-contact small {
+    color: var(--brand-muted);
+    font-size: 13px;
+}
+
+.shipment-department-route-stops {
+    display: grid;
+    gap: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.shipment-department-route-stop {
+    align-items: center;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: 16px 1fr auto;
+    padding: 10px 0;
+    position: relative;
+}
+
+.shipment-department-route-stop div {
+    display: grid;
+    gap: 2px;
+}
+
+.shipment-department-route-stop:not(:last-child)::after {
+    background: var(--brand-border);
+    content: "";
+    left: 7px;
+    position: absolute;
+    top: 30px;
+    bottom: -10px;
+    width: 2px;
+}
+
+.shipment-department-route-marker {
+    background: var(--brand-surface);
+    border: 2px solid var(--brand-border);
+    border-radius: 50%;
+    height: 16px;
+    width: 16px;
+    z-index: 1;
+}
+
+.shipment-department-route-stop.is-passed .shipment-department-route-marker {
+    background: var(--brand-accent);
+    border-color: var(--brand-accent);
+}
+
+.shipment-department-route-stop.is-current .shipment-department-route-marker {
+    border-color: var(--brand-accent);
+    box-shadow: 0 0 0 4px var(--brand-accent-wash);
+}
+
+.shipment-department-route-stop.is-upcoming strong {
+    color: var(--brand-ink-soft);
+}
+
+.shipment-department-route-contact {
+    background: var(--brand-surface-warm);
+    border: 1px solid var(--brand-border);
+    border-radius: 8px;
+    display: grid;
+    gap: 6px;
+    padding: 14px 16px;
+}
+
+.shipment-department-route-contact-channels,
+.shipment-department-route-chat-users {
+    display: grid;
+    gap: 6px;
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+}
+
+.shipment-department-route-contact-channels li,
+.shipment-department-route-chat-users li {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+}
+
+.shipment-department-route-contact-channels a {
+    color: var(--brand-accent-strong);
+}
+
+.shipment-department-route-chat {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    margin-top: 6px;
+}
+
+.shipment-department-route-chat-users span {
+    color: var(--brand-muted);
+    font-size: 13px;
+}
+
+.shipment-department-route-chat-users span.is-online {
+    color: var(--brand-accent-strong);
+}
