@@ -79,6 +79,7 @@ import ShipmentPaymentRows from "../Billing/ShipmentPaymentRows";
 import IncidentReportDialog from "../Incidents/IncidentReportDialog";
 import ShipmentIncidentCard from "./ShipmentIncidentCard";
 import ShipmentAddressRouteMap from "./ShipmentAddressRouteMap";
+import ShipmentDepartmentRoute from "./ShipmentDepartmentRoute";
 import {ReturnPackageDto} from "../Returns/model/ReturnPackage";
 import {Delivery} from "../Deliveries/model/Delivery";
 import {useDeliveryPeople} from "../Deliveries/details/useDeliveryPeople";
@@ -101,7 +102,7 @@ type Notice = {
 };
 
 type DocumentAction = "qr" | "excel";
-type ShipmentDetailsTab = "overview" | "sender" | "recipient" | "route";
+type ShipmentDetailsTab = "overview" | "sender" | "recipient" | "history" | "route";
 type ShipmentWorkspaceTab = "history" | "notes" | "documents" | "related" | "audit";
 
 type RouteDetail = RouteLogRecord["routeLogRecordDetails"]["routeLogRecordDetailSet"][number];
@@ -348,6 +349,10 @@ const ShipmentDetails: React.FC = () => {
         && !["DELIVERY", "CANCELED"].includes(shipment.shipmentStatus));
 
     const details = useMemo(() => routeDetails(routeLog), [routeLog]);
+    const visitedDepartmentCodes = useMemo(() => [...details]
+        .reverse()
+        .map((detail) => valueObjectValue(detail.departmentCode) || valueObjectValue(detail.depotCode))
+        .filter((code): code is string => Boolean(code)), [details]);
     const recentDetails = useMemo(() => details.slice(0, 5), [details]);
     const availableShipmentStatuses = useMemo(
         () => {
@@ -1345,7 +1350,13 @@ const ShipmentDetails: React.FC = () => {
                     >
                         {pl.shipments.detailTabs.recipient}
                     </button>
-                    <a href="#shipment-history">{pl.shipments.detailTabs.history}</a>
+                    <button
+                        className={activeDetailTab === "history" ? "shipment-detail-tab-active" : ""}
+                        type="button"
+                        onClick={() => selectDetailTab("history")}
+                    >
+                        {pl.shipments.detailTabs.history}
+                    </button>
                     <button
                         className={activeDetailTab === "route" ? "shipment-detail-tab-active" : ""}
                         type="button"
@@ -1539,36 +1550,6 @@ const ShipmentDetails: React.FC = () => {
                                         </div>
                                     </section>
 
-                                    <div className="shipment-dashboard-lower-grid">
-                                        <section className="shipment-dashboard-card shipment-workspace" id="shipment-workspace">
-                                            <div className="shipment-workspace-tabs" role="tablist" aria-label={pl.shipments.dashboard.workspace.history}>
-                                                {workspaceTabs.map((tab) => (
-                                                    <button
-                                                        aria-controls={`shipment-workspace-panel-${tab.id}`}
-                                                        aria-selected={activeWorkspaceTab === tab.id}
-                                                        className={activeWorkspaceTab === tab.id ? "shipment-workspace-tab-active" : ""}
-                                                        id={`shipment-workspace-tab-${tab.id}`}
-                                                        key={tab.id}
-                                                        role="tab"
-                                                        type="button"
-                                                        onClick={() => setActiveWorkspaceTab(tab.id)}
-                                                    >
-                                                        {tab.icon}
-                                                        <span>{tab.label}</span>
-                                                        {tab.count !== undefined ? <small>{tab.count}</small> : null}
-                                                    </button>
-                                                ))}
-                                            </div>
-                                            <div
-                                                aria-labelledby={`shipment-workspace-tab-${activeWorkspaceTab}`}
-                                                id={`shipment-workspace-panel-${activeWorkspaceTab}`}
-                                                role="tabpanel"
-                                            >
-                                                {renderWorkspaceContent()}
-                                            </div>
-                                        </section>
-
-                                    </div>
 
 
 
@@ -1619,7 +1600,47 @@ const ShipmentDetails: React.FC = () => {
                             ) : null}
                             {activeDetailTab === "sender" ? personFields(pl.shipments.form.sections.sender, "SENDER", sender) : null}
                             {activeDetailTab === "recipient" ? personFields(pl.shipments.form.sections.receiver, "RECIPIENT", recipient) : null}
-                            {activeDetailTab === "route" ? <ShipmentAddressRouteMap sender={sender} recipient={recipient} /> : null}
+                            {activeDetailTab === "history" ? (
+                                <section className="shipment-dashboard-card shipment-workspace shipment-details-history-tab" id="shipment-workspace">
+                                    <div className="shipment-workspace-tabs" role="tablist" aria-label={pl.shipments.dashboard.workspace.history}>
+                                        {workspaceTabs.map((tab) => (
+                                            <button
+                                                aria-controls={`shipment-workspace-panel-${tab.id}`}
+                                                aria-selected={activeWorkspaceTab === tab.id}
+                                                className={activeWorkspaceTab === tab.id ? "shipment-workspace-tab-active" : ""}
+                                                id={`shipment-workspace-tab-${tab.id}`}
+                                                key={tab.id}
+                                                role="tab"
+                                                type="button"
+                                                onClick={() => setActiveWorkspaceTab(tab.id)}
+                                            >
+                                                {tab.icon}
+                                                <span>{tab.label}</span>
+                                                {tab.count !== undefined ? <small>{tab.count}</small> : null}
+                                            </button>
+                                        ))}
+                                    </div>
+                                    <div
+                                        aria-labelledby={`shipment-workspace-tab-${activeWorkspaceTab}`}
+                                        id={`shipment-workspace-panel-${activeWorkspaceTab}`}
+                                        role="tabpanel"
+                                    >
+                                        {renderWorkspaceContent()}
+                                    </div>
+                                </section>
+                            ) : null}
+                            {activeDetailTab === "route" ? (
+                                <div className="shipment-details-route-tab">
+                                    <ShipmentDepartmentRoute
+                                        currentDepartmentId={delivery?.currentDepartmentId || null}
+                                        originDepartmentId={delivery?.originDepartmentId || null}
+                                        departments={departments}
+                                        trackingNumber={shipment?.trackingNumber?.value || decodedTrackingNumber}
+                                        visitedDepartmentCodes={visitedDepartmentCodes}
+                                    />
+                                    <ShipmentAddressRouteMap sender={sender} recipient={recipient} />
+                                </div>
+                            ) : null}
                         </main>
 
                         <aside className="shipment-dashboard-right-rail">
