@@ -3,7 +3,7 @@ import {createPortal} from "react-dom";
 import {Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, TextField} from "components/ui";
 import {Save} from "components/ui/icons";
 import pl from "../../i18n/translate";
-import {palletErrorMessage} from "../Pallets/palletLabels";
+import {getBackendErrorMessage} from "../../api/errorMessage";
 
 export type FieldOption = {value: string; label: string};
 
@@ -51,7 +51,7 @@ function FieldEditDialog({field, onClose, onSaved}: FieldEditDialogProps) {
             await field.save(trimmed || null);
             onSaved();
         } catch (saveError) {
-            setError(palletErrorMessage(saveError, translations.error));
+            setError(getBackendErrorMessage(saveError, translations.error));
         } finally {
             setSaving(false);
         }

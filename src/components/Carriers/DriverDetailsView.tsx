@@ -5,13 +5,13 @@ import {Block, CheckCircle, LocalShipping, Person, Refresh} from "components/ui/
 import DriverService from "../../hooks/DriverService";
 import pl from "../../i18n/translate";
 import {AppTabDefinition} from "../AppShell/types";
-import {palletErrorMessage} from "../Pallets/palletLabels";
 import {carrierDetailsTab} from "./carrierNavigation";
 import EditableFieldList from "./EditableFieldList";
 import FieldEditDialog, {EditedField} from "./FieldEditDialog";
 import {DriverDto, DriverField} from "./model/Carrier";
 import "../Pallets/styles/pallets.css";
 import "./styles/carriers.css";
+import {getBackendErrorMessage} from "../../api/errorMessage";
 
 type DriverDetailsViewProps = {
     onOpenTab?: (tab: AppTabDefinition) => void;
@@ -34,7 +34,7 @@ function DriverDetailsView({onOpenTab}: DriverDetailsViewProps) {
             setDriver((await DriverService.get(decodeURIComponent(driverId))).data);
         } catch (loadError) {
             setDriver(null);
-            setError(palletErrorMessage(loadError, translations.view.loadError));
+            setError(getBackendErrorMessage(loadError, translations.view.loadError));
         } finally {
             setLoading(false);
         }
@@ -76,7 +76,7 @@ function DriverDetailsView({onOpenTab}: DriverDetailsViewProps) {
             setDriver((await DriverService.changeActive(driver.driverId, !driver.active)).data);
             setNotice(driver.active ? translations.list.deactivated : translations.list.activated);
         } catch (toggleError) {
-            setError(palletErrorMessage(toggleError, pl.carriers.fieldEdit.error));
+            setError(getBackendErrorMessage(toggleError, pl.carriers.fieldEdit.error));
         } finally {
             setBusy(false);
         }

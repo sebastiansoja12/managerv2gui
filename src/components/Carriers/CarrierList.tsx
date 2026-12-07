@@ -4,13 +4,14 @@ import {Add, LocalShipping, Refresh} from "components/ui/icons";
 import CarrierService from "../../hooks/CarrierService";
 import pl from "../../i18n/translate";
 import {AppTabDefinition} from "../AppShell/types";
-import {palletErrorMessage, transportTypeLabel} from "../Pallets/palletLabels";
+import {transportTypeLabel} from "../Pallets/palletLabels";
 import CarrierCreateDialog from "./CarrierCreateDialog";
 import {carrierDetailsTab} from "./carrierNavigation";
 import {CarrierDto} from "./model/Carrier";
 import {useTableSort} from "./useTableSort";
 import "../Pallets/styles/pallets.css";
 import "./styles/carriers.css";
+import {getBackendErrorMessage} from "../../api/errorMessage";
 
 type CarrierListProps = {
     onOpenTab?: (tab: AppTabDefinition) => void;
@@ -54,7 +55,7 @@ function CarrierList({onOpenTab}: CarrierListProps) {
             setCarriers((await CarrierService.findAll(false)).data || []);
         } catch (loadError) {
             setCarriers([]);
-            setError(palletErrorMessage(loadError, translations.list.loadError));
+            setError(getBackendErrorMessage(loadError, translations.list.loadError));
         } finally {
             setLoading(false);
         }

@@ -6,7 +6,7 @@ import pl from "../../i18n/translate";
 import DriverDetailsView from "./DriverDetailsView";
 
 jest.mock("../../hooks/DriverService", () => ({__esModule: true, default: {get: jest.fn(), changeField: jest.fn(), changeActive: jest.fn()}}));
-jest.mock("../../hooks/PalletService", () => ({__esModule: true, palletErrorCode: () => null, palletErrorDetail: () => null, default: {}}));
+jest.mock("../../hooks/PalletService", () => ({__esModule: true, default: {}}));
 
 const driverService = DriverService as jest.Mocked<typeof DriverService>;
 

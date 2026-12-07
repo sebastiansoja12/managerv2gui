@@ -6,7 +6,7 @@ import CarrierService from "../../hooks/CarrierService";
 import pl from "../../i18n/translate";
 import {AppTabDefinition} from "../AppShell/types";
 import {TRANSPORT_TYPES} from "../Pallets/model/Pallet";
-import {palletErrorMessage, transportTypeLabel} from "../Pallets/palletLabels";
+import {transportTypeLabel} from "../Pallets/palletLabels";
 import {driverDetailsTab} from "./carrierNavigation";
 import CarrierVehicleCreateDialog from "./CarrierVehicleCreateDialog";
 import EditableFieldList from "./EditableFieldList";
@@ -14,6 +14,7 @@ import FieldEditDialog, {EditedField} from "./FieldEditDialog";
 import {CarrierDto, CarrierField, CarrierVehicleDto, VEHICLE_TYPES, VehicleField} from "./model/Carrier";
 import "../Pallets/styles/pallets.css";
 import "./styles/carriers.css";
+import {getBackendErrorMessage} from "../../api/errorMessage";
 
 type CarrierDetailsViewProps = {
     onOpenTab?: (tab: AppTabDefinition) => void;
@@ -37,7 +38,7 @@ function CarrierDetailsView({onOpenTab}: CarrierDetailsViewProps) {
             setCarrier((await CarrierService.get(decodeURIComponent(carrierId))).data);
         } catch (loadError) {
             setCarrier(null);
-            setError(palletErrorMessage(loadError, translations.view.loadError));
+            setError(getBackendErrorMessage(loadError, translations.view.loadError));
         } finally {
             setLoading(false);
         }
@@ -91,7 +92,7 @@ function CarrierDetailsView({onOpenTab}: CarrierDetailsViewProps) {
             setCarrier(await action());
             setNotice(message);
         } catch (toggleError) {
-            setError(palletErrorMessage(toggleError, translations.fieldEdit.error));
+            setError(getBackendErrorMessage(toggleError, translations.fieldEdit.error));
         } finally {
             setBusy(false);
         }

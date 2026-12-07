@@ -6,8 +6,9 @@ import CarrierService from "../../hooks/CarrierService";
 import DriverService from "../../hooks/DriverService";
 import pl from "../../i18n/translate";
 import {TRANSPORT_TYPES, TransportTypeDto} from "../Pallets/model/Pallet";
-import {palletErrorMessage, transportTypeLabel} from "../Pallets/palletLabels";
+import {transportTypeLabel} from "../Pallets/palletLabels";
 import {CarrierDto, VEHICLE_TYPES, VehicleTypeDto} from "./model/Carrier";
+import {getBackendErrorMessage} from "../../api/errorMessage";
 
 type CarrierCreateDialogProps = {
     open: boolean;
@@ -90,7 +91,7 @@ function CarrierCreateDialog({open, onClose, onCreated}: CarrierCreateDialogProp
             }
             onCreated(carrier);
         } catch (createError) {
-            setError(palletErrorMessage(createError, translations.error));
+            setError(getBackendErrorMessage(createError, translations.error));
         } finally {
             setSaving(false);
         }

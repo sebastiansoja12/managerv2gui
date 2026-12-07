@@ -4,8 +4,8 @@ import {Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuIt
 import {PersonAdd} from "components/ui/icons";
 import DriverService from "../../hooks/DriverService";
 import pl from "../../i18n/translate";
-import {palletErrorMessage} from "../Pallets/palletLabels";
 import {CarrierDto, DriverDto} from "./model/Carrier";
+import {getBackendErrorMessage} from "../../api/errorMessage";
 
 type DriverCreateDialogProps = {
     carriers: CarrierDto[];
@@ -58,7 +58,7 @@ function DriverCreateDialog({carriers, open, onClose, onCreated}: DriverCreateDi
             });
             onCreated(response.data);
         } catch (saveError) {
-            setError(palletErrorMessage(saveError, translations.error));
+            setError(getBackendErrorMessage(saveError, translations.error));
         } finally {
             setSaving(false);
         }
