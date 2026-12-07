@@ -4694,7 +4694,7 @@ export const pl = {
             arrivedFrom: "Poprzedni oddział",
             current: "Aktualny oddział",
             next: "Następny oddział",
-            awaiting: "Przesyłka jest oczekiwana w oddziale {viewer}, ale jeszcze do niego nie dotarła. Powinna przyjść z oddziału {expected}, obecnie jest w {current}.",
+            awaiting: "Przesyłka jest oczekiwana w oddziale {viewer}, ale jeszcze do niego nie dotarła. Powinna dotrzeć z oddziału {expected}, obecnie jest w {current}.",
             offRoute: "Aktualny oddział {current} nie leży na planowanej trasie przesyłki.",
             states: {
                 passed: "Minięty",
