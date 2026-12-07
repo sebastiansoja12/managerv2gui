@@ -4,10 +4,12 @@ import {QrCodeScanner} from "components/ui/icons";
 import PalletService from "../../hooks/PalletService";
 import pl from "../../i18n/translate";
 import {PalletScanResponseDto} from "./model/Pallet";
-import {palletErrorLabel, palletErrorMessage, palletStatusLabel, shipmentIdValue} from "./palletLabels";
+import {palletStatusLabel, shipmentIdValue} from "./palletLabels";
 import {AppTabDefinition} from "../AppShell/types";
 import {palletDetailsTab} from "./palletNavigation";
 import "./styles/pallets.css";
+import {getBackendErrorMessage} from "../../api/errorMessage";
+import {problemLabel} from "../../api/problemCode";
 
 type ScanState = "idle" | "scanning" | "loaded" | "alreadyLoaded" | "partial" | "rejected" | "error";
 
@@ -58,12 +60,12 @@ function PalletScanner({onOpenTab}: PalletScannerProps) {
             const response = await PalletService.scan(normalizedTrackingNumber);
             setScanResponse(response.data);
             setState(resolveScanState(response.data));
-            setErrorDescription(palletErrorLabel(response.data.errorCode) || response.data.errorMessage || null);
+            setErrorDescription(problemLabel(response.data.errorCode, response.data.errorMessage) || response.data.errorMessage || null);
             setTrackingNumber("");
         } catch (error) {
             setScanResponse(null);
             setState("error");
-            setErrorDescription(palletErrorMessage(error, translations.feedback.error));
+            setErrorDescription(getBackendErrorMessage(error, translations.feedback.error));
         } finally {
             focusInput();
         }

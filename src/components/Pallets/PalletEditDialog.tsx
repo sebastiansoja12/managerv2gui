@@ -6,8 +6,8 @@ import PalletService from "../../hooks/PalletService";
 import pl from "../../i18n/translate";
 import Department from "../../class/depots/Department";
 import {PALLET_PRIORITIES, PALLET_TYPES, PalletDto, PalletHandlingPriorityDto, PalletTypeDto} from "./model/Pallet";
-import {palletErrorMessage} from "./palletLabels";
 import DepartmentPicker from "../Departments/DepartmentPicker";
+import {getBackendErrorMessage} from "../../api/errorMessage";
 
 type PalletEditDialogProps = {
     open: boolean;
@@ -108,7 +108,7 @@ function PalletEditDialog({open, pallet, departments, departmentLabel, onClose, 
             }
             onSaved(updated);
         } catch (saveError) {
-            setError(palletErrorMessage(saveError, translations.error));
+            setError(getBackendErrorMessage(saveError, translations.error));
         } finally {
             setSaving(false);
         }

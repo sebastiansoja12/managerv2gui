@@ -1,21 +1,8 @@
 import pl from "../../i18n/translate";
-import {getBackendErrorMessage} from "../../api/errorMessage";
-import {palletErrorCode, palletErrorDetail} from "../../hooks/PalletService";
 import {PalletDto, PalletStatusDto, TransportTypeDto} from "./model/Pallet";
 
 export const palletStatusLabel = (status?: PalletStatusDto | null) =>
     status ? pl.pallets.status[status] || status : pl.common.dash;
-
-export const palletErrorLabel = (code?: string | null) => {
-    if (!code) {
-        return null;
-    }
-    const labels = pl.pallets.errors as unknown as Record<string, string>;
-    return labels[code] || null;
-};
-
-export const palletErrorMessage = (error: unknown, fallback: string) =>
-    palletErrorLabel(palletErrorCode(error)) || palletErrorDetail(error) || getBackendErrorMessage(error, fallback);
 
 export const shipmentIdValue = (shipmentId: string | number | {value: string | number} | null | undefined) => {
     if (shipmentId === null || shipmentId === undefined) {

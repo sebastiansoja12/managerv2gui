@@ -6,7 +6,7 @@ import PalletService from "../../hooks/PalletService";
 import pl from "../../i18n/translate";
 import {PalletDto} from "./model/Pallet";
 import PalletShipmentPicker, {SelectedShipment} from "./PalletShipmentPicker";
-import {palletErrorMessage} from "./palletLabels";
+import {getBackendErrorMessage} from "../../api/errorMessage";
 
 type PalletAddShipmentsDialogProps = {
     open: boolean;
@@ -44,7 +44,7 @@ function PalletAddShipmentsDialog({open, pallet, onClose, onAdded}: PalletAddShi
                 selected.map((shipment) => shipment.trackingNumber));
             onAdded(response.data, selected.length);
         } catch (addError) {
-            setError(palletErrorMessage(addError, translations.error));
+            setError(getBackendErrorMessage(addError, translations.error));
         } finally {
             setAdding(false);
         }

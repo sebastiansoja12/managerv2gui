@@ -32,12 +32,13 @@ import {PalletDto, PalletListVariant, PalletPageDto, PalletStatusDto} from "./mo
 import PalletCarrierDialog from "./PalletCarrierDialog";
 import {departmentLabel, isPalletEditable, isPalletTransportEditable} from "./PalletDetailsView";
 import PalletEditDialog from "./PalletEditDialog";
-import {formatPalletDate, formatPalletWeight, palletErrorMessage, palletStatusLabel, palletStatusTone} from "./palletLabels";
+import {formatPalletDate, formatPalletWeight, palletStatusLabel, palletStatusTone} from "./palletLabels";
 import {palletDetailsTab} from "./palletNavigation";
 import {usePalletDocuments} from "./usePalletDocuments";
 import "../Shipment/styles/shipments.css";
 import "./styles/pallets.css";
 import DepartmentPicker from "../Departments/DepartmentPicker";
+import {getBackendErrorMessage} from "../../api/errorMessage";
 
 const FETCH_SIZE = 200;
 const PAGE_SIZE = 20;
@@ -103,7 +104,7 @@ function PalletList({variant, onOpenTab}: PalletListProps) {
             setPalletPage(response.data);
         } catch (loadError) {
             setPalletPage(null);
-            setError(palletErrorMessage(loadError, translations.loadError));
+            setError(getBackendErrorMessage(loadError, translations.loadError));
         } finally {
             setLoading(false);
         }
@@ -220,7 +221,7 @@ function PalletList({variant, onOpenTab}: PalletListProps) {
             setPalletToCancel(null);
             await loadPallets();
         } catch (cancelPalletError) {
-            setCancelError(palletErrorMessage(cancelPalletError, translations.cancelError));
+            setCancelError(getBackendErrorMessage(cancelPalletError, translations.cancelError));
         } finally {
             setCancelling(false);
         }

@@ -7,9 +7,9 @@ import {AppTabDefinition} from "../AppShell/types";
 import {PalletDto} from "./model/Pallet";
 import PalletShipmentPicker, {SelectedShipment} from "./PalletShipmentPicker";
 import PalletSummary from "./PalletSummary";
-import {palletErrorMessage} from "./palletLabels";
 import {palletDetailsTab} from "./palletNavigation";
 import "./styles/pallets.css";
+import {getBackendErrorMessage} from "../../api/errorMessage";
 
 export {PALLET_SHIPMENT_STATUSES} from "./PalletShipmentPicker";
 
@@ -43,7 +43,7 @@ function PalletCreateFromShipments({onOpenTab}: PalletCreateFromShipmentsProps) 
             setSelected([]);
             setReloadKey((current) => current + 1);
         } catch (error) {
-            setCreateError(palletErrorMessage(error, translations.createError));
+            setCreateError(getBackendErrorMessage(error, translations.createError));
         } finally {
             setCreating(false);
         }

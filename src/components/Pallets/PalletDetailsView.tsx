@@ -52,18 +52,12 @@ import AuditLogTimeline from "../AuditLog/AuditLogTimeline";
 import PalletHistoryTimeline from "./PalletHistoryTimeline";
 import PalletSummary from "./PalletSummary";
 import {isPalletCancellable} from "./PalletList";
-import {
-    formatPalletDate,
-    formatPalletWeight,
-    palletErrorLabel,
-    palletErrorMessage,
-    palletStatusLabel,
-    palletStatusTone,
-    transportTypeLabel,
-} from "./palletLabels";
+import {formatPalletDate, formatPalletWeight, palletStatusLabel, palletStatusTone, transportTypeLabel} from "./palletLabels";
 import {palletUnloadTab} from "./palletNavigation";
 import {usePalletDocuments} from "./usePalletDocuments";
 import "./styles/pallets.css";
+import {getBackendErrorMessage} from "../../api/errorMessage";
+import {problemLabel} from "../../api/problemCode";
 
 type PalletDetailsViewProps = {
     onOpenTab?: (tab: AppTabDefinition) => void;
@@ -157,7 +151,7 @@ function PalletDetailsView({onOpenTab}: PalletDetailsViewProps) {
             setPallet(response.data);
         } catch (error) {
             setPallet(null);
-            setLoadError(palletErrorMessage(error, translations.loadError));
+            setLoadError(getBackendErrorMessage(error, translations.loadError));
         } finally {
             setLoading(false);
         }
@@ -228,7 +222,7 @@ function PalletDetailsView({onOpenTab}: PalletDetailsViewProps) {
             .catch((error) => {
                 if (active) {
                     setHistory([]);
-                    setHistoryError(palletErrorMessage(error, pl.pallets.history.loadError));
+                    setHistoryError(getBackendErrorMessage(error, pl.pallets.history.loadError));
                 }
             })
             .finally(() => active && setHistoryLoading(false));
@@ -258,7 +252,7 @@ function PalletDetailsView({onOpenTab}: PalletDetailsViewProps) {
                 setActionInfo(successMessage);
             }
         } catch (error) {
-            setActionError(palletErrorMessage(error, translations.actionError));
+            setActionError(getBackendErrorMessage(error, translations.actionError));
         } finally {
             setBusy(false);
         }
@@ -294,7 +288,7 @@ function PalletDetailsView({onOpenTab}: PalletDetailsViewProps) {
         runAction(async () => {
             const response = await PalletService.scan(pallet.trackingNumber);
             if (!response.data.success) {
-                throw new Error(palletErrorLabel(response.data.errorCode) || response.data.errorMessage || translations.actionError);
+                throw new Error(problemLabel(response.data.errorCode, response.data.errorMessage) || response.data.errorMessage || translations.actionError);
             }
             return (await PalletService.getByTrackingNumber(pallet.trackingNumber)).data;
         }, translations.loadSuccess);

@@ -15,8 +15,6 @@ jest.mock("../../hooks/AuditLogService", () => ({
 }));
 jest.mock("../../hooks/PalletService", () => ({
     __esModule: true,
-    palletErrorCode: () => null,
-    palletErrorDetail: () => null,
     savePalletDocument: jest.fn(),
     default: {getByTrackingNumber: jest.fn(), addShipments: jest.fn(), removeShipment: jest.fn(), setMaxWeight: jest.fn(), getHistory: jest.fn(), assignCarrier: jest.fn(), changeStatus: jest.fn(), getDocument: jest.fn(), update: jest.fn(), changeDepartments: jest.fn(), scan: jest.fn(), cancel: jest.fn(), revertLoading: jest.fn(), unload: jest.fn()},
 }));

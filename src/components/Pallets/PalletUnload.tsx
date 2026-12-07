@@ -22,10 +22,11 @@ import {AppTabDefinition} from "../AppShell/types";
 import {playScanFeedback} from "../ShipmentScanner/scanFeedbackSound";
 import {readScannerPreferences, saveScannerPreferences, ScannerPreferences} from "../ShipmentScanner/scannerPreferences";
 import {PalletDto} from "./model/Pallet";
-import {palletErrorMessage, palletStatusLabel} from "./palletLabels";
+import {palletStatusLabel} from "./palletLabels";
 import {palletDetailsTab} from "./palletNavigation";
 import {missingShipments, normalizeUnloadCode, resolveUnloadScan, UnloadShipment} from "./palletUnloadScan";
 import "./styles/pallets.css";
+import {getBackendErrorMessage} from "../../api/errorMessage";
 
 type FeedbackState = "ready" | "scanned" | "duplicate" | "notOnPallet" | "invalidCode" | "allScanned"
     | "loadingPallet" | "loadError" | "unloading" | "unloaded" | "unloadedWithMissing" | "error";
@@ -127,7 +128,7 @@ function PalletUnload({onOpenTab}: PalletUnloadProps) {
             }
             focus(shipmentInputRef);
         } catch (error) {
-            setFeedback({state: "loadError", description: palletErrorMessage(error, translations.loadError)});
+            setFeedback({state: "loadError", description: getBackendErrorMessage(error, translations.loadError)});
             focus(palletInputRef);
         }
     }, [translations]);
@@ -198,7 +199,7 @@ function PalletUnload({onOpenTab}: PalletUnloadProps) {
                 ? {state: "unloadedWithMissing", description: translations.missingCount.replace("{count}", String(missingIds.length))}
                 : {state: "unloaded", description: unloadedPallet.trackingNumber});
         } catch (error) {
-            setFeedback({state: "error", description: palletErrorMessage(error, translations.feedback.error)});
+            setFeedback({state: "error", description: getBackendErrorMessage(error, translations.feedback.error)});
         }
     };
 

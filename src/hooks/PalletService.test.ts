@@ -7,7 +7,8 @@ jest.mock("../http-common", () => ({
     },
 }));
 
-import PalletService, {palletErrorCode, palletErrorDetail} from "./PalletService";
+import PalletService from "./PalletService";
+import {problemCodeOf, problemDetailOf} from "../api/problemCode";
 
 describe("PalletService", () => {
     beforeEach(() => {
@@ -67,8 +68,8 @@ describe("PalletService", () => {
     it("reads the problem details code of a failed request", () => {
         const error = {status: 503, message: "x", details: {detail: "Pallet service is temporarily unavailable", properties: {code: "PALLET_SERVICE_UNAVAILABLE"}}};
 
-        expect(palletErrorCode(error)).toBe("PALLET_SERVICE_UNAVAILABLE");
-        expect(palletErrorDetail(error)).toBe("Pallet service is temporarily unavailable");
-        expect(palletErrorCode(new Error("network"))).toBeNull();
+        expect(problemCodeOf(error)).toBe("PALLET_SERVICE_UNAVAILABLE");
+        expect(problemDetailOf(error)).toBe("Pallet service is temporarily unavailable");
+        expect(problemCodeOf(new Error("network"))).toBeNull();
     });
 });
