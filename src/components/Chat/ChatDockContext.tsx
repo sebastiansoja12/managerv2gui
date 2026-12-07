@@ -95,6 +95,8 @@ export function OrganizationChatDockProvider({children, service = OrganizationCh
     return <ChatDockContext.Provider value={value}>{children}</ChatDockContext.Provider>;
 }
 
+export const useOptionalOrganizationChatDock = () => useContext(ChatDockContext);
+
 export const useOrganizationChatDock = () => {
     const context = useContext(ChatDockContext);
     if (!context) {
