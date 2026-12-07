@@ -4534,7 +4534,7 @@
 
 .shipment-dashboard-right-rail {
     grid-column: 10 / 13;
-    grid-row: 1 / span 4;
+    grid-row: 1 / span 3;
 }
 
 .shipment-dashboard-delivery {
@@ -4542,19 +4542,17 @@
     grid-row: 2;
 }
 
-.shipment-dashboard-lower-grid {
+
+.shipment-dashboard-bottom-tools {
     grid-column: 1 / 10;
     grid-row: 3;
 }
 
-.shipment-dashboard-bottom-tools {
-    grid-column: 1 / 10;
-    grid-row: 4;
-}
-
 .shipment-dashboard-main > .shipment-details-person-sender,
 .shipment-dashboard-main > .shipment-details-person-recipient,
-.shipment-dashboard-main > .shipment-address-route-map-section {
+.shipment-dashboard-main > .shipment-address-route-map-section,
+.shipment-dashboard-main > .shipment-details-route-tab,
+.shipment-dashboard-main > .shipment-details-history-tab {
     grid-column: 1 / 10;
     grid-row: 1;
 }
@@ -4686,11 +4684,6 @@
     font-weight: 850;
 }
 
-.shipment-dashboard-lower-grid {
-    display: grid;
-    gap: 14px;
-    grid-template-columns: minmax(0, 1fr);
-}
 
 .shipment-dashboard-finance {
     padding: 16px;
@@ -5275,7 +5268,9 @@
     .shipment-dashboard-data-card,
     .shipment-dashboard-main > .shipment-details-person-sender,
     .shipment-dashboard-main > .shipment-details-person-recipient,
-    .shipment-dashboard-main > .shipment-address-route-map-section {
+    .shipment-dashboard-main > .shipment-address-route-map-section,
+    .shipment-dashboard-main > .shipment-details-route-tab,
+    .shipment-dashboard-main > .shipment-details-history-tab {
         grid-column: 1 / -1;
         grid-row: 1;
     }
@@ -5285,19 +5280,15 @@
         grid-row: 2;
     }
 
-    .shipment-dashboard-lower-grid {
+
+    .shipment-dashboard-bottom-tools {
         grid-column: 1 / -1;
         grid-row: 3;
     }
 
-    .shipment-dashboard-bottom-tools {
-        grid-column: 1 / -1;
-        grid-row: 4;
-    }
-
     .shipment-dashboard-right-rail {
         grid-column: 1 / -1;
-        grid-row: 5;
+        grid-row: 4;
         grid-template-columns: minmax(0, 1fr) minmax(280px, 0.42fr);
     }
 }
@@ -5310,13 +5301,15 @@
 
     .shipment-dashboard-right-rail {
         grid-column: auto;
-        grid-row: 5;
+        grid-row: 4;
     }
 
     .shipment-dashboard-data-card,
     .shipment-dashboard-main > .shipment-details-person-sender,
     .shipment-dashboard-main > .shipment-details-person-recipient,
-    .shipment-dashboard-main > .shipment-address-route-map-section {
+    .shipment-dashboard-main > .shipment-address-route-map-section,
+    .shipment-dashboard-main > .shipment-details-route-tab,
+    .shipment-dashboard-main > .shipment-details-history-tab {
         grid-column: 1;
         grid-row: 1;
     }
@@ -5326,14 +5319,10 @@
         grid-row: 2;
     }
 
-    .shipment-dashboard-lower-grid {
-        grid-column: 1;
-        grid-row: 3;
-    }
 
     .shipment-dashboard-bottom-tools {
         grid-column: 1;
-        grid-row: 4;
+        grid-row: 3;
     }
 
     .shipment-dashboard-facts {
@@ -5364,9 +5353,6 @@
         border-bottom: 0;
     }
 
-    .shipment-dashboard-lower-grid {
-        grid-template-columns: 1fr;
-    }
 
     .shipment-dashboard-bottom-tools {
         grid-template-columns: 1fr;
