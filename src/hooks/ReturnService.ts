@@ -73,10 +73,17 @@ const validateToken = (request: ReturnTokenValidationRequest) =>
         },
     );
 
+const assign = (returnPackageId: string, userId: string) =>
+    managerClient.put<{assignedTo: {value: string}}, void>(
+        `/returns/packages/${returnPackageId}/assignee`,
+        {assignedTo: {value: userId}},
+    );
+
 const cancel = (returnPackageId: string) =>
     managerClient.delete<undefined, void>(`/returns/packages/${returnPackageId}`, undefined);
 
 const ReturnService = {
+    assign,
     cancel,
     changeReasonCode,
     complete,

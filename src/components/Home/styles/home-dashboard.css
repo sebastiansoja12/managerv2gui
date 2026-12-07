@@ -761,7 +761,7 @@
     display: grid;
     align-items: end;
     gap: 8px;
-    grid-template-columns: minmax(172px, 0.32fr) minmax(230px, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     min-width: 0;
 }
 
