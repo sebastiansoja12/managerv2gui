@@ -136,6 +136,7 @@ describe("people labels", () => {
         expect(userLabel(users, "6047483447382963523")).toBe("kurier.kt1");
         expect(userLabel(users, "1")).toBe("1");
         expect(userLabel(users, null)).toBe(pl.common.dash);
+        expect(userLabel(users, "0")).toBe(pl.common.systemUser);
     });
 
     it("shows the supplier code instead of the supplier id", () => {

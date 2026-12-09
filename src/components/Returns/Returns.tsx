@@ -63,6 +63,7 @@ import {
 import {AppTabDefinition} from "../AppShell/types";
 import "./styles/returns.css";
 import DepartmentPicker from "../Departments/DepartmentPicker";
+import {isSystemUser} from "../../utils/systemUser";
 
 type Notice = {
     severity: "success" | "error" | "info";
@@ -163,6 +164,9 @@ function Returns({onOpenTab}: ReturnsProps) {
     );
 
     const userLabel = (userId?: StringValue | null, username?: StringValue | null) => {
+        if (isSystemUser(userId?.value)) {
+            return pl.common.systemUser;
+        }
         if (!userId?.value) {
             return pl.common.dash;
         }
@@ -191,7 +195,7 @@ function Returns({onOpenTab}: ReturnsProps) {
     const availableDepartments = useMemo(() => departments
         .filter((department) => department.status === "ACTIVE")
         .filter((department) => canAccessDepartment(user?.role, user?.departmentCode, departmentCode(department)))
-        .sort((left, right) => departmentCode(left).localeCompare(departmentCode(right), pl.common.locale)), [departments, user]);
+        .sort((left, right) => departmentCode(left).localeCompare(departmentCode(right), pl.common.locale)), [departments, user?.role, user?.departmentCode]);
     const availableDepartmentCodes = useMemo(
         () => new Set(availableDepartments.map(departmentCode)),
         [availableDepartments],

@@ -1,5 +1,6 @@
 import pl from "../../i18n/translate";
 import {AuditLogEntryDto, AuditLogResourceType} from "./model/AuditLogEntry";
+import {isSystemUser} from "../../utils/systemUser";
 
 export const auditLogActionLabel = (resourceType: AuditLogResourceType, action: string) => {
     const resourceActions = (pl.auditLog.actions as Record<string, Record<string, string> | string>)[resourceType];
@@ -23,7 +24,7 @@ export const auditLogFieldLabel = (field: string) => {
 };
 
 export const auditLogActorLabel = (entry: Pick<AuditLogEntryDto, "system" | "username" | "userId">) => {
-    if (entry.system) {
+    if (entry.system || isSystemUser(entry.userId)) {
         return pl.auditLog.systemActor;
     }
     return entry.username || (entry.userId !== null ? String(entry.userId) : pl.common.dash);

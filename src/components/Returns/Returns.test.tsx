@@ -8,8 +8,10 @@ import pl from "../../i18n/translate";
 import Returns from "./Returns";
 import {ReturnPackageDto} from "./model/ReturnPackage";
 
+const mockAuthUser: {departmentCode: string; role?: string} = {departmentCode: "WAW01"};
+
 jest.mock("../../auth/AuthState", () => ({
-    useAuthState: () => ({user: {departmentCode: "WAW01"}}),
+    useAuthState: () => ({user: {...mockAuthUser}}),
 }));
 
 jest.mock("../../hooks/ReturnService", () => ({
@@ -79,6 +81,7 @@ const renderReturns = (
 
 describe("Returns", () => {
     beforeEach(() => {
+        mockAuthUser.role = undefined;
         jest.clearAllMocks();
         mockedReturnService.getAllByDepartment.mockResolvedValue([returnPackage]);
         mockedUserManagementService.getAll.mockResolvedValue({
@@ -210,6 +213,18 @@ describe("Returns", () => {
         expect(await screen.findByText("#41")).toBeInTheDocument();
     });
 
+    it("shows the system instead of user id 0", async () => {
+        mockedReturnService.get.mockResolvedValue({
+            data: {...returnPackage, assignedTo: {value: "0"}, processedBy: {value: "0"}},
+            status: 200,
+        });
+
+        renderReturns({}, `/returns/${returnPackage.returnPackageId.value}`);
+
+        expect(await screen.findByText(`${pl.returns.fields.processedBy}: ${pl.common.systemUser}`)).toBeInTheDocument();
+        expect(screen.queryByText("#0")).not.toBeInTheDocument();
+    });
+
     it("prefers usernames resolved by the backend", async () => {
         mockedUserManagementService.getAll.mockRejectedValue(new Error("Forbidden"));
         mockedReturnService.get.mockResolvedValue({
@@ -238,7 +253,7 @@ describe("Returns", () => {
         const dialog = await screen.findByRole("dialog");
         fireEvent.mouseDown(within(dialog).getByRole("combobox"));
         const options = await screen.findAllByRole("option");
-        expect(options.map((option) => option.textContent)).toEqual([
+        expect(options.map((option) => option.firstChild?.textContent)).toEqual([
             "@jkowalski · Jan Kowalski",
             "@anowak · Anna Nowak",
         ]);
@@ -283,13 +298,15 @@ describe("Returns", () => {
             departmentId === "3" ? [krakowReturn] : [returnPackage]
         ));
 
+        mockAuthUser.role = "SUPERADMIN";
         renderReturns();
 
         await screen.findByRole("rowheader", {name: returnPackage.returnPackageId.value});
 
-        fireEvent.change(screen.getByRole("combobox", {name: pl.returns.list.departmentFilter}), {
-            target: {value: "KRK02"},
-        });
+        const departmentFilter = screen.getByRole("combobox", {name: pl.returns.list.departmentFilter});
+        fireEvent.focus(departmentFilter);
+        fireEvent.change(departmentFilter, {target: {value: "KRK02"}});
+        fireEvent.mouseDown(await screen.findByRole("option", {name: /KRK02/}));
 
         expect(await screen.findByRole("rowheader", {name: krakowReturn.returnPackageId.value})).toBeInTheDocument();
         expect(screen.queryByRole("rowheader", {name: returnPackage.returnPackageId.value})).not.toBeInTheDocument();
@@ -309,12 +326,11 @@ describe("Returns", () => {
 
         fireEvent.click(screen.getByRole("button", {name: pl.returns.actions.create}));
         const dialog = screen.getByRole("dialog");
-        const departmentSelect = within(dialog).getByRole("combobox", {name: /Oddział obsługujący/});
-        fireEvent.mouseDown(departmentSelect);
-        const warsawOption = await screen.findByRole("option", {name: "WAW01 — Warszawa"});
-        expect(screen.queryByRole("option", {name: /KT1/})).not.toBeInTheDocument();
         fireEvent.change(within(dialog).getByRole("textbox", {name: /Numer przesyłki/}), {target: {value: "PL582104TRK"}});
-        fireEvent.click(warsawOption);
+        fireEvent.focus(within(dialog).getByRole("combobox", {name: /Oddział obsługujący/}));
+        const warsawOption = await screen.findByRole("option", {name: /WAW01/});
+        expect(screen.queryByRole("option", {name: /KT1/})).not.toBeInTheDocument();
+        fireEvent.mouseDown(warsawOption);
         fireEvent.mouseDown(within(dialog).getByRole("combobox", {name: pl.returns.fields.reasonCode}));
         fireEvent.click(await screen.findByRole("option", {name: pl.returns.reasonCodes.RECIPIENT_REFUSED}));
         fireEvent.change(within(dialog).getByRole("textbox", {name: /Opis powodu/}), {target: {value: "Recipient refused delivery"}});

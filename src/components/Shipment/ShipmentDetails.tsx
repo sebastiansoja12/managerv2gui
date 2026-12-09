@@ -1525,7 +1525,7 @@ const ShipmentDetails: React.FC = () => {
                                                                 <span>{deliveryOutcomeLabel(latestDeliveryStep.outcome)}</span>
                                                             </div>
                                                             <div className="shipment-delivery-step-facts">
-                                                                <div><span>{pl.deliveries.userLabel}</span><strong>{latestDeliveryStep.userId || pl.common.dash}</strong></div>
+                                                                <div><span>{pl.deliveries.userLabel}</span><strong>{userName(latestDeliveryStep.userId)}</strong></div>
                                                                 <div><span>{pl.deliveries.departmentLabel}</span><strong>{departmentCodeLabel(departments, latestDeliveryStep.departmentId)}</strong></div>
                                                                 <div><span>{pl.deliveries.courierLabel}</span><strong>{latestDeliveryStep.supplierId || pl.common.dash}</strong></div>
                                                             </div>
