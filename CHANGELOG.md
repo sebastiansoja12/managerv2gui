@@ -1,3 +1,28 @@
+## [1.0.0] - 2027-01-01
+
+### Added
+- Public return request page where the client enters the tracking number, confirms the e-mailed code and prints a return label with a barcode.
+- Return assignment with an assignee picker and redesigned return details with status guidance, progress and links to the shipments.
+- Payments, invoices, manual invoice drafts, price list and customer billing views available only with operator payments.
+- System variables and integration dead letters tabs in the platform system panel.
+- Shipment department route section with the previous, current and next department and an origin department contact.
+- Warehouse worker role in users, devices, announcements and the operational profile.
+- Problem code labels in all languages used to resolve backend errors before falling back to the message.
+- Rate limit notice on throttled requests and per-client limits with a stricter login limit in the nginx proxy.
+- Playwright E2E suite with login, protected route redirect and authenticated shell tests.
+
+### Changed
+- User id 0 is shown as the system in returns, processes, deliveries, shipment details and the audit log.
+- Shipments are identified by tracking number instead of shipment id in shipment, delivery, incident and pallet views.
+- Shipment form options, pickup points and external tracking follow the operator feature list instead of shipping capability flags.
+- Acting department switching moved to the navbar and operator settings sections are saved from a shared draft bar.
+- Renamed the Operator Control module to Internal Panel.
+
+### Fixed
+- The returns list no longer re-renders in a loop when the signed-in user object changes.
+- The floating department list is no longer clipped in the courier form.
+- The delivery signature preview stays inside its row.
+
 ## [2026.4] - 2026-11-26
 
 ### Added
