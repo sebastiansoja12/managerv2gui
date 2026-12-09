@@ -78,6 +78,7 @@ export const de: typeof pl = {
     },
     common: {
         copyError: "Der Text konnte nicht kopiert werden. Prüfen Sie die Browserberechtigungen oder kopieren Sie den Text manuell.",
+        systemUser: "System",
         brand: "Manager 2.0",
         locale: "de-DE",
         dash: "-",
@@ -4218,6 +4219,44 @@ export const de: typeof pl = {
             generic: "Das Passwort konnte nicht festgelegt werden. Bitte versuchen Sie es erneut.",
         },
     },
+    returnRequest: {
+        page: {
+            title: "Sendung zurücksenden",
+            subtitle: "Registrieren Sie die Rücksendung einer erhaltenen Sendung. Wir senden einen Bestätigungscode an die E-Mail-Adresse des Empfängers.",
+        },
+        details: {
+            operator: "Unternehmen, das die Sendung verschickt hat",
+            operatorPlaceholder: "Unternehmen wählen",
+            trackingNumber: "Sendungsnummer",
+            email: "E-Mail des Empfängers",
+            emailHint: "Die beim Versand angegebene E-Mail-Adresse.",
+            reason: "Rücksendegrund",
+            submit: "Code senden",
+        },
+        code: {
+            sent: "Wenn die Angaben übereinstimmen, haben wir einen Code an die E-Mail-Adresse des Empfängers gesendet.",
+            label: "Code aus der E-Mail",
+            resend: "Erneut senden",
+            resendIn: "Erneut senden in {seconds} s",
+            submit: "Rücksendung registrieren",
+        },
+        done: {
+            title: "Rücksendung registriert",
+            returnToken: "Rücksendecode",
+            returnTrackingNumber: "Sendungsnummer der Rücksendung",
+            copy: "Kopieren",
+            tokenIsEnough: "Es genügt, dem Kurier den Rücksendecode zu zeigen. Das Drucken des Etiketts ist optional.",
+            printLabel: "Etikett drucken",
+        },
+        label: {
+            title: "Rücksendeetikett",
+            returnToken: "Rücksendecode",
+            originalTrackingNumber: "Ursprüngliche Sendungsnummer",
+        },
+        errors: {
+            generic: "Die Rücksendung konnte nicht verarbeitet werden. Versuchen Sie es später erneut.",
+        },
+    },
     shipmentEdit: {
         page: {
             title: "Sendungsdaten ändern",
@@ -6986,6 +7025,11 @@ export const de: typeof pl = {
         RETURN_ASSIGNEE_REJECTED: "Die Rücksendung kann diesem Benutzer nicht zugewiesen werden. {detail}",
         RETURN_DEPARTMENT_ACCESS_DENIED: "Die Rücksendung gehört zu einer anderen Niederlassung.",
         RETURN_PACKAGE_NOT_FOUND: "Die Rücksendung existiert nicht.",
+        RETURN_REQUEST_ALREADY_REGISTERED: "Für diese Sendung wurde bereits eine Rücksendung registriert.",
+        RETURN_REQUEST_CODE_ATTEMPTS_EXCEEDED: "Zu viele Versuche. Fordern Sie einen neuen Code an.",
+        RETURN_REQUEST_CODE_EXPIRED: "Der Code ist abgelaufen oder wurde bereits verwendet. Fordern Sie einen neuen Code an.",
+        RETURN_REQUEST_CODE_INVALID: "Ungültiger Code.",
+        RETURN_REQUEST_CODE_REQUESTS_EXCEEDED: "Es wurden zu viele Codes gesendet. Versuchen Sie es später erneut.",
         RETURN_REQUEST_REJECTED: "Der Rücksendedienst hat den Vorgang abgelehnt.",
         ROUTE_TRACKER_SERVICE_ERROR: "Im Routenverfolgungsdienst ist ein Fehler aufgetreten.",
         ROUTE_TRACKER_SERVICE_NOT_AVAILABLE: "Der Routenverfolgungsdienst ist nicht verfügbar.",

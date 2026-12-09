@@ -1,0 +1,134 @@
+.return-request-card {
+    display: grid;
+    gap: 18px;
+    max-width: 520px;
+    width: 100%;
+}
+
+.return-request-header {
+    align-items: center;
+    display: flex;
+    gap: 14px;
+}
+
+.return-request-header h1 {
+    margin: 0;
+}
+
+.return-request-header p {
+    color: var(--muted-foreground);
+    margin: 4px 0 0;
+}
+
+.return-request-brand {
+    align-items: center;
+    background: var(--primary);
+    border-radius: var(--radius-control);
+    color: var(--primary-foreground);
+    display: inline-flex;
+    flex-shrink: 0;
+    height: 44px;
+    justify-content: center;
+    width: 44px;
+}
+
+.return-request-form,
+.return-request-done {
+    display: grid;
+    gap: 14px;
+}
+
+.return-request-field {
+    display: grid;
+    gap: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.return-request-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.return-request-done > svg {
+    color: var(--success, var(--primary));
+    height: 40px;
+    width: 40px;
+}
+
+.return-request-caption {
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.return-request-token {
+    align-items: center;
+    background: var(--surface-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    padding: 12px 14px;
+}
+
+.return-request-token code {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    overflow-wrap: anywhere;
+}
+
+.return-request-tracking {
+    font-size: 1rem;
+}
+
+.return-request-label {
+    display: none;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    .return-request-label,
+    .return-request-label * {
+        visibility: visible;
+    }
+
+    .return-request-label {
+        border: 2px solid #000;
+        color: #000;
+        display: grid;
+        gap: 12px;
+        left: 0;
+        padding: 16px;
+        position: absolute;
+        top: 0;
+        width: 100mm;
+    }
+
+    .return-request-label header {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .return-request-label svg {
+        width: 100%;
+    }
+
+    .return-request-label dl {
+        display: grid;
+        gap: 4px 12px;
+        grid-template-columns: auto 1fr;
+        margin: 0;
+    }
+
+    .return-request-label dd {
+        margin: 0;
+    }
+}

@@ -79,6 +79,7 @@ export const en: typeof pl = {
     },
     common: {
         copyError: "Could not copy the text. Check browser permissions or copy the text manually.",
+        systemUser: "System",
         brand: "Manager 2.0",
         locale: "en-US",
         dash: "-",
@@ -4221,6 +4222,44 @@ export const en: typeof pl = {
             generic: "Could not set the password. Please try again.",
         },
     },
+    returnRequest: {
+        page: {
+            title: "Return a shipment",
+            subtitle: "Register a return of a shipment you received. We will send a confirmation code to the recipient's email.",
+        },
+        details: {
+            operator: "Company that sent the shipment",
+            operatorPlaceholder: "Choose a company",
+            trackingNumber: "Tracking number",
+            email: "Recipient email",
+            emailHint: "The email address given when the shipment was sent.",
+            reason: "Return reason",
+            submit: "Send code",
+        },
+        code: {
+            sent: "If the details match, we sent a code to the recipient's email.",
+            label: "Code from the email",
+            resend: "Send again",
+            resendIn: "Send again in {seconds} s",
+            submit: "Register return",
+        },
+        done: {
+            title: "Return registered",
+            returnToken: "Return code",
+            returnTrackingNumber: "Return tracking number",
+            copy: "Copy",
+            tokenIsEnough: "Showing the return code to the courier is enough. Printing the label is optional.",
+            printLabel: "Print label",
+        },
+        label: {
+            title: "Return label",
+            returnToken: "Return code",
+            originalTrackingNumber: "Original tracking number",
+        },
+        errors: {
+            generic: "The return could not be processed. Try again later.",
+        },
+    },
     shipmentEdit: {
         page: {
             title: "Change shipment details",
@@ -6976,6 +7015,11 @@ export const en: typeof pl = {
         RETURN_ASSIGNEE_REJECTED: "The return cannot be assigned to this user. {detail}",
         RETURN_DEPARTMENT_ACCESS_DENIED: "The return belongs to another department.",
         RETURN_PACKAGE_NOT_FOUND: "The return does not exist.",
+        RETURN_REQUEST_ALREADY_REGISTERED: "A return for this shipment has already been registered.",
+        RETURN_REQUEST_CODE_ATTEMPTS_EXCEEDED: "Too many attempts. Request a new code.",
+        RETURN_REQUEST_CODE_EXPIRED: "The code has expired or was already used. Request a new code.",
+        RETURN_REQUEST_CODE_INVALID: "Invalid code.",
+        RETURN_REQUEST_CODE_REQUESTS_EXCEEDED: "Too many codes were sent. Try again later.",
         RETURN_REQUEST_REJECTED: "The returns service rejected the operation.",
         ROUTE_TRACKER_SERVICE_ERROR: "An error occurred in the route tracking service.",
         ROUTE_TRACKER_SERVICE_NOT_AVAILABLE: "The route tracking service is not available.",

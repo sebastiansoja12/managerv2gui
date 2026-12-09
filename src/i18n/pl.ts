@@ -77,6 +77,7 @@ export const pl = {
     },
     common: {
         copyError: "Nie udało się skopiować tekstu. Sprawdź uprawnienia przeglądarki lub skopiuj tekst ręcznie.",
+        systemUser: "System",
         brand: "Manager 2.0",
         locale: "pl-PL",
         dash: "-",
@@ -4223,6 +4224,44 @@ export const pl = {
             generic: "Nie udało się ustawić hasła. Spróbuj ponownie.",
         },
     },
+    returnRequest: {
+        page: {
+            title: "Zwrot przesyłki",
+            subtitle: "Zarejestruj zwrot otrzymanej przesyłki. Kod potwierdzający wyślemy na adres e-mail odbiorcy.",
+        },
+        details: {
+            operator: "Firma, która nadała przesyłkę",
+            operatorPlaceholder: "Wybierz firmę",
+            trackingNumber: "Numer przesyłki",
+            email: "E-mail odbiorcy",
+            emailHint: "Adres e-mail podany przy nadaniu przesyłki.",
+            reason: "Powód zwrotu",
+            submit: "Wyślij kod",
+        },
+        code: {
+            sent: "Jeśli dane się zgadzają, wysłaliśmy kod na adres e-mail odbiorcy.",
+            label: "Kod z wiadomości e-mail",
+            resend: "Wyślij ponownie",
+            resendIn: "Wyślij ponownie za {seconds} s",
+            submit: "Zarejestruj zwrot",
+        },
+        done: {
+            title: "Zwrot zarejestrowany",
+            returnToken: "Kod zwrotu",
+            returnTrackingNumber: "Numer przesyłki zwrotnej",
+            copy: "Kopiuj",
+            tokenIsEnough: "Wystarczy pokazać kurierowi kod zwrotu. Drukowanie etykiety jest opcjonalne.",
+            printLabel: "Drukuj etykietę",
+        },
+        label: {
+            title: "Etykieta zwrotu",
+            returnToken: "Kod zwrotu",
+            originalTrackingNumber: "Pierwotny numer przesyłki",
+        },
+        errors: {
+            generic: "Nie udało się przetworzyć zwrotu. Spróbuj ponownie później.",
+        },
+    },
     shipmentEdit: {
         page: {
             title: "Zmiana danych przesyłki",
@@ -6991,6 +7030,11 @@ export const pl = {
         RETURN_ASSIGNEE_REJECTED: "Nie można przypisać zwrotu do tego użytkownika. {detail}",
         RETURN_DEPARTMENT_ACCESS_DENIED: "Zwrot należy do innego oddziału.",
         RETURN_PACKAGE_NOT_FOUND: "Zwrot nie istnieje.",
+        RETURN_REQUEST_ALREADY_REGISTERED: "Zwrot tej przesyłki został już zarejestrowany.",
+        RETURN_REQUEST_CODE_ATTEMPTS_EXCEEDED: "Przekroczono liczbę prób. Poproś o nowy kod.",
+        RETURN_REQUEST_CODE_EXPIRED: "Kod wygasł lub został już użyty. Poproś o nowy kod.",
+        RETURN_REQUEST_CODE_INVALID: "Nieprawidłowy kod.",
+        RETURN_REQUEST_CODE_REQUESTS_EXCEEDED: "Wysłano zbyt wiele kodów. Spróbuj ponownie później.",
         RETURN_REQUEST_REJECTED: "Serwis zwrotów odrzucił operację.",
         ROUTE_TRACKER_SERVICE_ERROR: "Wystąpił błąd w serwisie śledzenia trasy.",
         ROUTE_TRACKER_SERVICE_NOT_AVAILABLE: "Serwis śledzenia trasy jest niedostępny.",
