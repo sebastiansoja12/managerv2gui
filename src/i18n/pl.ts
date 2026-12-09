@@ -1526,6 +1526,7 @@ export const pl = {
                 ADMIN: "Administrator",
                 SUPERADMIN: "Superadministrator",
                 SUPPLIER: "Dostawca",
+                WAREHOUSE: "Magazynier",
             },
             languages: {
                 pl: "Polski",
@@ -1742,6 +1743,7 @@ export const pl = {
             ADMIN: "Administrator",
             SUPERADMIN: "Superadministrator",
             SUPPLIER: "Dostawca",
+            WAREHOUSE: "Magazynier",
         },
         languages: {
             pl: "Polski",
@@ -3970,6 +3972,7 @@ export const pl = {
             },
             deviceUserTypes: {
                 SUPPLIER: "Kurier",
+                WAREHOUSE: "Magazynier",
                 OPERATOR: "Operator",
             },
             scanTypes: {

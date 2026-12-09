@@ -76,7 +76,7 @@ type OperatorWorkspaceProps = {
     saveError?: string;
 };
 
-const userRoleOrder: User["role"][] = ["SUPERADMIN", "ADMIN", "MANAGER", "USER", "SUPPLIER"];
+const userRoleOrder: User["role"][] = ["SUPERADMIN", "ADMIN", "MANAGER", "USER", "SUPPLIER", "WAREHOUSE"];
 
 const initials = (firstName?: string, lastName?: string, fallback = "U") => (
     `${firstName?.trim()[0] || ""}${lastName?.trim()[0] || ""}`.toUpperCase() || fallback

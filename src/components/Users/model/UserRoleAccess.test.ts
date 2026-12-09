@@ -22,8 +22,8 @@ describe("UserRoleAccess", () => {
     });
 
     it("lets superadmin assign every role and admin only lower roles", () => {
-        expect(assignableRoles("SUPERADMIN")).toEqual(["USER", "SUPPLIER", "MANAGER", "ADMIN", "SUPERADMIN"]);
-        expect(assignableRoles("ADMIN")).toEqual(["USER", "SUPPLIER", "MANAGER"]);
+        expect(assignableRoles("SUPERADMIN")).toEqual(["USER", "SUPPLIER", "WAREHOUSE", "MANAGER", "ADMIN", "SUPERADMIN"]);
+        expect(assignableRoles("ADMIN")).toEqual(["USER", "SUPPLIER", "WAREHOUSE", "MANAGER"]);
         expect(assignableRoles("USER")).toEqual([]);
     });
 

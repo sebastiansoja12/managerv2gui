@@ -39,7 +39,7 @@ export type PlatformAnnouncementDraft = {
 
 export const announcementSeverities: PlatformAnnouncementSeverity[] = ["INFO", "WARNING", "CRITICAL"];
 
-export const announcementRoles = ["SUPERADMIN", "ADMIN", "MANAGER", "USER", "SUPPLIER"];
+export const announcementRoles = ["SUPERADMIN", "ADMIN", "MANAGER", "USER", "SUPPLIER", "WAREHOUSE"];
 
 export const emptyAnnouncementDraft = (): PlatformAnnouncementDraft => ({
     title: "",

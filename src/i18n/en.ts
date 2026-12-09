@@ -1523,6 +1523,7 @@ export const en: typeof pl = {
                 ADMIN: "Administrator",
                 SUPERADMIN: "Super administrator",
                 SUPPLIER: "Supplier",
+                WAREHOUSE: "Warehouse worker",
             },
             languages: {
                 pl: "Polish",
@@ -1739,6 +1740,7 @@ export const en: typeof pl = {
             ADMIN: "Administrator",
             SUPERADMIN: "Super administrator",
             SUPPLIER: "Supplier",
+            WAREHOUSE: "Warehouse worker",
         },
         languages: {
             pl: "Polish",
@@ -3968,6 +3970,7 @@ export const en: typeof pl = {
             },
             deviceUserTypes: {
                 SUPPLIER: "Courier",
+                WAREHOUSE: "Warehouse worker",
                 OPERATOR: "Operator",
             },
             scanTypes: {
