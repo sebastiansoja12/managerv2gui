@@ -7,8 +7,6 @@ import PalletList from "./PalletList";
 
 jest.mock("../../hooks/PalletService", () => ({
     __esModule: true,
-    palletErrorCode: () => null,
-    palletErrorDetail: () => null,
     savePalletDocument: jest.fn(),
     default: {search: jest.fn(), cancel: jest.fn(), getDocument: jest.fn(), update: jest.fn(), changeDepartments: jest.fn(), setMaxWeight: jest.fn(), assignCarrier: jest.fn()},
 }));

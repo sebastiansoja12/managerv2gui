@@ -8,6 +8,7 @@ import pl from "../../i18n/translate";
 import {CommunicationLogDto, ProcessLogDto} from "./dto/ProcessLogDto";
 import {valueObjectValue} from "../../utils/valueObject";
 import "./styles/processes.css";
+import {isSystemUser} from "../../utils/systemUser";
 
 const formatDateTime = (date?: string | null) => {
     if (!date) {
@@ -45,8 +46,9 @@ const serviceName = (processLog: ProcessLogDto) => {
 const userLabel = (processLog: ProcessLogDto) => {
     const communication = primaryCommunication(processLog);
     const username = communication?.createdByUsername || communication?.updatedByUsername || processLog.deviceInformation?.username;
+    const userId = communication?.createdBy ?? communication?.updatedBy ?? processLog.deviceInformation?.userId;
+    if (isSystemUser(userId)) return pl.common.systemUser;
     if (username) return username;
-    const userId = communication?.createdBy || communication?.updatedBy || processLog.deviceInformation?.userId;
     return userId ? `#${userId}` : pl.common.dash;
 };
 

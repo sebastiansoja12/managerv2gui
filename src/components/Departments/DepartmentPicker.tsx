@@ -1,4 +1,5 @@
-import React, {useEffect, useId, useMemo, useRef, useState} from "react";
+import React, {useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState} from "react";
+import {createPortal} from "react-dom";
 import {TextField} from "components/ui";
 import Department from "../../class/depots/Department";
 import pl from "../../i18n/translate";
@@ -20,6 +21,10 @@ type DepartmentPickerProps = {
 };
 
 const MAX_VISIBLE_OPTIONS = 50;
+const FLOATING_GAP = 4;
+const FLOATING_MIN_WIDTH = 260;
+const FLOATING_MAX_HEIGHT = 240;
+const VIEWPORT_MARGIN = 8;
 
 const departmentId = (department: Department) => String(department.departmentId);
 
@@ -82,6 +87,42 @@ const DepartmentPicker: React.FC<DepartmentPickerProps> = ({
     const [open, setOpen] = useState(false);
     const [highlightedIndex, setHighlightedIndex] = useState(0);
     const clearedByTypingRef = useRef(false);
+    const rootRef = useRef<HTMLDivElement>(null);
+    const [floatingStyle, setFloatingStyle] = useState<React.CSSProperties>({});
+
+    const updateFloatingPosition = useCallback(() => {
+        const rect = rootRef.current?.getBoundingClientRect();
+        if (!rect) {
+            return;
+        }
+        const width = Math.max(rect.width, FLOATING_MIN_WIDTH);
+        const left = Math.max(VIEWPORT_MARGIN, Math.min(rect.left, window.innerWidth - width - VIEWPORT_MARGIN));
+        const spaceBelow = window.innerHeight - rect.bottom - FLOATING_GAP - VIEWPORT_MARGIN;
+        const spaceAbove = rect.top - FLOATING_GAP - VIEWPORT_MARGIN;
+        const placeAbove = spaceBelow < 160 && spaceAbove > spaceBelow;
+        setFloatingStyle({
+            position: "fixed",
+            left,
+            width,
+            maxHeight: Math.min(FLOATING_MAX_HEIGHT, Math.max(placeAbove ? spaceAbove : spaceBelow, 120)),
+            ...(placeAbove
+                ? {bottom: window.innerHeight - rect.top + FLOATING_GAP}
+                : {top: rect.bottom + FLOATING_GAP}),
+        });
+    }, []);
+
+    useLayoutEffect(() => {
+        if (!floating || !open) {
+            return undefined;
+        }
+        updateFloatingPosition();
+        window.addEventListener("resize", updateFloatingPosition);
+        window.addEventListener("scroll", updateFloatingPosition, true);
+        return () => {
+            window.removeEventListener("resize", updateFloatingPosition);
+            window.removeEventListener("scroll", updateFloatingPosition, true);
+        };
+    }, [floating, open, updateFloatingPosition]);
 
     useEffect(() => {
         if (clearedByTypingRef.current) {
@@ -137,8 +178,46 @@ const DepartmentPicker: React.FC<DepartmentPickerProps> = ({
         }
     };
 
+    const optionList = (
+        <ul
+            aria-label={label}
+            className={["department-picker-options", floating ? "is-floating" : ""].filter(Boolean).join(" ")}
+            id={listboxId}
+            role="listbox"
+            style={floating ? floatingStyle : undefined}
+        >
+            {options.length ? options.map((department, index) => (
+                <li
+                    aria-disabled={isDisabledOption(department)}
+                    aria-selected={departmentValue(department) === value}
+                    className={[
+                        "department-picker-option",
+                        index === highlightedIndex ? "is-highlighted" : "",
+                        isDisabledOption(department) ? "is-disabled" : "",
+                    ].filter(Boolean).join(" ")}
+                    id={`${listboxId}-${departmentId(department)}`}
+                    key={departmentId(department)}
+                    role="option"
+                    onMouseDown={(event) => {
+                        event.preventDefault();
+                        choose(department);
+                    }}
+                    onMouseEnter={() => setHighlightedIndex(index)}
+                >
+                    <strong>{departmentCode(department)}</strong>
+                    <span>{department.address?.city || pl.common.dash}</span>
+                    <small className={department.departmentType === "SORTING_FACILITY" ? "is-sorting" : ""}>
+                        {departmentTypeLabel(department)}
+                    </small>
+                </li>
+            )) : (
+                <li className="department-picker-empty" role="presentation">{pl.departments.picker.noResults}</li>
+            )}
+        </ul>
+    );
+
     return (
-        <div className={["department-picker", floating ? "is-floating" : "", className || ""].filter(Boolean).join(" ")}>
+        <div className={["department-picker", floating ? "is-floating" : "", className || ""].filter(Boolean).join(" ")} ref={rootRef}>
             <TextField
                 aria-activedescendant={open && options[highlightedIndex]
                     ? `${listboxId}-${departmentId(options[highlightedIndex])}`
@@ -173,37 +252,9 @@ const DepartmentPicker: React.FC<DepartmentPickerProps> = ({
                 }}
                 onKeyDown={handleKeyDown}
             />
-            {open ? (
-                <ul className="department-picker-options" id={listboxId} role="listbox" aria-label={label}>
-                    {options.length ? options.map((department, index) => (
-                        <li
-                            aria-disabled={isDisabledOption(department)}
-                            aria-selected={departmentValue(department) === value}
-                            className={[
-                                "department-picker-option",
-                                index === highlightedIndex ? "is-highlighted" : "",
-                                isDisabledOption(department) ? "is-disabled" : "",
-                            ].filter(Boolean).join(" ")}
-                            id={`${listboxId}-${departmentId(department)}`}
-                            key={departmentId(department)}
-                            role="option"
-                            onMouseDown={(event) => {
-                                event.preventDefault();
-                                choose(department);
-                            }}
-                            onMouseEnter={() => setHighlightedIndex(index)}
-                        >
-                            <strong>{departmentCode(department)}</strong>
-                            <span>{department.address?.city || pl.common.dash}</span>
-                            <small className={department.departmentType === "SORTING_FACILITY" ? "is-sorting" : ""}>
-                                {departmentTypeLabel(department)}
-                            </small>
-                        </li>
-                    )) : (
-                        <li className="department-picker-empty" role="presentation">{pl.departments.picker.noResults}</li>
-                    )}
-                </ul>
-            ) : null}
+            {open && !floating ? optionList : null}
+            {open && floating ? createPortal(optionList, document.body) : null}
+
         </div>
     );
 };

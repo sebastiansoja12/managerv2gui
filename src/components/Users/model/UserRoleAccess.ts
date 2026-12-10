@@ -3,12 +3,13 @@ import {User, UserRole} from "./User";
 const roleLevels: Record<UserRole, number> = {
     USER: 0,
     SUPPLIER: 0,
+    WAREHOUSE: 0,
     MANAGER: 1,
     ADMIN: 2,
     SUPERADMIN: 3,
 };
 
-export const userRoles: UserRole[] = ["USER", "SUPPLIER", "MANAGER", "ADMIN", "SUPERADMIN"];
+export const userRoles: UserRole[] = ["USER", "SUPPLIER", "WAREHOUSE", "MANAGER", "ADMIN", "SUPERADMIN"];
 
 const roleLevel = (role?: string) => roleLevels[role as UserRole] ?? -1;
 

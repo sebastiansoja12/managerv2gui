@@ -30,7 +30,7 @@ import {
 } from "components/ui/icons";
 import DepartmentMapService from "../../hooks/DepartmentMapService";
 import pl from "../../i18n/translate";
-import {departmentMapErrorCode, departmentMapErrorMessage, isStaleStateRejection} from "./departmentMapLabels";
+import {isStaleStateRejection} from "./departmentMapLabels";
 import MapCanvas, {MapMode, MapTool} from "./MapCanvas";
 import {GeneratedLayout, generateLayout} from "./layoutGenerator";
 import MapElementPanel from "./MapElementPanel";
@@ -60,6 +60,8 @@ import {
 } from "./model/DepartmentMap";
 import StorageLocationPanel from "./StorageLocationPanel";
 import "./styles/department-map.css";
+import {getBackendErrorMessage} from "../../api/errorMessage";
+import {problemCodeOf} from "../../api/problemCode";
 
 type DepartmentMapWorkspaceProps = {
     departmentId: DepartmentIdValue;
@@ -222,7 +224,7 @@ function DepartmentMapWorkspace({departmentId, departmentCode}: DepartmentMapWor
                 return items[0]?.mapId || null;
             });
         } catch (loadError) {
-            setError(departmentMapErrorMessage(loadError, translations.page.listError));
+            setError(getBackendErrorMessage(loadError, translations.page.listError));
         } finally {
             setSummariesLoading(false);
         }
@@ -240,7 +242,7 @@ function DepartmentMapWorkspace({departmentId, departmentCode}: DepartmentMapWor
             }
             return response.data;
         } catch (loadError) {
-            setError(departmentMapErrorMessage(loadError, translations.page.loadError));
+            setError(getBackendErrorMessage(loadError, translations.page.loadError));
             return null;
         } finally {
             setMapLoading(false);
@@ -329,7 +331,7 @@ function DepartmentMapWorkspace({departmentId, departmentCode}: DepartmentMapWor
             return;
         }
         if (locationsById[element.elementId]?.pallets.length) {
-            setError(translations.errors.LOCATION_NOT_EMPTY);
+            setError(pl.problems.LOCATION_NOT_EMPTY);
             return;
         }
         pushUndo();
@@ -396,8 +398,8 @@ function DepartmentMapWorkspace({departmentId, departmentCode}: DepartmentMapWor
             setNotice(translations.editor.saved);
             loadSummaries(response.data.mapId);
         } catch (saveError) {
-            setConflict(departmentMapErrorCode(saveError) === "MAP_VERSION_CONFLICT");
-            setError(departmentMapErrorMessage(saveError, translations.editor.saveError));
+            setConflict(problemCodeOf(saveError) === "MAP_VERSION_CONFLICT");
+            setError(getBackendErrorMessage(saveError, translations.editor.saveError));
         } finally {
             setSaving(false);
         }
@@ -438,7 +440,7 @@ function DepartmentMapWorkspace({departmentId, departmentCode}: DepartmentMapWor
                 await refreshAfterOperation(translations.operations.moved.replace("{pallet}", pallet)
                     .replace("{code}", target.code), pallet);
             } catch (moveError) {
-                setError(departmentMapErrorMessage(moveError, translations.operations.moveError));
+                setError(getBackendErrorMessage(moveError, translations.operations.moveError));
                 reloadAfterRejection(moveError);
             }
             return;
@@ -493,14 +495,14 @@ function DepartmentMapWorkspace({departmentId, departmentCode}: DepartmentMapWor
                     message = generatedMessage(translations.generator.createdWithLayout, generated,
                         response.data.name);
                 } catch (layoutError) {
-                    setError(departmentMapErrorMessage(layoutError, translations.generator.layoutSaveError));
+                    setError(getBackendErrorMessage(layoutError, translations.generator.layoutSaveError));
                 }
             }
             setCreateOpen(false);
             setNotice(message);
             await loadSummaries(response.data.mapId);
         } catch (createMapError) {
-            setCreateError(departmentMapErrorMessage(createMapError, translations.create.error));
+            setCreateError(getBackendErrorMessage(createMapError, translations.create.error));
         } finally {
             setCreating(false);
         }
@@ -565,7 +567,7 @@ function DepartmentMapWorkspace({departmentId, departmentCode}: DepartmentMapWor
             await loadSummaries(null);
         } catch (deleteError) {
             setDeleteOpen(false);
-            setError(departmentMapErrorMessage(deleteError, translations.page.deleteError));
+            setError(getBackendErrorMessage(deleteError, translations.page.deleteError));
         } finally {
             setDeleting(false);
         }
@@ -606,7 +608,7 @@ function DepartmentMapWorkspace({departmentId, departmentCode}: DepartmentMapWor
                 setSearchResults(results);
             }
         } catch (searchError) {
-            setError(departmentMapErrorMessage(searchError, translations.search.error));
+            setError(getBackendErrorMessage(searchError, translations.search.error));
         } finally {
             setSearching(false);
         }

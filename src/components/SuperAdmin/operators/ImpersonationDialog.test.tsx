@@ -93,4 +93,20 @@ describe("ImpersonationDialog", () => {
         expect(openMock).toHaveBeenCalledWith("/", "_blank", "noopener");
         openMock.mockRestore();
     });
+
+    test("explains a consent rejection reported by its problem code", async () => {
+        consentService.getLatest.mockResolvedValue(consent("APPROVED"));
+        startMock.mockRejectedValue({
+            isAxiosError: true,
+            response: {status: 403, data: {detail: "Operator has not granted access", properties: {code: "CONSENT_REVOKED"}}},
+        });
+
+        renderDialog();
+
+        const enter = await screen.findByRole("button", {name: texts.confirm});
+        await waitFor(() => expect(enter).toBeEnabled());
+        fireEvent.click(enter);
+
+        expect(await screen.findByText(texts.notConsented)).toBeInTheDocument();
+    });
 });

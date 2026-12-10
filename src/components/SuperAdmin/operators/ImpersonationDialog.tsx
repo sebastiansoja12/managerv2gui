@@ -1,8 +1,8 @@
 import React, {useCallback, useEffect, useState} from "react";
-import axios from "axios";
 import {Alert, Dialog, DialogActions, DialogContent, DialogTitle} from "components/ui";
 import {Refresh, Send, SupportAgent} from "components/ui/icons";
 import {getBackendErrorMessage} from "../../../api/errorMessage";
+import {problemCodeOf} from "../../../api/problemCode";
 import ImpersonationConsentService from "../../../hooks/ImpersonationConsentService";
 import SuperAdminAuthService from "../../../hooks/SuperAdminAuthService";
 import pl from "../../../i18n/translate";
@@ -17,13 +17,8 @@ type ImpersonationDialogProps = {
 
 export const IMPERSONATION_CONSENT_REFRESH_MS = 5_000;
 
-const consentRejectionReason = (requestError: unknown): string | null => {
-    if (typeof axios.isAxiosError === "function" && axios.isAxiosError(requestError) && requestError.response?.status === 403) {
-        const data = requestError.response?.data as {reason?: unknown} | undefined;
-        return typeof data?.reason === "string" && data.reason.startsWith("CONSENT_") ? data.reason : null;
-    }
-    return null;
-};
+const isConsentRejection = (requestError: unknown) =>
+    problemCodeOf(requestError)?.startsWith("CONSENT_") ?? false;
 
 function ImpersonationDialog({open, operatorId, operatorName, onClose}: ImpersonationDialogProps) {
     const texts = pl.superAdmin.impersonation;
@@ -89,7 +84,7 @@ function ImpersonationDialog({open, operatorId, operatorName, onClose}: Imperson
                 onClose();
             })
             .catch((requestError) => {
-                if (consentRejectionReason(requestError)) {
+                if (isConsentRejection(requestError)) {
                     setError(texts.notConsented);
                     void loadConsent(true);
                     return;

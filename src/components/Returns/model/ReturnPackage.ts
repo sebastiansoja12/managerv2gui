@@ -33,6 +33,8 @@ export interface ReturnPackageDto {
     returnedDepartmentCode: StringValue;
     assignedTo: StringValue;
     processedBy: StringValue;
+    assignedToUsername?: StringValue | null;
+    processedByUsername?: StringValue | null;
     reasonCode: StringValue;
     operatorId?: StringValue | null;
     createdAt: string;

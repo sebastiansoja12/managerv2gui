@@ -18,6 +18,7 @@ import pl from "../../i18n/translate";
 import {CommunicationLogDto, ProcessLogDto} from "./dto/ProcessLogDto";
 import {valueObjectValue} from "../../utils/valueObject";
 import "./styles/processes.css";
+import {isSystemUser} from "../../utils/systemUser";
 
 type PayloadDialog = {
     title: string;
@@ -61,8 +62,9 @@ const statusLabel = (status?: string | null) =>
 const userLabel = (processLog?: ProcessLogDto | null) => {
     const firstCommunication = processLog?.communicationLogs?.[0];
     const username = firstCommunication?.createdByUsername || firstCommunication?.updatedByUsername || processLog?.deviceInformation?.username;
+    const userId = firstCommunication?.createdBy ?? firstCommunication?.updatedBy ?? processLog?.deviceInformation?.userId;
+    if (isSystemUser(userId)) return pl.common.systemUser;
     if (username) return username;
-    const userId = firstCommunication?.createdBy || firstCommunication?.updatedBy || processLog?.deviceInformation?.userId;
     return userId ? `#${userId}` : pl.common.dash;
 };
 

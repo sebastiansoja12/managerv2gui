@@ -145,7 +145,7 @@
 .app-main-content > :is(
     .tm-page-shipment-list,
     .dlv-page,
-    .returns-page,
+    .returns-page:not(.returns-details-page),
     .incidents-page,
     .global-configuration-page,
     .deliveries-page,

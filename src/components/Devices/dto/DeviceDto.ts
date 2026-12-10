@@ -64,7 +64,7 @@ export type DeviceHeartbeatResponseDto = {
 
 export type DeviceTypeDto = "SCANNER" | "MOBILE" | "TERMINAL";
 
-export type DeviceUserTypeDto = "SUPPLIER" | "OPERATOR";
+export type DeviceUserTypeDto = "SUPPLIER" | "OPERATOR" | "WAREHOUSE";
 
 export type ScanTypeDto = "BARCODE" | "QRCODE";
 
@@ -72,7 +72,7 @@ export type ScannerTypeDto = "HANDHELD" | "WRIST_WORN" | "RING" | "GLOVE" | "FIX
 
 export const deviceTypes: DeviceTypeDto[] = ["SCANNER", "MOBILE", "TERMINAL"];
 
-export const deviceUserTypes: DeviceUserTypeDto[] = ["SUPPLIER", "OPERATOR"];
+export const deviceUserTypes: DeviceUserTypeDto[] = ["SUPPLIER", "WAREHOUSE", "OPERATOR"];
 
 export const scanTypes: ScanTypeDto[] = ["BARCODE", "QRCODE"];
 
@@ -100,4 +100,12 @@ export type DeviceCreateRequest = {
     network: Record<string, never>;
     security: Record<string, never>;
     location: Record<string, never>;
+};
+
+export const deviceUserTypeForRole = (role: string | null | undefined,
+                                      fallback: DeviceUserTypeDto): DeviceUserTypeDto => {
+    if (role === "SUPPLIER" || role === "WAREHOUSE") {
+        return role;
+    }
+    return fallback;
 };

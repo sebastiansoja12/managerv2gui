@@ -1,4 +1,5 @@
 import axios from "axios";
+import {problemCodeOf, problemDetailOf, problemLabel} from "./problemCode";
 
 type ErrorPayload = {
     message?: unknown;
@@ -34,6 +35,11 @@ const stringifyValue = (value: unknown): string => {
 };
 
 export const getBackendErrorMessage = (error: unknown, fallback: string): string => {
+    const label = problemLabel(problemCodeOf(error), problemDetailOf(error));
+    if (label) {
+        return label;
+    }
+
     if (axios.isAxiosError(error)) {
         const responseMessage = stringifyValue(error.response?.data);
         if (responseMessage) {

@@ -21,6 +21,7 @@ import {
     DeviceTypeDto,
     deviceTypes,
     DeviceUserTypeDto,
+    deviceUserTypeForRole,
     deviceUserTypes,
     ScannerTypeDto,
     scannerTypes,
@@ -53,7 +54,7 @@ const initialForm = (currentUser: CurrentUserDto | null): DeviceCreateForm => ({
     deviceType: "SCANNER",
     userId: currentUser ? String(currentUser.userId.value) : "",
     departmentCode: currentUser?.departmentCode || "",
-    deviceUserType: currentUser?.role === "SUPPLIER" ? "SUPPLIER" : "OPERATOR",
+    deviceUserType: deviceUserTypeForRole(currentUser?.role, "OPERATOR"),
     externalSystemId: "",
     serialNumber: "",
     manufacturer: "",
@@ -138,7 +139,7 @@ function DeviceCreateDialog({open, currentUser, onClose, onCreated}: DeviceCreat
             ...currentForm,
             userId,
             departmentCode: selectedUser?.departmentCode || currentForm.departmentCode,
-            deviceUserType: selectedUser?.role === "SUPPLIER" ? "SUPPLIER" : currentForm.deviceUserType,
+            deviceUserType: deviceUserTypeForRole(selectedUser?.role, currentForm.deviceUserType),
         }));
     };
 

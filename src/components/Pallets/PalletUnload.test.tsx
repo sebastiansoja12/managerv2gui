@@ -9,8 +9,6 @@ import {missingShipments, resolveUnloadScan} from "./palletUnloadScan";
 
 jest.mock("../../hooks/PalletService", () => ({
     __esModule: true,
-    palletErrorCode: () => null,
-    palletErrorDetail: () => null,
     default: {getByTrackingNumber: jest.fn(), unload: jest.fn()},
 }));
 jest.mock("../../hooks/ShipmentService", () => ({__esModule: true, default: {getControlCenterByTrackingNumber: jest.fn()}}));

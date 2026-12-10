@@ -1,24 +1,10 @@
-import {getBackendErrorMessage} from "../../api/errorMessage";
-import {palletErrorCode, palletErrorDetail} from "../../hooks/PalletService";
+import {problemCodeOf} from "../../api/problemCode";
 import pl from "../../i18n/translate";
 import {PalletMovementDto} from "./model/DepartmentMap";
 
-export const departmentMapErrorCode = (error: unknown) => palletErrorCode(error);
-
 export const isStaleStateRejection = (error: unknown) => {
-    const code = palletErrorCode(error);
+    const code = problemCodeOf(error);
     return Boolean(code) && code !== "DEPARTMENT_MAP_INVALID";
-};
-
-export const departmentMapErrorMessage = (error: unknown, fallback: string) => {
-    const code = palletErrorCode(error);
-    const labels = pl.departmentMap.errors as unknown as Record<string, string>;
-    const label = code ? labels[code] : null;
-    const detail = palletErrorDetail(error);
-    if (label) {
-        return label;
-    }
-    return detail || getBackendErrorMessage(error, fallback);
 };
 
 export const formatMapDate = (value?: string | null) => {

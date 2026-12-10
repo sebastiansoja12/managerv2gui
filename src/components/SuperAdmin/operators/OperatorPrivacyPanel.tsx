@@ -1,5 +1,4 @@
 import React, {FormEvent, useCallback, useEffect, useState} from "react";
-import axios from "axios";
 import {Alert, Dialog, DialogActions, DialogContent, DialogTitle} from "components/ui";
 import {DeleteOutline, Download} from "components/ui/icons";
 import {getBackendErrorMessage} from "../../../api/errorMessage";
@@ -21,14 +20,6 @@ const formatDateTime = (value?: string | null) => {
     }
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? value : date.toLocaleString(pl.common.locale);
-};
-
-const erasureReason = (requestError: unknown): string | null => {
-    if (typeof axios.isAxiosError === "function" && axios.isAxiosError(requestError)) {
-        const data = requestError.response?.data as {reason?: unknown} | undefined;
-        return typeof data?.reason === "string" ? data.reason : null;
-    }
-    return null;
 };
 
 function OperatorPrivacyPanel({operator, onErased}: OperatorPrivacyPanelProps) {
@@ -88,10 +79,7 @@ function OperatorPrivacyPanel({operator, onErased}: OperatorPrivacyPanelProps) {
                 onErased?.();
             })
             .catch((requestError) => {
-                const reason = erasureReason(requestError);
-                setError(reason && (texts.errors as Record<string, string>)[reason]
-                    ? (texts.errors as Record<string, string>)[reason]
-                    : getBackendErrorMessage(requestError, texts.eraseError));
+                setError(getBackendErrorMessage(requestError, texts.eraseError));
                 setConfirmOpen(false);
             })
             .finally(() => setErasing(false));

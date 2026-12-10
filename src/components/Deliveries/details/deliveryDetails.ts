@@ -3,6 +3,7 @@ import {User} from "../../Users/model/User";
 import pl from "../../../i18n/translate";
 import {parseOptionalId} from "../../../utils/identifier";
 import {Delivery, DeliveryStep} from "../model/Delivery";
+import {isSystemUser} from "../../../utils/systemUser";
 
 export const deliveryStatuses = [
     "DEPOT", "CLIENT", "DELIVERY", "SENDER", "LOST", "UNKNOWN", "DELIVERED", "REJECTED", "RETURN", "UNAVAILABLE",
@@ -58,6 +59,9 @@ export {parseOptionalId};
 
 // Shows the user's login; falls back to the raw id while users load or when the user is unknown.
 export const userLabel = (users: User[], userId?: string | null) => {
+    if (isSystemUser(userId)) {
+        return pl.common.systemUser;
+    }
     if (!userId) {
         return pl.common.dash;
     }

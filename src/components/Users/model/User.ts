@@ -1,4 +1,4 @@
-export type UserRole = "USER" | "MANAGER" | "ADMIN" | "SUPERADMIN" | "SUPPLIER";
+export type UserRole = "USER" | "MANAGER" | "ADMIN" | "SUPERADMIN" | "SUPPLIER" | "WAREHOUSE";
 
 export type UserPermission =
     | "ROLE_ADMIN_READ"

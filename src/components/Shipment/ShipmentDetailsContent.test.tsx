@@ -77,6 +77,7 @@ describe("Shipment details content", () => {
             body: note.body, internal: true,
         }));
         expect(await screen.findByText(note.body)).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", {name: pl.shipments.detailTabs.history}));
         await waitFor(() => expect(screen.getByRole("tab", {name: new RegExp(pl.shipments.dashboard.workspace.notes)}))
             .toHaveAttribute("aria-selected", "true"));
     });
@@ -111,6 +112,7 @@ describe("Shipment details content", () => {
         fireEvent.change(screen.getByLabelText(pl.shipments.dashboard.addAttachment), {target: {files: [file]}});
 
         await waitFor(() => expect(ShipmentContentService.addDocument).toHaveBeenCalledWith("MGR-10", file));
+        fireEvent.click(screen.getByRole("button", {name: pl.shipments.detailTabs.history}));
         await waitFor(() => expect(screen.getByRole("tab", {name: new RegExp(pl.shipments.dashboard.workspace.documents)}))
             .toHaveAttribute("aria-selected", "true"));
         expect(screen.getAllByText(shipmentDocument.filename).length).toBeGreaterThan(0);

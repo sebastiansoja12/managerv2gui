@@ -198,11 +198,14 @@ describe("ShipmentDetails return data from Manager", () => {
         renderDetails(false);
 
         expect(await screen.findByRole("heading", {name: pl.shipments.form.sections.shipmentData})).toBeInTheDocument();
+        expect(screen.getByRole("heading", {name: pl.shipments.dashboard.operatorNotes})).toBeInTheDocument();
+        expect(screen.getByRole("heading", {name: pl.shipments.dashboard.attachments})).toBeInTheDocument();
+        expect(screen.queryByRole("tab", {name: new RegExp(pl.shipments.dashboard.workspace.notes)})).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", {name: pl.shipments.detailTabs.history}));
         expect(screen.getByRole("tab", {name: new RegExp(pl.shipments.dashboard.workspace.history)})).toBeInTheDocument();
         expect(screen.getByRole("tab", {name: new RegExp(pl.shipments.dashboard.workspace.notes)})).toBeInTheDocument();
         expect(screen.getByRole("tab", {name: new RegExp(pl.shipments.dashboard.workspace.documents)})).toBeInTheDocument();
-        expect(screen.getByRole("heading", {name: pl.shipments.dashboard.operatorNotes})).toBeInTheDocument();
-        expect(screen.getByRole("heading", {name: pl.shipments.dashboard.attachments})).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole("button", {name: pl.shipments.actions.operations}));
         expect(screen.getByRole("menuitem", {name: pl.shipments.actions.changeStatus})).toBeInTheDocument();

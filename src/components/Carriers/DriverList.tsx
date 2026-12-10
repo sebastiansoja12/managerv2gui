@@ -5,13 +5,13 @@ import CarrierService from "../../hooks/CarrierService";
 import DriverService from "../../hooks/DriverService";
 import pl from "../../i18n/translate";
 import {AppTabDefinition} from "../AppShell/types";
-import {palletErrorMessage} from "../Pallets/palletLabels";
 import {driverDetailsTab} from "./carrierNavigation";
 import DriverCreateDialog from "./DriverCreateDialog";
 import {CarrierDto, DriverDto} from "./model/Carrier";
 import {useTableSort} from "./useTableSort";
 import "../Pallets/styles/pallets.css";
 import "./styles/carriers.css";
+import {getBackendErrorMessage} from "../../api/errorMessage";
 
 type DriverListProps = {
     onOpenTab?: (tab: AppTabDefinition) => void;
@@ -57,7 +57,7 @@ function DriverList({onOpenTab}: DriverListProps) {
             setCarriers(carrierResponse.data || []);
         } catch (loadError) {
             setDrivers([]);
-            setError(palletErrorMessage(loadError, translations.list.loadError));
+            setError(getBackendErrorMessage(loadError, translations.list.loadError));
         } finally {
             setLoading(false);
         }

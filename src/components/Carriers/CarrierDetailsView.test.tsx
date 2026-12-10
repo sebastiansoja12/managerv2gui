@@ -9,7 +9,7 @@ jest.mock("../../hooks/CarrierService", () => ({
     __esModule: true,
     default: {get: jest.fn(), changeField: jest.fn(), changeActive: jest.fn(), addVehicle: jest.fn(), changeVehicleField: jest.fn(), changeVehicleActive: jest.fn()},
 }));
-jest.mock("../../hooks/PalletService", () => ({__esModule: true, palletErrorCode: () => null, palletErrorDetail: () => null, default: {}}));
+jest.mock("../../hooks/PalletService", () => ({__esModule: true, default: {}}));
 
 const carrierService = CarrierService as jest.Mocked<typeof CarrierService>;
 

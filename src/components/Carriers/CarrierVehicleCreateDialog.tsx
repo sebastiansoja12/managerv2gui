@@ -4,8 +4,8 @@ import {Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuIt
 import {Add} from "components/ui/icons";
 import CarrierService from "../../hooks/CarrierService";
 import pl from "../../i18n/translate";
-import {palletErrorMessage} from "../Pallets/palletLabels";
 import {CarrierDto, VEHICLE_TYPES, VehicleTypeDto} from "./model/Carrier";
+import {getBackendErrorMessage} from "../../api/errorMessage";
 
 type CarrierVehicleCreateDialogProps = {
     carrier: CarrierDto | null;
@@ -60,7 +60,7 @@ function CarrierVehicleCreateDialog({carrier, open, onClose, onCreated}: Carrier
             });
             onCreated(response.data);
         } catch (saveError) {
-            setError(palletErrorMessage(saveError, translations.error));
+            setError(getBackendErrorMessage(saveError, translations.error));
         } finally {
             setSaving(false);
         }

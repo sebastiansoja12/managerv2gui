@@ -6,7 +6,7 @@ import {
     FiChevronRight, FiClock, FiCode, FiCompass, FiCopy, FiDatabase,
     FiDelete, FiDollarSign, FiDownload, FiEdit, FiEye, FiEyeOff, FiFilter, FiGrid,
     FiHardDrive, FiInfo, FiKey, FiLayers, FiLayout, FiLink2, FiList,
-    FiLogOut, FiMap, FiMapPin, FiMaximize2, FiMonitor, FiMoreHorizontal, FiMoreVertical, FiPackage,
+    FiLogOut, FiMail, FiMap, FiMapPin, FiMaximize2, FiMonitor, FiMoreHorizontal, FiMoreVertical, FiPackage,
     FiMessageCircle, FiPhone, FiPlus, FiPrinter, FiRadio, FiRefreshCw, FiRepeat, FiRotateCcw, FiRotateCw, FiSave, FiSend,
     FiSearch, FiSettings, FiShield, FiShoppingBag, FiShoppingCart, FiSliders,
     FiStar, FiTable, FiTag, FiToggleLeft, FiToggleRight, FiTool, FiTrendingUp, FiTruck,
@@ -113,6 +113,7 @@ export const Person = makeIcon(FiUser);
 export const PersonAdd = makeIcon(FiUserPlus);
 export const PersonAddAlt = makeIcon(FiUserPlus);
 export const PersonPinCircle = makeIcon(FiUser);
+export const MailOutline = makeIcon(FiMail);
 export const Phone = makeIcon(FiPhone);
 export const Print = makeIcon(FiPrinter);
 export const PushPin = makeIcon(LuPin);

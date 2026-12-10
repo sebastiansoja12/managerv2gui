@@ -19,9 +19,18 @@ export const setOperationalProfile = (profile: OperationalProfile) => {
 
 const COURIER_ONLY_ROLES = ["SUPPLIER"];
 
-export const availableOperationalProfiles = (role?: string | null): OperationalProfile[] => (
-    role && COURIER_ONLY_ROLES.includes(role.toUpperCase()) ? ["courier"] : operationalProfiles
-);
+const WAREHOUSE_ONLY_ROLES = ["WAREHOUSE"];
+
+export const availableOperationalProfiles = (role?: string | null): OperationalProfile[] => {
+    const normalizedRole = role?.toUpperCase() ?? "";
+    if (COURIER_ONLY_ROLES.includes(normalizedRole)) {
+        return ["courier"];
+    }
+    if (WAREHOUSE_ONLY_ROLES.includes(normalizedRole)) {
+        return ["warehouse"];
+    }
+    return operationalProfiles;
+};
 
 export const resolveOperationalProfile = (
     role: string | null | undefined,

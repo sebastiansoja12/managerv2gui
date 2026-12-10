@@ -6,8 +6,6 @@ import PalletScanner, {resolveScanState} from "./PalletScanner";
 
 jest.mock("../../hooks/PalletService", () => ({
     __esModule: true,
-    palletErrorCode: (error: {details?: {properties?: {code?: string}}}) => error?.details?.properties?.code ?? null,
-    palletErrorDetail: () => null,
     default: {scan: jest.fn()},
 }));
 
@@ -78,7 +76,26 @@ describe("PalletScanner", () => {
 
         scan("PAL1");
 
-        expect(await screen.findByText(pl.pallets.errors.PALLET_SERVICE_UNAVAILABLE)).toBeInTheDocument();
+        expect(await screen.findByText(pl.problems.PALLET_SERVICE_UNAVAILABLE)).toBeInTheDocument();
+    });
+
+    it("keeps the remote reason for a generic pallet rejection", async () => {
+        mockedPalletService.scan.mockResolvedValue({
+            status: 200,
+            data: {
+                trackingNumber: "PAL1",
+                success: false,
+                alreadyLoaded: false,
+                errorCode: "PALLET_REQUEST_REJECTED",
+                errorMessage: "Pallet is sealed",
+                shipments: [],
+            },
+        });
+        render(<PalletScanner />);
+
+        scan("PAL1");
+
+        expect(await screen.findByText(pl.problems.PALLET_REQUEST_REJECTED.replace("{detail}", "Pallet is sealed"))).toBeInTheDocument();
     });
 
     it("does not call backend for an empty tracking number", () => {

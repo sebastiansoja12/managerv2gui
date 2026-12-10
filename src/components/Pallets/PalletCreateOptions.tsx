@@ -4,8 +4,8 @@ import {Add, ChevronRight, ViewList} from "components/ui/icons";
 import PalletService from "../../hooks/PalletService";
 import pl from "../../i18n/translate";
 import {PalletDto} from "./model/Pallet";
-import {palletErrorMessage} from "./palletLabels";
 import "./styles/pallets.css";
+import {getBackendErrorMessage} from "../../api/errorMessage";
 
 type PalletCreateOptionsProps = {
     onCreated: (pallet: PalletDto) => void;
@@ -27,7 +27,7 @@ function PalletCreateOptions({onCreated, onCreateFromShipments}: PalletCreateOpt
             const response = await PalletService.createEmpty();
             onCreated(response.data);
         } catch (createError) {
-            setError(palletErrorMessage(createError, translations.error));
+            setError(getBackendErrorMessage(createError, translations.error));
         } finally {
             setCreating(false);
         }

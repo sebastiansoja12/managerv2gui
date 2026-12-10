@@ -9,6 +9,7 @@ import {
     DialogContent,
     DialogContentText,
     DialogTitle,
+    IconButton,
     MenuItem,
     Table,
     TableBody,
@@ -21,16 +22,26 @@ import {
 } from "components/ui";
 import {
     ArrowBack,
+    Block,
+    ChatBubbleOutline,
+    CheckCircle,
     CheckCircleOutline,
+    ChevronRight,
     ContentCopy,
     DeleteOutline,
     EditOutlined,
     History,
     Inventory2Outlined,
+    LocalShipping,
     Loop,
+    PeopleAlt,
+    PersonAdd,
     Refresh,
+    Route,
     Search,
     Shield,
+    TaskAlt,
+    VpnKey,
 } from "components/ui/icons";
 import {useNavigate, useParams} from "react-router-dom";
 import {getBackendErrorMessage} from "../../api/errorMessage";
@@ -38,6 +49,8 @@ import {useAuthState} from "../../auth/AuthState";
 import Department from "../../class/depots/Department";
 import DepartmentService from "../../hooks/DepartmentService";
 import ReturnService from "../../hooks/ReturnService";
+import UserManagementService from "../../hooks/UserManagementService";
+import {User} from "../Users/model/User";
 import {canAccessDepartment} from "../Users/model/UserRoleAccess";
 import pl from "../../i18n/translate";
 import {copyText} from "../../utils/copyText";
@@ -45,10 +58,12 @@ import {
     ReturnPackageDto,
     ReturnReasonCode,
     returnReasonCodes,
+    StringValue,
 } from "./model/ReturnPackage";
 import {AppTabDefinition} from "../AppShell/types";
 import "./styles/returns.css";
 import DepartmentPicker from "../Departments/DepartmentPicker";
+import {isSystemUser} from "../../utils/systemUser";
 
 type Notice = {
     severity: "success" | "error" | "info";
@@ -88,6 +103,15 @@ const formatDateTime = (value?: string | null) => {
         hour: "2-digit",
         minute: "2-digit",
     });
+};
+
+const returnProgressSteps: ReturnPackageDto["returnStatus"][] = ["CREATED", "PROCESSING", "COMPLETED"];
+
+const userHandle = (username: string) => username.includes("@") ? username : `@${username}`;
+
+const initials = (label: string) => {
+    const letters = label.split("@").filter(Boolean)[0]?.replace(/[^\p{L}\p{N}]/gu, "") || "";
+    return letters ? letters.slice(0, 2).toUpperCase() : "?";
 };
 
 const returnStatusLabel = (status: ReturnPackageDto["returnStatus"]) =>
@@ -130,11 +154,48 @@ function Returns({onOpenTab}: ReturnsProps) {
     const [tokenShipmentId, setTokenShipmentId] = useState("");
     const [token, setToken] = useState("");
     const [tokenResult, setTokenResult] = useState<boolean | null>(null);
+    const [users, setUsers] = useState<User[]>([]);
+    const [assignDialogOpen, setAssignDialogOpen] = useState(false);
+    const [selectedAssignee, setSelectedAssignee] = useState("");
+
+    const usernamesById = useMemo(
+        () => new Map(users.map((operatorUser) => [String(operatorUser.userId?.value), operatorUser.username])),
+        [users],
+    );
+
+    const userLabel = (userId?: StringValue | null, username?: StringValue | null) => {
+        if (isSystemUser(userId?.value)) {
+            return pl.common.systemUser;
+        }
+        if (!userId?.value) {
+            return pl.common.dash;
+        }
+        const resolvedUsername = username?.value || usernamesById.get(String(userId.value));
+        if (!resolvedUsername) {
+            return `#${userId.value}`;
+        }
+        return userHandle(resolvedUsername);
+    };
+
+    const assignableUsers = useMemo(() => {
+        const departmentCodes = [
+            returnPackage?.assignedDepartmentCode?.value,
+            returnPackage?.returnedDepartmentCode?.value,
+        ].filter(Boolean);
+        return users.filter((operatorUser) => !operatorUser.deleted
+            && departmentCodes.includes(operatorUser.departmentCode));
+    }, [users, returnPackage]);
+
+    useEffect(() => {
+        UserManagementService.getAll()
+            .then((response) => setUsers(Array.isArray(response.data) ? response.data : []))
+            .catch(() => setUsers([]));
+    }, []);
 
     const availableDepartments = useMemo(() => departments
         .filter((department) => department.status === "ACTIVE")
         .filter((department) => canAccessDepartment(user?.role, user?.departmentCode, departmentCode(department)))
-        .sort((left, right) => departmentCode(left).localeCompare(departmentCode(right), pl.common.locale)), [departments, user]);
+        .sort((left, right) => departmentCode(left).localeCompare(departmentCode(right), pl.common.locale)), [departments, user?.role, user?.departmentCode]);
     const availableDepartmentCodes = useMemo(
         () => new Set(availableDepartments.map(departmentCode)),
         [availableDepartments],
@@ -373,6 +434,54 @@ function Returns({onOpenTab}: ReturnsProps) {
         }
     };
 
+    const openShipment = (trackingNumber: string) => {
+        const path = `/shipments/tracking/${encodeURIComponent(trackingNumber)}/edit`;
+        const tab = {
+            label: pl.home.trackingLookup.detailsTabLabel.replace("{trackingNumber}", trackingNumber),
+            path,
+        };
+
+        if (onOpenTab) {
+            onOpenTab(tab);
+            return;
+        }
+
+        navigate(path);
+    };
+
+    const openAssignDialog = () => {
+        setSelectedAssignee(returnPackage?.assignedTo?.value ? String(returnPackage.assignedTo.value) : "");
+        setAssignDialogOpen(true);
+    };
+
+    const assignReturn = async () => {
+        if (!returnPackage || !selectedAssignee) {
+            return;
+        }
+
+        setSaving(true);
+        setNotice(null);
+        try {
+            await ReturnService.assign(returnPackage.returnPackageId.value, selectedAssignee);
+            const {data: updatedReturnPackage} = await ReturnService.get(returnPackage.returnPackageId.value);
+            setAssignDialogOpen(false);
+            setReturnPackages((currentReturnPackages) => currentReturnPackages.map((item) => (
+                item.returnPackageId.value === updatedReturnPackage.returnPackageId.value
+                    ? updatedReturnPackage
+                    : item
+            )));
+            selectReturnPackage(updatedReturnPackage);
+            setNotice({severity: "success", message: pl.returns.messages.assignSuccess});
+        } catch (error) {
+            setNotice({
+                severity: "error",
+                message: getBackendErrorMessage(error, pl.returns.messages.assignError),
+            });
+        } finally {
+            setSaving(false);
+        }
+    };
+
     const applyStatusAction = async () => {
         if (!returnPackage || !confirmation) {
             return;
@@ -450,7 +559,7 @@ function Returns({onOpenTab}: ReturnsProps) {
     };
 
     return (
-        <main className="returns-page">
+        <main className={detailMode ? "returns-page returns-details-page" : "returns-page"}>
             <div className="returns-shell">
                 <header className="returns-header">
                     <div className="returns-title">
@@ -602,113 +711,182 @@ function Returns({onOpenTab}: ReturnsProps) {
                 ) : null}
 
                 {detailMode && returnPackage && !loading ? (
-                    <>
-                        <section className="returns-detail-card">
-                            <div className="returns-detail-header">
+                    <div className="return-details">
+                        <section className={`return-hero return-hero-${returnPackage.returnStatus.toLowerCase()}`}>
+                            <div className="return-hero-main">
+                                <span className="return-hero-icon">
+                                    {returnPackage.returnStatus === "COMPLETED" ? <TaskAlt /> : returnPackage.returnStatus === "CANCELLED" ? <Block /> : <Loop />}
+                                </span>
                                 <div>
-                                    <span className="returns-section-kicker">{pl.returns.details.kicker}</span>
-                                    <div className="returns-detail-heading">
-                                        <Typography variant="h5">#{returnPackage.returnPackageId.value}</Typography>
+                                    <div className="return-hero-heading">
+                                        <Typography variant="h5">{pl.returns.details.headline[returnPackage.returnStatus]}</Typography>
                                         <Chip
                                             className={`return-status return-status-${returnPackage.returnStatus.toLowerCase()}`}
                                             label={returnStatusLabel(returnPackage.returnStatus)}
                                             size="small"
                                         />
                                     </div>
-                                    <p>{pl.returns.fields.trackingNumber}: {returnPackage.trackingNumber?.value || `#${returnPackage.shipmentId.value}`}</p>
-                                    {returnPackage.returnShipmentId ? (
-                                        <p>{pl.returns.fields.returnTrackingNumber}: {returnPackage.returnTrackingNumber?.value || `#${returnPackage.returnShipmentId.value}`}</p>
-                                    ) : null}
-                                </div>
-                                <div className="returns-actions">
-                                    <Button disabled={loading} startIcon={<Refresh />} variant="outlined" onClick={() => loadReturn(returnId)}>
-                                        {pl.common.refresh}
-                                    </Button>
-                                    {!terminal ? (
-                                        <>
-                                            {returnPackage.returnStatus === "CREATED" ? (
-                                                <Button startIcon={<Loop />} onClick={() => setConfirmation("process")}>
-                                                    {pl.returns.actions.process}
-                                                </Button>
-                                            ) : (
-                                                <Button startIcon={<CheckCircleOutline />} onClick={() => setConfirmation("complete")}>
-                                                    {pl.returns.actions.complete}
-                                                </Button>
-                                            )}
-                                            <Button color="error" startIcon={<DeleteOutline />} variant="outlined" onClick={() => setConfirmation("cancel")}>
-                                                {pl.returns.actions.cancelReturn}
-                                            </Button>
-                                        </>
-                                    ) : null}
+                                    <p>{pl.returns.details.hint[returnPackage.returnStatus]}</p>
                                 </div>
                             </div>
-
-                            <div className="returns-detail-grid">
-                                <div className="returns-info-card returns-info-card-wide">
-                                    <div className="returns-info-heading">
-                                        <div>
-                                            <span>{pl.returns.details.reasonTitle}</span>
-                                            <strong>{returnReasonLabel(returnPackage.reasonCode.value)}</strong>
-                                        </div>
-                                        {!terminal ? (
-                                            <Button startIcon={<EditOutlined />} variant="text" onClick={() => setReasonDialogOpen(true)}>
-                                                {pl.common.edit}
-                                            </Button>
-                                        ) : null}
-                                    </div>
-                                    <p>{valueOrDash(returnPackage.reason)}</p>
-                                </div>
-
-                                <div className="returns-info-card">
-                                    <span>{pl.returns.fields.assignedDepartment}</span>
-                                    <strong>{valueOrDash(returnPackage.assignedDepartmentCode?.value)}</strong>
-                                    <small>{pl.returns.fields.returnedDepartment}: {valueOrDash(returnPackage.returnedDepartmentCode?.value)}</small>
-                                </div>
-                                <div className="returns-info-card">
-                                    <span>{pl.returns.fields.assignedTo}</span>
-                                    <strong>{returnPackage.assignedTo?.value ? `#${returnPackage.assignedTo.value}` : pl.common.dash}</strong>
-                                    <small>{pl.returns.fields.processedBy}: {returnPackage.processedBy?.value ? `#${returnPackage.processedBy.value}` : pl.common.dash}</small>
-                                </div>
-                                <div className="returns-info-card returns-info-card-token">
-                                    <span>{pl.returns.fields.returnToken}</span>
-                                    <strong>{valueOrDash(returnPackage.returnToken?.value)}</strong>
-                                    <Button startIcon={<ContentCopy />} variant="text" onClick={copyToken}>
-                                        {pl.returns.actions.copyToken}
+                            <div className="return-hero-actions">
+                                {returnPackage.returnStatus === "CREATED" ? (
+                                    <Button startIcon={<Loop />} onClick={() => setConfirmation("process")}>
+                                        {pl.returns.actions.process}
                                     </Button>
-                                </div>
+                                ) : null}
+                                {returnPackage.returnStatus === "PROCESSING" ? (
+                                    <Button startIcon={<CheckCircleOutline />} onClick={() => setConfirmation("complete")}>
+                                        {pl.returns.actions.complete}
+                                    </Button>
+                                ) : null}
+                                {!terminal ? (
+                                    <Button className="return-cancel-button" color="error" startIcon={<DeleteOutline />} variant="text" onClick={() => setConfirmation("cancel")}>
+                                        {pl.returns.actions.cancelReturn}
+                                    </Button>
+                                ) : null}
+                                <IconButton aria-label={pl.common.refresh} disabled={loading} onClick={() => loadReturn(returnId)}>
+                                    <Refresh />
+                                </IconButton>
                             </div>
                         </section>
 
-                        <div className="returns-secondary-grid">
-                            <section className="returns-timeline-card">
-                                <div className="returns-card-heading">
-                                    <History />
-                                    <div>
-                                        <Typography variant="h6">{pl.returns.timeline.title}</Typography>
-                                        <p>{pl.returns.timeline.description}</p>
-                                    </div>
-                                </div>
-                                <ol className="returns-timeline">
-                                    <li>
-                                        <span />
-                                        <div><strong>{pl.returns.timeline.created}</strong><small>{formatDateTime(returnPackage.createdAt)}</small></div>
-                                    </li>
-                                    <li>
-                                        <span />
-                                        <div><strong>{pl.returns.timeline.updated}</strong><small>{formatDateTime(returnPackage.updatedAt)}</small></div>
-                                    </li>
-                                </ol>
+                        {returnPackage.returnStatus !== "CANCELLED" ? (
+                            <section className="return-progress" aria-label={pl.returns.details.progress}>
+                                {returnProgressSteps.map((step, index) => {
+                                    const currentIndex = returnProgressSteps.indexOf(returnPackage.returnStatus);
+                                    const state = index < currentIndex || returnPackage.returnStatus === "COMPLETED"
+                                        ? "done"
+                                        : index === currentIndex ? "current" : "upcoming";
+                                    return (
+                                        <div key={step} className={`return-progress-step return-progress-${state}`}>
+                                            <span>{state === "done" ? <CheckCircle /> : index + 1}</span>
+                                            <strong>{returnStatusLabel(step)}</strong>
+                                        </div>
+                                    );
+                                })}
+                            </section>
+                        ) : null}
+
+                        <div className="return-details-grid">
+                            <section className="return-panel return-area-reason">
+                                <header className="return-panel-header">
+                                    <span className="return-panel-icon"><ChatBubbleOutline /></span>
+                                    <Typography variant="h6">{pl.returns.details.reasonTitle}</Typography>
+                                    {!terminal ? (
+                                        <Button startIcon={<EditOutlined />} variant="text" onClick={() => setReasonDialogOpen(true)}>
+                                            {pl.common.edit}
+                                        </Button>
+                                    ) : null}
+                                </header>
+                                <Chip className="return-reason-chip" label={returnReasonLabel(returnPackage.reasonCode.value)} size="small" />
+                                <blockquote className="return-reason-text">{valueOrDash(returnPackage.reason)}</blockquote>
                             </section>
 
-                            <section className="returns-token-card">
-                                <div className="returns-card-heading">
-                                    <Shield />
+                            <section className="return-panel return-area-people">
+                                <header className="return-panel-header">
+                                    <span className="return-panel-icon"><PeopleAlt /></span>
+                                    <Typography variant="h6">{pl.returns.details.peopleTitle}</Typography>
+                                    {!terminal ? (
+                                        <Button startIcon={<PersonAdd />} variant="text" onClick={openAssignDialog}>
+                                            {pl.returns.actions.assign}
+                                        </Button>
+                                    ) : null}
+                                </header>
+                                <div className="return-person">
+                                    <span className="return-avatar">{initials(userLabel(returnPackage.assignedTo, returnPackage.assignedToUsername))}</span>
                                     <div>
-                                        <Typography variant="h6">{pl.returns.tokenValidation.title}</Typography>
-                                        <p>{pl.returns.tokenValidation.description}</p>
+                                        <small>{pl.returns.fields.assignedTo}</small>
+                                        <strong>{userLabel(returnPackage.assignedTo, returnPackage.assignedToUsername)}</strong>
                                     </div>
                                 </div>
-                                <form onSubmit={validateToken}>
+                                <p className="return-panel-text">
+                                    {pl.returns.fields.processedBy}: {userLabel(returnPackage.processedBy, returnPackage.processedByUsername)}
+                                </p>
+                            </section>
+
+                            <section className="return-panel return-area-shipments">
+                                <header className="return-panel-header">
+                                    <span className="return-panel-icon"><LocalShipping /></span>
+                                    <Typography variant="h6">{pl.returns.details.shipmentsTitle}</Typography>
+                                </header>
+                                <div className="return-shipment">
+                                    <small>{pl.returns.fields.trackingNumber}</small>
+                                    <strong>{returnPackage.trackingNumber?.value || `#${returnPackage.shipmentId.value}`}</strong>
+                                    {returnPackage.trackingNumber?.value ? (
+                                        <Button
+                                            endIcon={<ChevronRight />}
+                                            variant="outlined"
+                                            onClick={() => openShipment(returnPackage.trackingNumber!.value)}
+                                        >
+                                            {pl.returns.actions.openShipment}
+                                        </Button>
+                                    ) : null}
+                                </div>
+                                <div className="return-shipment">
+                                    <small>{pl.returns.fields.returnTrackingNumber}</small>
+                                    <strong>
+                                        {returnPackage.returnShipmentId
+                                            ? returnPackage.returnTrackingNumber?.value || `#${returnPackage.returnShipmentId.value}`
+                                            : pl.returns.details.noReturnShipment}
+                                    </strong>
+                                    {returnPackage.returnTrackingNumber?.value ? (
+                                        <Button
+                                            endIcon={<ChevronRight />}
+                                            variant="outlined"
+                                            onClick={() => openShipment(returnPackage.returnTrackingNumber!.value)}
+                                        >
+                                            {pl.returns.actions.openReturnShipment}
+                                        </Button>
+                                    ) : null}
+                                </div>
+                            </section>
+
+                            <section className="return-panel return-area-route">
+                                <header className="return-panel-header">
+                                    <span className="return-panel-icon"><Route /></span>
+                                    <Typography variant="h6">{pl.returns.details.routeTitle}</Typography>
+                                </header>
+                                <div className="return-route">
+                                    <div>
+                                        <small>{pl.returns.fields.returnedDepartment}</small>
+                                        <strong>{valueOrDash(returnPackage.returnedDepartmentCode?.value)}</strong>
+                                    </div>
+                                    <ChevronRight />
+                                    <div>
+                                        <small>{pl.returns.fields.assignedDepartment}</small>
+                                        <strong>{valueOrDash(returnPackage.assignedDepartmentCode?.value)}</strong>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section className="return-panel return-token-panel return-area-token">
+                                <header className="return-panel-header">
+                                    <span className="return-panel-icon"><VpnKey /></span>
+                                    <Typography variant="h6">{pl.returns.fields.returnToken}</Typography>
+                                </header>
+                                {returnPackage.returnToken?.value ? (
+                                    <>
+                                        <div className="return-token-value">
+                                            <code>{returnPackage.returnToken.value}</code>
+                                            <Button startIcon={<ContentCopy />} variant="outlined" onClick={copyToken}>
+                                                {pl.returns.actions.copyToken}
+                                            </Button>
+                                        </div>
+                                        <p className="return-panel-text">{pl.returns.details.tokenHint}</p>
+                                    </>
+                                ) : (
+                                    <p className="return-panel-text">{pl.returns.details.tokenMissing}</p>
+                                )}
+                            </section>
+
+                            <section className="return-panel return-area-verify">
+                                <header className="return-panel-header">
+                                    <span className="return-panel-icon"><Shield /></span>
+                                    <Typography variant="h6">{pl.returns.tokenValidation.title}</Typography>
+                                </header>
+                                <p className="return-panel-text">{pl.returns.tokenValidation.description}</p>
+                                <form className="return-token-form" onSubmit={validateToken}>
                                     <TextField
                                         label={pl.returns.fields.shipmentId}
                                         inputMode="numeric"
@@ -736,8 +914,25 @@ function Returns({onOpenTab}: ReturnsProps) {
                                     </Alert>
                                 ) : null}
                             </section>
+
+                            <section className="return-panel return-area-history">
+                                <header className="return-panel-header">
+                                    <span className="return-panel-icon"><History /></span>
+                                    <Typography variant="h6">{pl.returns.timeline.title}</Typography>
+                                </header>
+                                <ol className="returns-timeline">
+                                    <li>
+                                        <span />
+                                        <div><strong>{pl.returns.timeline.created}</strong><small>{formatDateTime(returnPackage.createdAt)}</small></div>
+                                    </li>
+                                    <li>
+                                        <span />
+                                        <div><strong>{pl.returns.timeline.updated}</strong><small>{formatDateTime(returnPackage.updatedAt)}</small></div>
+                                    </li>
+                                </ol>
+                            </section>
                         </div>
-                    </>
+                    </div>
                 ) : null}
             </div>
 
@@ -828,6 +1023,29 @@ function Returns({onOpenTab}: ReturnsProps) {
                 <DialogActions>
                     <Button disabled={saving} variant="text" onClick={() => setReasonDialogOpen(false)}>{pl.common.cancel}</Button>
                     <Button disabled={saving} onClick={changeReasonCode}>{pl.common.saveChanges}</Button>
+                </DialogActions>
+            </Dialog>
+
+            <Dialog className="returns-dialog" fullWidth maxWidth="xs" open={assignDialogOpen} onClose={() => !saving && setAssignDialogOpen(false)}>
+                <DialogTitle>{pl.returns.assignDialog.title}</DialogTitle>
+                <DialogContent className="returns-dialog-content">
+                    <DialogContentText>{pl.returns.assignDialog.description}</DialogContentText>
+                    <TextField
+                        select
+                        label={pl.returns.assignDialog.assignee}
+                        value={selectedAssignee}
+                        onChange={(event) => setSelectedAssignee(event.target.value)}
+                    >
+                        {assignableUsers.map((operatorUser) => (
+                            <MenuItem key={String(operatorUser.userId.value)} value={String(operatorUser.userId.value)}>
+                                {userHandle(operatorUser.username)} · {operatorUser.firstName} {operatorUser.lastName}
+                            </MenuItem>
+                        ))}
+                    </TextField>
+                </DialogContent>
+                <DialogActions>
+                    <Button disabled={saving} variant="text" onClick={() => setAssignDialogOpen(false)}>{pl.common.cancel}</Button>
+                    <Button disabled={saving || !selectedAssignee} onClick={assignReturn}>{pl.common.saveChanges}</Button>
                 </DialogActions>
             </Dialog>
 

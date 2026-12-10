@@ -1,6 +1,11 @@
 import {availableOperationalProfiles, isPathAllowedForProfile, resolveOperationalProfile} from "./operationalProfile";
 
 describe("operationalProfile", () => {
+    it("limits warehouse workers to the warehouse profile", () => {
+        expect(availableOperationalProfiles("WAREHOUSE")).toEqual(["warehouse"]);
+        expect(resolveOperationalProfile("WAREHOUSE", "courier")).toBe("warehouse");
+    });
+
     it("limits supplier users to the courier profile", () => {
         expect(availableOperationalProfiles("SUPPLIER")).toEqual(["courier"]);
         expect(resolveOperationalProfile("SUPPLIER", "warehouse")).toBe("courier");

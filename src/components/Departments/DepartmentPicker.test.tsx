@@ -63,4 +63,26 @@ describe("DepartmentPicker", () => {
 
         expect(screen.getByText(pl.departments.picker.noResults)).toBeInTheDocument();
     });
+
+    it("renders the floating list outside a clipping scroll container and still selects", () => {
+        const Floating = () => {
+            const [value, setValue] = useState("");
+            return (
+                <div data-testid="scroll-box" style={{overflow: "auto"}}>
+                    <DepartmentPicker floating departments={departments} label="Department" value={value} onChange={setValue} />
+                    <output data-testid="selected">{value}</output>
+                </div>
+            );
+        };
+        render(<Floating />);
+        const input = screen.getByRole("combobox", {name: "Department"});
+
+        fireEvent.focus(input);
+        const listbox = screen.getByRole("listbox", {name: "Department"});
+
+        expect(screen.getByTestId("scroll-box")).not.toContainElement(listbox);
+        expect(listbox.style.position).toBe("fixed");
+        fireEvent.mouseDown(screen.getByRole("option", {name: /KT1/}));
+        expect(screen.getByTestId("selected")).toHaveTextContent("1");
+    });
 });

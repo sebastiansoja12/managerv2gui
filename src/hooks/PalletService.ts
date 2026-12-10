@@ -1,6 +1,6 @@
 import {AxiosResponse} from "axios";
 import BackendClient from "../api/BackendClient";
-import {ApiErrorResponse, QueryParams} from "../api/ApiResult";
+import {QueryParams} from "../api/ApiResult";
 import http from "../http-common";
 import {
     CreatePalletRequestApi,
@@ -123,28 +123,6 @@ export const savePalletDocument = ({blob, filename}: PalletDocumentFile) => {
 
 const scan = (trackingNumber: string) =>
     client.post<PalletScanRequestApi, PalletScanResponseDto>("/pallets/scan", {trackingNumber});
-
-type PalletProblemDetails = {
-    code?: unknown;
-    detail?: unknown;
-    properties?: {code?: unknown} | null;
-};
-
-const problemDetails = (error: unknown): PalletProblemDetails | null => {
-    const details = (error as ApiErrorResponse | undefined)?.details;
-    return details && typeof details === "object" ? details as PalletProblemDetails : null;
-};
-
-export const palletErrorCode = (error: unknown): string | null => {
-    const details = problemDetails(error);
-    const code = details?.properties?.code ?? details?.code;
-    return typeof code === "string" ? code : null;
-};
-
-export const palletErrorDetail = (error: unknown): string | null => {
-    const detail = problemDetails(error)?.detail;
-    return typeof detail === "string" && detail ? detail : null;
-};
 
 const PalletService = {
     createEmpty,

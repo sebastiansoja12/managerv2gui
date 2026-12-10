@@ -6,7 +6,7 @@ import PalletService, {savePalletDocument} from "../../hooks/PalletService";
 import pl from "../../i18n/translate";
 import {PalletDocumentFile, PalletDocumentKind, PalletDto} from "./model/Pallet";
 import {exportPalletExcel, exportPalletListExcel} from "./palletExcelExport";
-import {palletErrorMessage} from "./palletLabels";
+import {getBackendErrorMessage} from "../../api/errorMessage";
 
 export type PalletDocumentAction = PalletDocumentKind | "excel";
 
@@ -32,7 +32,7 @@ export function usePalletDocuments(departmentLabel: (id?: number | string | null
             const file = await PalletService.getDocument(pallet.trackingNumber, kind);
             setPreview({kind, trackingNumber: pallet.trackingNumber, url: URL.createObjectURL(file.blob), file});
         } catch (documentError) {
-            setError(palletErrorMessage(documentError, translations.error));
+            setError(getBackendErrorMessage(documentError, translations.error));
         } finally {
             setLoading(null);
         }

@@ -8,7 +8,8 @@ import pl from "../../i18n/translate";
 import CarrierCreateDialog from "../Carriers/CarrierCreateDialog";
 import {CarrierDto} from "../Carriers/model/Carrier";
 import {PalletDto, TRANSPORT_TYPES, TransportTypeDto} from "./model/Pallet";
-import {palletErrorMessage, transportTypeLabel} from "./palletLabels";
+import {transportTypeLabel} from "./palletLabels";
+import {getBackendErrorMessage} from "../../api/errorMessage";
 
 type PalletCarrierDialogProps = {
     open: boolean;
@@ -107,7 +108,7 @@ function PalletCarrierDialog({open, pallet, onClose, onSaved}: PalletCarrierDial
             });
             onSaved(response.data);
         } catch (saveError) {
-            setError(palletErrorMessage(saveError, translations.error));
+            setError(getBackendErrorMessage(saveError, translations.error));
         } finally {
             setSaving(false);
         }
