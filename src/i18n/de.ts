@@ -3399,7 +3399,7 @@ export const de: typeof pl = {
                     label: "Standardkanal für Benachrichtigungen",
                     hint: "Kanal, wenn der Empfänger keine eigene Präferenz angegeben hat.",
                 },
-                requireDeliveryToken: {
+                requireHandoverToken: {
                     label: "Zustellcode erforderlich",
                     hint: "Der Kurier muss die Zustellung mit einem Code des Empfängers bestätigen.",
                 },

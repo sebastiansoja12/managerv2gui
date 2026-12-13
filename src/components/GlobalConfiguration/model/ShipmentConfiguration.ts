@@ -72,7 +72,7 @@ export type ShipmentNotificationConfigurationApi = {
 };
 
 export type ShipmentDeliveryConfigurationApi = {
-    requireDeliveryToken: boolean;
+    requireHandoverToken: boolean;
     proofOfDelivery: ProofOfDeliveryModeApi;
     maxDeliveryAttempts: number;
     allowNeighbourDelivery: boolean;

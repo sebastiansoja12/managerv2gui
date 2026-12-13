@@ -71,7 +71,7 @@ const shipmentConfigurationApi: ShipmentConfigurationApi = {
         notificationChannel: "SMS",
     },
     deliveryConfiguration: {
-        requireDeliveryToken: false,
+        requireHandoverToken: false,
         proofOfDelivery: "SIGNATURE",
         maxDeliveryAttempts: 2,
         allowNeighbourDelivery: false,

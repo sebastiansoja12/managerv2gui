@@ -70,7 +70,7 @@ type ShipmentConfigurationDraft = {
     notifyRecipientOnDelivered: boolean;
     notifySenderOnException: boolean;
     notificationChannel: string;
-    requireDeliveryToken: boolean;
+    requireHandoverToken: boolean;
     proofOfDelivery: string;
     maxDeliveryAttempts: string;
     allowNeighbourDelivery: boolean;
@@ -178,7 +178,7 @@ const sectionDraftFields: Record<ShipmentConfigurationSection, (keyof ShipmentCo
         "notificationChannel",
     ],
     deliveryConfiguration: [
-        "requireDeliveryToken",
+        "requireHandoverToken",
         "proofOfDelivery",
         "maxDeliveryAttempts",
         "allowNeighbourDelivery",
@@ -290,7 +290,7 @@ const defaultShipmentConfiguration: ShipmentConfigurationDraft = {
     notifyRecipientOnDelivered: true,
     notifySenderOnException: true,
     notificationChannel: "sms",
-    requireDeliveryToken: false,
+    requireHandoverToken: false,
     proofOfDelivery: "signature",
     maxDeliveryAttempts: "2",
     allowNeighbourDelivery: false,
@@ -598,7 +598,7 @@ const mapApiToDraft = (
         notifySenderOnException: Boolean(configuration.notificationConfiguration?.notifySenderOnException),
         notificationChannel: notificationChannelFromApi[configuration.notificationConfiguration?.notificationChannel]
             || defaultShipmentConfiguration.notificationChannel,
-        requireDeliveryToken: configuration.deliveryConfiguration?.requireDeliveryToken ?? defaultShipmentConfiguration.requireDeliveryToken,
+        requireHandoverToken: configuration.deliveryConfiguration?.requireHandoverToken ?? defaultShipmentConfiguration.requireHandoverToken,
         proofOfDelivery: proofOfDeliveryFromApi[configuration.deliveryConfiguration?.proofOfDelivery]
             || defaultShipmentConfiguration.proofOfDelivery,
         maxDeliveryAttempts: toTextNumber(configuration.deliveryConfiguration?.maxDeliveryAttempts, defaultShipmentConfiguration.maxDeliveryAttempts),
@@ -697,7 +697,7 @@ const mapDraftToApi = (
         notificationChannel: notificationChannelToApi[configuration.notificationChannel] || "SMS",
     },
     deliveryConfiguration: {
-        requireDeliveryToken: configuration.requireDeliveryToken,
+        requireHandoverToken: configuration.requireHandoverToken,
         proofOfDelivery: proofOfDeliveryToApi[configuration.proofOfDelivery] || "SIGNATURE",
         maxDeliveryAttempts: toApiNumber(configuration.maxDeliveryAttempts, defaultShipmentConfiguration.maxDeliveryAttempts),
         allowNeighbourDelivery: configuration.allowNeighbourDelivery,
@@ -1123,7 +1123,7 @@ export function ShipmentConfigurationPanel({
                 <section className="shipment-configuration-group">
                     {renderGroupHeader("delivery")}
                     <div className="shipment-configuration-grid">
-                        {renderBooleanSetting("requireDeliveryToken", shipmentConfiguration.fields.requireDeliveryToken.label, shipmentConfiguration.fields.requireDeliveryToken.hint)}
+                        {renderBooleanSetting("requireHandoverToken", shipmentConfiguration.fields.requireHandoverToken.label, shipmentConfiguration.fields.requireHandoverToken.hint)}
                         {renderSelectSetting("proofOfDelivery", shipmentConfiguration.fields.proofOfDelivery.label, shipmentConfiguration.fields.proofOfDelivery.hint, [
                             {value: "none", label: shipmentConfiguration.proofOfDeliveryOptions.none},
                             {value: "signature", label: shipmentConfiguration.proofOfDeliveryOptions.signature},

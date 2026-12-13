@@ -3404,7 +3404,7 @@ export const pl = {
                     label: "Domyślny kanał powiadomień",
                     hint: "Kanał używany, gdy odbiorca nie określił własnych preferencji.",
                 },
-                requireDeliveryToken: {
+                requireHandoverToken: {
                     label: "Wymagaj kodu doręczenia",
                     hint: "Kurier musi potwierdzić doręczenie kodem otrzymanym przez odbiorcę.",
                 },

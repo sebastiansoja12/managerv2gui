@@ -3402,7 +3402,7 @@ export const en: typeof pl = {
                     label: "Default notification channel",
                     hint: "Channel used when the recipient has not provided a preference.",
                 },
-                requireDeliveryToken: {
+                requireHandoverToken: {
                     label: "Require delivery code",
                     hint: "The courier must confirm delivery with a code sent to the recipient.",
                 },
