@@ -5164,7 +5164,7 @@ export const en: typeof pl = {
                 SENT: "Shipment sent",
                 OUT_FOR_DELIVERY: "Shipment out for delivery",
                 HANDOVER: "Shipment handed over to recipient",
-                DELIVERY: "Shipment out for delivery",
+                DELIVERY: "Shipment delivered",
                 RETURN: "Shipment in return",
                 REDIRECT: "Shipment redirected",
                 CANCELED: "Shipment canceled",

@@ -5160,7 +5160,7 @@ export const de: typeof pl = {
                 SENT: "Sendung versendet",
                 OUT_FOR_DELIVERY: "Sendung in Zustellung",
                 HANDOVER: "Sendung an Empfänger übergeben",
-                DELIVERY: "Sendung in Zustellung",
+                DELIVERY: "Sendung zugestellt",
                 RETURN: "Sendung in Rückgabe",
                 REDIRECT: "Sendung umgeleitet",
                 CANCELED: "Sendung storniert",

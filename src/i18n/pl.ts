@@ -5165,7 +5165,7 @@ export const pl = {
                 SENT: "Przesyłka wysłana",
                 OUT_FOR_DELIVERY: "Przesyłka wydana do doręczenia",
                 HANDOVER: "Przesyłka przekazana odbiorcy",
-                DELIVERY: "Przesyłka w doręczeniu",
+                DELIVERY: "Przesyłka dostarczona",
                 RETURN: "Przesyłka w zwrocie",
                 REDIRECT: "Przesyłka przekierowana",
                 CANCELED: "Przesyłka anulowana",
