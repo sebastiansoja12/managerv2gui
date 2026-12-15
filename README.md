@@ -2,7 +2,7 @@
 
 **English** | [Polski](README.pl.md) | [Deutsch](README.de.md)
 
-**Pre-release Version 1.0.0-RC - 26th November, 2026**
+**Pre-release Version 2027.1 - 26th November, 2026**
 
 Manager 2.0 GUI is a React/TypeScript frontend for the Manager 2.0 logistics
 backend. It provides warehouse, shipment, process, department, courier, user and

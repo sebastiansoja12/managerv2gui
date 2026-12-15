@@ -1,4 +1,4 @@
-## [1.0.0] - 2027-01-01
+## [2027.1] - 2027-01-01
 
 ### Added
 - Public return request page where the client enters the tracking number, confirms the e-mailed code and prints a return label with a barcode.
