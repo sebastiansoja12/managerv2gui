@@ -61,12 +61,15 @@ const statusLabel = (status?: string | null) =>
 
 const userLabel = (processLog?: ProcessLogDto | null) => {
     const firstCommunication = processLog?.communicationLogs?.[0];
-    const username = firstCommunication?.createdByUsername || firstCommunication?.updatedByUsername || processLog?.deviceInformation?.username;
-    const userId = firstCommunication?.createdBy ?? firstCommunication?.updatedBy ?? processLog?.deviceInformation?.userId;
+    const username = firstCommunication?.createdByUsername || processLog?.deviceInformation?.username;
+    const userId = firstCommunication?.createdBy ?? processLog?.deviceInformation?.userId;
     if (isSystemUser(userId)) return pl.common.systemUser;
     if (username) return username;
     return userId ? `#${userId}` : pl.common.dash;
 };
+
+const outcomeLabel = (outcome: string) =>
+    pl.processes.details.outcome[outcome as keyof typeof pl.processes.details.outcome] || outcome;
 
 const serviceLabel = (communication: CommunicationLogDto) => {
     const source = communication.sourceService || pl.common.dash;
@@ -168,12 +171,12 @@ const ProcessDetails: React.FC = () => {
                                         {communications.map((communication, index) => {
                                             const department = valueObjectValue(communication.departmentCode);
                                             const device = communication.deviceId || processLog.deviceInformation?.deviceId;
-                                            const subtitle = [communication.processType, communication.serviceType, communication.createdAt ? formatDateTime(communication.createdAt) : null]
+                                            const subtitle = [communication.exchangeType, communication.processType, communication.createdAt ? formatDateTime(communication.createdAt) : null]
                                                 .filter(Boolean)
                                                 .join(" · ");
 
                                             return (
-                                                <li className="process-communication-row" key={`${communication.id || index}-${communication.serviceType || ""}`}>
+                                                <li className="process-communication-row" key={`${communication.id || index}-${communication.exchangeType || ""}`}>
                                                     <span aria-hidden="true" className="process-communication-icon"><SyncAlt fontSize="small" /></span>
                                                     <div className="process-communication-body">
                                                         <strong>{serviceLabel(communication)}</strong>
@@ -187,6 +190,21 @@ const ProcessDetails: React.FC = () => {
                                                             ) : null}
                                                             {device ? (
                                                                 <div><dt>{pl.processes.details.fields.device}</dt><dd>{device}</dd></div>
+                                                            ) : null}
+                                                            {communication.outcome ? (
+                                                                <div><dt>{pl.processes.details.fields.outcome}</dt><dd>{outcomeLabel(communication.outcome)}</dd></div>
+                                                            ) : null}
+                                                            {communication.durationMs != null ? (
+                                                                <div><dt>{pl.processes.details.fields.duration}</dt><dd>{pl.processes.details.durationMs.replace("{ms}", String(communication.durationMs))}</dd></div>
+                                                            ) : null}
+                                                            {communication.problemCode ? (
+                                                                <div><dt>{pl.processes.details.fields.problemCode}</dt><dd>{communication.problemCode}</dd></div>
+                                                            ) : null}
+                                                            {communication.contentFormat ? (
+                                                                <div><dt>{pl.processes.details.fields.contentFormat}</dt><dd>{communication.contentFormat}</dd></div>
+                                                            ) : null}
+                                                            {communication.traceId ? (
+                                                                <div><dt>{pl.processes.details.fields.traceId}</dt><dd>{communication.traceId}</dd></div>
                                                             ) : null}
                                                         </dl>
                                                         {communication.faultDescription ? (

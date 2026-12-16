@@ -4365,6 +4365,16 @@ export const pl = {
                 createdAt: "Utworzono",
                 modifiedAt: "Zmodyfikowano",
                 device: "Urządzenie",
+                outcome: "Wynik",
+                duration: "Czas trwania",
+                problemCode: "Kod problemu",
+                contentFormat: "Format treści",
+                traceId: "Trace ID",
+            },
+            durationMs: "{ms} ms",
+            outcome: {
+                SUCCESS: "Sukces",
+                FAILURE: "Błąd",
             },
         },
         messages: {

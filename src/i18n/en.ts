@@ -4363,6 +4363,16 @@ export const en: typeof pl = {
                 createdAt: "Created at",
                 modifiedAt: "Modified at",
                 device: "Device",
+                outcome: "Outcome",
+                duration: "Duration",
+                problemCode: "Problem code",
+                contentFormat: "Content format",
+                traceId: "Trace ID",
+            },
+            durationMs: "{ms} ms",
+            outcome: {
+                SUCCESS: "Success",
+                FAILURE: "Failure",
             },
         },
         messages: {
