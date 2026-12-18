@@ -4351,7 +4351,7 @@ export const de: typeof pl = {
             totalResponseTitle: "Prozessantwort",
             totalRequestDescription: "Gesamter Request, mit dem der Prozess gestartet wurde.",
             totalResponseDescription: "Prozessergebnis.",
-            communicationTitle: "Mikroservice-Kommunikation",
+            communicationTitle: "Prozesse",
             communicationCount: "Einträge",
             noCommunicationLogs: "Keine Kommunikationseinträge",
             noPayload: "Keine Payload-Daten",

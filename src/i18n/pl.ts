@@ -4356,7 +4356,7 @@ export const pl = {
             totalResponseTitle: "Odpowiedź procesu",
             totalRequestDescription: "Zapytanie wysłane do systemu",
             totalResponseDescription: "Wynik procesu.",
-            communicationTitle: "Komunikacja mikroserwisów",
+            communicationTitle: "Procesy",
             communicationCount: "wpisów",
             noCommunicationLogs: "Brak wpisów komunikacji",
             noPayload: "Brak danych payload",
