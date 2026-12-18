@@ -4,12 +4,14 @@ import {Refresh, Save} from "components/ui/icons";
 import CourierConfigurationService from "../../hooks/CourierConfigurationService";
 import pl from "../../i18n/translate";
 import {
+    CourierConfigurationFieldErrors,
     courierErrorMessage,
     CourierPolicyMode,
     courierPolicyModes,
     courierSettingGroups,
     courierSettingsByGroup,
     isCourierConfigurationConflict,
+    toCourierConfigurationFieldErrors,
     toCourierPolicyMode,
 } from "../Couriers/courierConfigurationModel";
 import {CourierConfigurationPolicyDto, CourierSetting} from "../Couriers/dto/CourierConfigurationDto";
@@ -23,12 +25,14 @@ function CourierConfigurationPolicyPanel() {
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
+    const [fieldErrors, setFieldErrors] = useState<CourierConfigurationFieldErrors>({});
     const [conflict, setConflict] = useState(false);
     const [successMessage, setSuccessMessage] = useState("");
 
     const loadPolicy = useCallback(() => {
         setLoading(true);
         setError("");
+        setFieldErrors({});
         setConflict(false);
         CourierConfigurationService.getPolicy()
             .then((response) => {
@@ -53,6 +57,7 @@ function CourierConfigurationPolicyPanel() {
             }
             return nextSettings;
         });
+        setFieldErrors((currentErrors) => ({...currentErrors, [setting]: undefined}));
         setSuccessMessage("");
     };
 
@@ -64,6 +69,7 @@ function CourierConfigurationPolicyPanel() {
     const savePolicy = () => {
         setSaving(true);
         setError("");
+        setFieldErrors({});
         CourierConfigurationService.updatePolicy({version: policy?.version ?? null, enforcedSettings})
             .then((response) => {
                 setPolicy(response.data);
@@ -75,7 +81,11 @@ function CourierConfigurationPolicyPanel() {
                     setConflict(true);
                     return;
                 }
-                setError(courierErrorMessage(exception, translation.messages.policySaveError));
+                const backendFieldErrors = toCourierConfigurationFieldErrors(exception);
+                setFieldErrors(backendFieldErrors);
+                setError(Object.keys(backendFieldErrors).length
+                    ? translation.messages.validationError
+                    : courierErrorMessage(exception, translation.messages.policySaveError));
             })
             .finally(() => setSaving(false));
     };
@@ -130,7 +140,9 @@ function CourierConfigurationPolicyPanel() {
                                 </header>
                                 <ul className="courier-policy-rows">
                                     {settings.map((setting) => {
-                                        const mode = toCourierPolicyMode(enforcedSettings[setting]);
+                                        const operatorRequired = policy?.operatorRequiredSettings.includes(setting) ?? false;
+                                        const mode = operatorRequired ? "ENFORCED_ON" : toCourierPolicyMode(enforcedSettings[setting]);
+                                        const fieldError = fieldErrors[setting];
                                         return (
                                             <li className={`courier-policy-row${mode === "SUPPLIER" ? "" : " is-enforced"}`} key={setting}>
                                                 <div className="courier-policy-row-text">
@@ -138,6 +150,16 @@ function CourierConfigurationPolicyPanel() {
                                                     <span className="courier-policy-row-description">
                                                         {translation.settings[setting].description}
                                                     </span>
+                                                    {operatorRequired ? (
+                                                        <span className="courier-policy-row-operator">
+                                                            {translation.policy.operatorRequired}
+                                                        </span>
+                                                    ) : null}
+                                                    {fieldError ? (
+                                                        <span className="courier-policy-row-error" role="alert">
+                                                            {translation.validation[fieldError]}
+                                                        </span>
+                                                    ) : null}
                                                 </div>
                                                 <div className="courier-policy-segmented" role="radiogroup"
                                                      aria-label={`${translation.settings[setting].label}: ${translation.policy.modeLabel}`}>
@@ -145,7 +167,7 @@ function CourierConfigurationPolicyPanel() {
                                                         <label className={`courier-policy-segment courier-policy-segment-${option.toLowerCase()}`}
                                                                key={option} title={translation.policy.modes[option]}>
                                                             <input type="radio" name={`courier-policy-${setting}`} value={option}
-                                                                   checked={mode === option} disabled={saving}
+                                                                   checked={mode === option} disabled={saving || operatorRequired}
                                                                    aria-label={translation.policy.modes[option]}
                                                                    onChange={() => changeMode(setting, option)} />
                                                             <span>{translation.policy.modesShort[option]}</span>

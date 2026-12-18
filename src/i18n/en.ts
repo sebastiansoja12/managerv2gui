@@ -3752,6 +3752,8 @@ export const en: typeof pl = {
                 SUBSTITUTE_SELF: "A courier cannot substitute themselves",
                 SUBSTITUTE_UNAVAILABLE: "The selected courier is inactive or unavailable",
                 ENFORCED_BY_POLICY: "The value conflicts with the organization policy",
+                RELAXES_OPERATOR_REQUIREMENT: "The operator requires this setting, it cannot be turned off",
+                EXCEEDS_OPERATOR_LIMIT: "The value exceeds the limit set by the operator",
             },
             history: {
                 empty: "No configuration changes recorded.",
@@ -3792,6 +3794,7 @@ export const en: typeof pl = {
                 enforcedSummary: "{count} of {total} enforced",
                 groupEnforced: "{count} enforced",
                 modeLabel: "Who decides about the setting",
+                operatorRequired: "Required by the operator delivery configuration",
             },
             messages: {
                 loading: "Loading courier configuration...",

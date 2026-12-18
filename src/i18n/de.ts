@@ -3749,6 +3749,8 @@ export const de: typeof pl = {
                 SUBSTITUTE_SELF: "Ein Kurier kann sich nicht selbst vertreten",
                 SUBSTITUTE_UNAVAILABLE: "Der gewählte Kurier ist inaktiv oder nicht verfügbar",
                 ENFORCED_BY_POLICY: "Der Wert widerspricht der Organisationsrichtlinie",
+                RELAXES_OPERATOR_REQUIREMENT: "Der Betreiber verlangt diese Einstellung, sie kann nicht deaktiviert werden",
+                EXCEEDS_OPERATOR_LIMIT: "Der Wert überschreitet das vom Betreiber festgelegte Limit",
             },
             history: {
                 empty: "Keine Konfigurationsänderungen erfasst.",
@@ -3789,6 +3791,7 @@ export const de: typeof pl = {
                 enforcedSummary: "{count} von {total} vorgegeben",
                 groupEnforced: "{count} vorgegeben",
                 modeLabel: "Wer über die Einstellung entscheidet",
+                operatorRequired: "Durch die Zustellkonfiguration des Betreibers vorgeschrieben",
             },
             messages: {
                 loading: "Kurierkonfiguration wird geladen...",

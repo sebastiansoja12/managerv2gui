@@ -3754,6 +3754,8 @@ export const pl = {
                 SUBSTITUTE_SELF: "Kurier nie może zastępować samego siebie",
                 SUBSTITUTE_UNAVAILABLE: "Wybrany kurier jest nieaktywny lub niedostępny",
                 ENFORCED_BY_POLICY: "Wartość jest sprzeczna z polityką organizacji",
+                RELAXES_OPERATOR_REQUIREMENT: "Operator wymaga tego ustawienia, nie można go wyłączyć",
+                EXCEEDS_OPERATOR_LIMIT: "Wartość przekracza limit ustawiony przez operatora",
             },
             history: {
                 empty: "Brak zarejestrowanych zmian konfiguracji.",
@@ -3794,6 +3796,7 @@ export const pl = {
                 enforcedSummary: "Wymuszone {count} z {total}",
                 groupEnforced: "{count} wymuszonych",
                 modeLabel: "Kto decyduje o ustawieniu",
+                operatorRequired: "Wymagane przez konfigurację dostaw operatora",
             },
             messages: {
                 loading: "Ładowanie konfiguracji kuriera...",
