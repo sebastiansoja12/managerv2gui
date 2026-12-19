@@ -3578,6 +3578,7 @@ export const pl = {
             mySettings: {
                 title: "Moje ustawienia",
                 description: "Twoja konfiguracja obsługi przesyłek, doręczeń, tras i zwrotów.",
+                notAssigned: "To konto nie jest przypisane do żadnego kuriera, dlatego nie ma własnych ustawień. Ustawienia kurierów zmienisz na stronie Kurierzy w profilu magazynu.",
             },
             tabs: {
                 SHIPMENTS: "Przesyłki",

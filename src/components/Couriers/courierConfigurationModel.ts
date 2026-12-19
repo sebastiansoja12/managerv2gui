@@ -103,6 +103,10 @@ export const settingsInGroup = (
 
 export const isCourierConfigurationConflict = (error: unknown) => (error as ApiErrorResponse)?.status === 409;
 
+export const isCourierConfigurationMissing = (error: unknown) => (
+    ((error as ApiErrorResponse)?.details as CourierConfigurationErrorDto | undefined)?.code === "SUPPLIER_CONFIGURATION_NOT_FOUND"
+);
+
 export const toCourierConfigurationFieldErrors = (error: unknown): CourierConfigurationFieldErrors => {
     const details = (error as ApiErrorResponse)?.details as CourierConfigurationErrorDto | undefined;
     if (!details || !Array.isArray(details.fieldErrors)) {

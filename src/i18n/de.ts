@@ -3573,6 +3573,7 @@ export const de: typeof pl = {
             mySettings: {
                 title: "Meine Einstellungen",
                 description: "Ihre Konfiguration für Sendungen, Zustellungen, Touren und Retouren.",
+                notAssigned: "Dieses Konto ist keinem Kurier zugeordnet und hat daher keine eigenen Einstellungen. Die Einstellungen der Kuriere ändern Sie auf der Kurierseite im Lagerprofil.",
             },
             tabs: {
                 SHIPMENTS: "Sendungen",

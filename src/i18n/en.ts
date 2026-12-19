@@ -3576,6 +3576,7 @@ export const en: typeof pl = {
             mySettings: {
                 title: "My settings",
                 description: "Your configuration for shipments, deliveries, routes and returns.",
+                notAssigned: "This account is not assigned to any courier, so it has no settings of its own. Courier settings can be changed on the Couriers page in the warehouse profile.",
             },
             tabs: {
                 SHIPMENTS: "Shipments",

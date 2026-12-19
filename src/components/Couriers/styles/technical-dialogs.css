@@ -390,6 +390,7 @@
 }
 
 .courier-settings-page {
+    align-content: start;
     display: grid;
     padding: 20px 16px 32px;
 }
