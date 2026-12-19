@@ -3288,16 +3288,8 @@ export const de: typeof pl = {
             },
             fields: {
                 validateAddressData: {
-                    label: "Automatische Adressvalidierung",
-                    hint: "Prüft vor dem Erstellen einer Sendung die Vollständigkeit der Absender- und Empfängeradresse.",
-                },
-                requireRecipientPhone: {
-                    label: "Telefonnummer des Empfängers verlangen",
-                    hint: "Vor dem Speichern der Sendung muss eine Telefonnummer angegeben werden.",
-                },
-                requireRecipientEmail: {
-                    label: "E-Mail des Empfängers verlangen",
-                    hint: "Vor dem Speichern der Sendung muss die E-Mail-Adresse des Empfängers angegeben werden.",
+                    label: "Prüfen, ob die Empfängeradresse existiert",
+                    hint: "Lehnt eine Kuriersendung ab, wenn die Empfängeradresse nicht gefunden wird. Ein Ausfall der Adresssuche blockiert das Erstellen von Sendungen nicht.",
                 },
                 preventDuplicateTracking: {
                     label: "Doppelte Trackingnummern blockieren",
@@ -3305,11 +3297,11 @@ export const de: typeof pl = {
                 },
                 requireSenderReference: {
                     label: "Absenderreferenz verlangen",
-                    hint: "Macht die interne Referenznummer des Absenders zur Pflichtangabe.",
+                    hint: "Macht das Feld „Kundenreferenz“ beim Erstellen einer Sendung zur Pflichtangabe.",
                 },
                 validatePostalCode: {
-                    label: "Postleitzahlenformat prüfen",
-                    hint: "Prüft das Format der Postleitzahl anhand des Landes der Lieferadresse.",
+                    label: "Prüfen, ob die Postleitzahl zur Stadt passt",
+                    hint: "Lehnt eine Sendung ab, wenn die Stadt des Absenders oder Empfängers nicht zur Postleitzahl passt.",
                 },
                 autoGenerateLabels: {
                     label: "Etiketten automatisch erzeugen",
@@ -7029,6 +7021,8 @@ export const de: typeof pl = {
         PRICE_LIST_NOT_FOUND: "Die Preisliste existiert nicht.",
         RATE_LIMIT: "Das Anfragelimit des Tracking-Anbieters wurde überschritten. Bitte gleich erneut versuchen.",
         READ_MODEL_REBUILD_JOB_NOT_FOUND: "Der Auftrag zum Neuaufbau der Lesemodelle existiert nicht.",
+        RECIPIENT_ADDRESS_NOT_FOUND: "Die Empfängeradresse wurde nicht gefunden. Bitte Straße, Postleitzahl und Stadt prüfen.",
+        RECIPIENT_CITY_POSTAL_CODE_MISMATCH: "Die Stadt des Empfängers passt nicht zur Postleitzahl.",
         RECIPIENT_POSTAL_CODE_NOT_FOUND: "Das Land konnte aus der Postleitzahl des Empfängers nicht ermittelt werden.",
         REQUEST_REJECTED: "Die Anfrage wurde abgelehnt. {detail}",
         REROUTE_SHIPMENT_NOT_FOUND: "Die Sendung existiert nicht.",
@@ -7047,7 +7041,9 @@ export const de: typeof pl = {
         ROUTE_TRACKER_SERVICE_ERROR: "Im Routenverfolgungsdienst ist ein Fehler aufgetreten.",
         ROUTE_TRACKER_SERVICE_NOT_AVAILABLE: "Der Routenverfolgungsdienst ist nicht verfügbar.",
         SELF_DEPARTMENT_CONNECTION: "Eine Niederlassung kann nicht mit sich selbst verbunden werden.",
+        SENDER_CITY_POSTAL_CODE_MISMATCH: "Die Stadt des Absenders passt nicht zur Postleitzahl.",
         SENDER_POSTAL_CODE_NOT_FOUND: "Das Land konnte aus der Postleitzahl des Absenders nicht ermittelt werden.",
+        SENDER_REFERENCE_REQUIRED: "Der Betreiber verlangt das Feld „Kundenreferenz“.",
         SERVICE_UNAVAILABLE: "Der Dienst ist vorübergehend nicht verfügbar. Bitte gleich erneut versuchen.",
         SHIPMENT_201: "Der Zahlungslink konnte nicht erzeugt werden.",
         SHIPMENT_202: "Die Zustellniederlassung konnte nicht ermittelt werden.",

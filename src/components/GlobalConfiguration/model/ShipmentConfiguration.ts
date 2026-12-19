@@ -18,8 +18,6 @@ export type CashOnDeliveryPaymentMethodApi = "CASH" | "CARD" | "BOTH";
 
 export type ShipmentValidationConfigurationApi = {
     validateAddressData: boolean;
-    requireRecipientPhone: boolean;
-    requireRecipientEmail: boolean;
     preventDuplicateTracking: boolean;
     requireSenderReference: boolean;
     validatePostalCode: boolean;

@@ -3291,16 +3291,8 @@ export const en: typeof pl = {
             },
             fields: {
                 validateAddressData: {
-                    label: "Automatic address validation",
-                    hint: "Checks sender and recipient address completeness before creating a shipment.",
-                },
-                requireRecipientPhone: {
-                    label: "Require recipient phone number",
-                    hint: "A phone number must be provided before the shipment can be saved.",
-                },
-                requireRecipientEmail: {
-                    label: "Require recipient email",
-                    hint: "The recipient email address must be provided before the shipment can be saved.",
+                    label: "Check that the recipient address exists",
+                    hint: "Rejects a courier shipment when the recipient address cannot be found. An address lookup outage does not block shipment creation.",
                 },
                 preventDuplicateTracking: {
                     label: "Block duplicate tracking numbers",
@@ -3308,11 +3300,11 @@ export const en: typeof pl = {
                 },
                 requireSenderReference: {
                     label: "Require sender reference",
-                    hint: "Makes the sender's internal reference number mandatory.",
+                    hint: "Makes the “Customer reference” field mandatory when a shipment is created.",
                 },
                 validatePostalCode: {
-                    label: "Validate postal code format",
-                    hint: "Checks the postal code format against the delivery address country.",
+                    label: "Check that the postal code matches the city",
+                    hint: "Rejects a shipment when the sender or recipient city does not match the postal code.",
                 },
                 autoGenerateLabels: {
                     label: "Generate labels automatically",
@@ -7019,6 +7011,8 @@ export const en: typeof pl = {
         PRICE_LIST_NOT_FOUND: "The price list does not exist.",
         RATE_LIMIT: "The tracking provider rate limit was exceeded. Try again shortly.",
         READ_MODEL_REBUILD_JOB_NOT_FOUND: "The read model rebuild job does not exist.",
+        RECIPIENT_ADDRESS_NOT_FOUND: "The recipient address was not found. Check the street, postal code and city.",
+        RECIPIENT_CITY_POSTAL_CODE_MISMATCH: "The recipient city does not match the postal code.",
         RECIPIENT_POSTAL_CODE_NOT_FOUND: "The country could not be determined from the recipient postal code.",
         REQUEST_REJECTED: "The request was rejected. {detail}",
         REROUTE_SHIPMENT_NOT_FOUND: "The shipment does not exist.",
@@ -7037,7 +7031,9 @@ export const en: typeof pl = {
         ROUTE_TRACKER_SERVICE_ERROR: "An error occurred in the route tracking service.",
         ROUTE_TRACKER_SERVICE_NOT_AVAILABLE: "The route tracking service is not available.",
         SELF_DEPARTMENT_CONNECTION: "A department cannot be connected to itself.",
+        SENDER_CITY_POSTAL_CODE_MISMATCH: "The sender city does not match the postal code.",
         SENDER_POSTAL_CODE_NOT_FOUND: "The country could not be determined from the sender postal code.",
+        SENDER_REFERENCE_REQUIRED: "The operator requires the “Customer reference” field.",
         SERVICE_UNAVAILABLE: "The service is temporarily unavailable. Try again shortly.",
         SHIPMENT_201: "The payment link could not be generated.",
         SHIPMENT_202: "The delivery department could not be determined.",

@@ -3293,16 +3293,8 @@ export const pl = {
             },
             fields: {
                 validateAddressData: {
-                    label: "Automatyczna walidacja adresu",
-                    hint: "Sprawdza kompletność adresu nadawcy i odbiorcy przed utworzeniem przesyłki.",
-                },
-                requireRecipientPhone: {
-                    label: "Wymagaj telefonu odbiorcy",
-                    hint: "Numer telefonu musi być uzupełniony przed zapisaniem przesyłki.",
-                },
-                requireRecipientEmail: {
-                    label: "Wymagaj e-maila odbiorcy",
-                    hint: "Adres e-mail odbiorcy musi być uzupełniony przed zapisaniem przesyłki.",
+                    label: "Sprawdzaj, czy adres odbiorcy istnieje",
+                    hint: "Odrzuca przesyłkę kurierską, gdy nie można znaleźć adresu odbiorcy. Awaria wyszukiwania adresów nie blokuje nadawania.",
                 },
                 preventDuplicateTracking: {
                     label: "Blokuj duplikaty numerów trackingowych",
@@ -3310,11 +3302,11 @@ export const pl = {
                 },
                 requireSenderReference: {
                     label: "Wymagaj referencji nadawcy",
-                    hint: "Wewnętrzny numer referencyjny nadawcy staje się polem obowiązkowym.",
+                    hint: "Pole „Numer referencyjny klienta” jest obowiązkowe przy tworzeniu przesyłki.",
                 },
                 validatePostalCode: {
-                    label: "Sprawdzaj format kodu pocztowego",
-                    hint: "Weryfikuje kod pocztowy zgodnie z krajem adresu dostawy.",
+                    label: "Sprawdzaj zgodność kodu pocztowego z miastem",
+                    hint: "Odrzuca przesyłkę, gdy miasto nadawcy lub odbiorcy nie pasuje do kodu pocztowego.",
                 },
                 autoGenerateLabels: {
                     label: "Automatycznie generuj etykietę",
@@ -7034,6 +7026,8 @@ export const pl = {
         PRICE_LIST_NOT_FOUND: "Cennik nie istnieje.",
         RATE_LIMIT: "Przekroczono limit zapytań do dostawcy śledzenia. Spróbuj za chwilę.",
         READ_MODEL_REBUILD_JOB_NOT_FOUND: "Zadanie przebudowy widoków nie istnieje.",
+        RECIPIENT_ADDRESS_NOT_FOUND: "Nie znaleziono adresu odbiorcy. Sprawdź ulicę, kod pocztowy i miasto.",
+        RECIPIENT_CITY_POSTAL_CODE_MISMATCH: "Miasto odbiorcy nie pasuje do kodu pocztowego.",
         RECIPIENT_POSTAL_CODE_NOT_FOUND: "Nie rozpoznano kraju po kodzie pocztowym odbiorcy.",
         REQUEST_REJECTED: "Żądanie zostało odrzucone. {detail}",
         REROUTE_SHIPMENT_NOT_FOUND: "Przesyłka nie istnieje.",
@@ -7052,7 +7046,9 @@ export const pl = {
         ROUTE_TRACKER_SERVICE_ERROR: "Wystąpił błąd w serwisie śledzenia trasy.",
         ROUTE_TRACKER_SERVICE_NOT_AVAILABLE: "Serwis śledzenia trasy jest niedostępny.",
         SELF_DEPARTMENT_CONNECTION: "Oddziału nie można połączyć z samym sobą.",
+        SENDER_CITY_POSTAL_CODE_MISMATCH: "Miasto nadawcy nie pasuje do kodu pocztowego.",
         SENDER_POSTAL_CODE_NOT_FOUND: "Nie rozpoznano kraju po kodzie pocztowym nadawcy.",
+        SENDER_REFERENCE_REQUIRED: "Operator wymaga wypełnienia pola „Numer referencyjny klienta”.",
         SERVICE_UNAVAILABLE: "Usługa jest chwilowo niedostępna. Spróbuj ponownie za chwilę.",
         SHIPMENT_201: "Nie udało się wygenerować linku do płatności.",
         SHIPMENT_202: "Nie udało się ustalić oddziału doręczenia.",
