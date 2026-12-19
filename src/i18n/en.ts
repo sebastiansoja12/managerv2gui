@@ -3294,10 +3294,6 @@ export const en: typeof pl = {
                     label: "Check that the recipient address exists",
                     hint: "Rejects a courier shipment when the recipient address cannot be found. An address lookup outage does not block shipment creation.",
                 },
-                preventDuplicateTracking: {
-                    label: "Block duplicate tracking numbers",
-                    hint: "Warns before creating a shipment with an existing tracking number.",
-                },
                 requireSenderReference: {
                     label: "Require sender reference",
                     hint: "Makes the “Customer reference” field mandatory when a shipment is created.",

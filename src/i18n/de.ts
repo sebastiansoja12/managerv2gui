@@ -3291,10 +3291,6 @@ export const de: typeof pl = {
                     label: "Prüfen, ob die Empfängeradresse existiert",
                     hint: "Lehnt eine Kuriersendung ab, wenn die Empfängeradresse nicht gefunden wird. Ein Ausfall der Adresssuche blockiert das Erstellen von Sendungen nicht.",
                 },
-                preventDuplicateTracking: {
-                    label: "Doppelte Trackingnummern blockieren",
-                    hint: "Warnt vor dem Erstellen einer Sendung mit einer bereits vorhandenen Trackingnummer.",
-                },
                 requireSenderReference: {
                     label: "Absenderreferenz verlangen",
                     hint: "Macht das Feld „Kundenreferenz“ beim Erstellen einer Sendung zur Pflichtangabe.",

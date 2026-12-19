@@ -3296,10 +3296,6 @@ export const pl = {
                     label: "Sprawdzaj, czy adres odbiorcy istnieje",
                     hint: "Odrzuca przesyłkę kurierską, gdy nie można znaleźć adresu odbiorcy. Awaria wyszukiwania adresów nie blokuje nadawania.",
                 },
-                preventDuplicateTracking: {
-                    label: "Blokuj duplikaty numerów trackingowych",
-                    hint: "Ostrzega przed utworzeniem przesyłki z istniejącym numerem trackingowym.",
-                },
                 requireSenderReference: {
                     label: "Wymagaj referencji nadawcy",
                     hint: "Pole „Numer referencyjny klienta” jest obowiązkowe przy tworzeniu przesyłki.",

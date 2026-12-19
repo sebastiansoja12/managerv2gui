@@ -34,7 +34,6 @@ import {
 
 type ShipmentConfigurationDraft = {
     validateAddressData: boolean;
-    preventDuplicateTracking: boolean;
     requireSenderReference: boolean;
     validatePostalCode: boolean;
     autoGenerateLabels: boolean;
@@ -133,7 +132,6 @@ const groupSections: Record<ShipmentConfigurationGroup, ShipmentConfigurationSec
 const sectionDraftFields: Record<ShipmentConfigurationSection, (keyof ShipmentConfigurationDraft)[]> = {
     validationConfiguration: [
         "validateAddressData",
-        "preventDuplicateTracking",
         "requireSenderReference",
         "validatePostalCode",
     ],
@@ -250,7 +248,6 @@ const SHIPMENT_CONFIGURATION_STORAGE_KEY = "manager.globalConfiguration.shipment
 
 const defaultShipmentConfiguration: ShipmentConfigurationDraft = {
     validateAddressData: true,
-    preventDuplicateTracking: true,
     requireSenderReference: false,
     validatePostalCode: true,
     autoGenerateLabels: false,
@@ -524,7 +521,6 @@ const mapApiToDraft = (
 
     return {
         validateAddressData: Boolean(configuration.validationConfiguration?.validateAddressData),
-        preventDuplicateTracking: Boolean(configuration.validationConfiguration?.preventDuplicateTracking),
         requireSenderReference: Boolean(configuration.validationConfiguration?.requireSenderReference),
         validatePostalCode: Boolean(configuration.validationConfiguration?.validatePostalCode),
         autoGenerateLabels: Boolean(configuration.labelConfiguration?.autoGenerateLabels),
@@ -632,7 +628,6 @@ const mapDraftToApi = (
 ): ShipmentConfigurationApi => ({
     validationConfiguration: {
         validateAddressData: configuration.validateAddressData,
-        preventDuplicateTracking: configuration.preventDuplicateTracking,
         requireSenderReference: configuration.requireSenderReference,
         validatePostalCode: configuration.validatePostalCode,
     },
@@ -1033,7 +1028,6 @@ export function ShipmentConfigurationPanel({
                     {renderGroupHeader("validation")}
                     <div className="shipment-configuration-grid">
                         {renderBooleanSetting("validateAddressData", shipmentConfiguration.fields.validateAddressData.label, shipmentConfiguration.fields.validateAddressData.hint)}
-                        {renderBooleanSetting("preventDuplicateTracking", shipmentConfiguration.fields.preventDuplicateTracking.label, shipmentConfiguration.fields.preventDuplicateTracking.hint)}
                         {renderBooleanSetting("requireSenderReference", shipmentConfiguration.fields.requireSenderReference.label, shipmentConfiguration.fields.requireSenderReference.hint)}
                         {renderBooleanSetting("validatePostalCode", shipmentConfiguration.fields.validatePostalCode.label, shipmentConfiguration.fields.validatePostalCode.hint)}
                     </div>

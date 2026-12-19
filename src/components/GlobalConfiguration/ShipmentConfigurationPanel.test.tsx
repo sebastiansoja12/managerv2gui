@@ -23,7 +23,6 @@ jest.mock("../../auth/AuthState", () => ({
 const shipmentConfigurationApi: ShipmentConfigurationApi = {
     validationConfiguration: {
         validateAddressData: true,
-        preventDuplicateTracking: true,
         requireSenderReference: false,
         validatePostalCode: true,
     },
@@ -165,7 +164,6 @@ describe("ShipmentConfigurationPanel", () => {
                 "validationConfiguration",
                 {
                     validateAddressData: false,
-                    preventDuplicateTracking: true,
                     requireSenderReference: false,
                     validatePostalCode: true,
                 },
