@@ -272,6 +272,7 @@ export const pl = {
         returns: "Zwroty",
         incidents: "Incydenty",
         fleetMap: "Mapa floty",
+        warehouseMap: "Mapa magazynu",
         deliveries: "Dostawy",
         allDeliveries: "Wszystkie dostawy",
         incompleteDeliveries: "Niepełne dostawy",
@@ -1810,6 +1811,11 @@ export const pl = {
         },
     },
     departmentMap: {
+        warehouse: {
+            noDepartment: "Nie masz przypisanego oddziału, więc nie można otworzyć mapy.",
+            notFound: "Nie znaleziono oddziału {code}.",
+            loadError: "Nie udało się pobrać danych oddziału.",
+        },
         page: {
             title: "Mapa oddziału",
             subtitle: "Plan magazynu z lokalizacjami palet.",

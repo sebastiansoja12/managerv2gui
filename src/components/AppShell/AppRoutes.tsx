@@ -8,6 +8,7 @@ import Deliveries from "../Deliveries/Deliveries";
 import DeliveryEdit from "../Deliveries/DeliveryEdit";
 import Departments from "../Departments";
 import DepartmentDetailsView from "../Departments/DepartmentDetailsView";
+import WarehouseMap from "../DepartmentMap/WarehouseMap";
 import DevicePairing from "../Devices/DevicePairing";
 import GlobalConfiguration from "../GlobalConfiguration/GlobalConfiguration";
 import OperationalDashboard from "../Home/OperationalDashboard";
@@ -108,6 +109,7 @@ function AppRoutes({onOpenTab, operationalProfile = "warehouse", location}: AppR
             <Route path="incidents" element={guarded("/incidents", <IncidentList onOpenTab={onOpenTab}/>)}/>
             <Route path="incidents/:incidentId" element={guarded("/incidents/1", <IncidentDetails onOpenTab={onOpenTab}/>)}/>
             <Route path="fleet-map" element={guarded("/fleet-map", <FleetTrackingMap/>)}/>
+            <Route path="warehouse-map" element={guarded("/warehouse-map", <WarehouseMap/>)}/>
             <Route path="deliveries" element={guarded("/deliveries", <Deliveries key="all"/>)}/>
             <Route path="deliveries/incomplete" element={guarded("/deliveries/incomplete", <Deliveries key="incomplete" variant="incomplete"/>)}/>
             <Route path="deliveries/:deliveryId/edit" element={guarded("/deliveries/1/edit", <DeliveryEdit/>)}/>

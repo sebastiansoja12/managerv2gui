@@ -275,6 +275,7 @@ export const en: typeof pl = {
         returns: "Returns",
         incidents: "Incidents",
         fleetMap: "Fleet map",
+        warehouseMap: "Warehouse map",
         deliveries: "Deliveries",
         allDeliveries: "All deliveries",
         incompleteDeliveries: "Incomplete deliveries",
@@ -1807,6 +1808,11 @@ export const en: typeof pl = {
         },
     },
     departmentMap: {
+        warehouse: {
+            noDepartment: "You have no assigned department, so the map cannot be opened.",
+            notFound: "Department {code} was not found.",
+            loadError: "Could not load the department.",
+        },
         page: {
             title: "Department map",
             subtitle: "Warehouse floor plan with pallet locations.",

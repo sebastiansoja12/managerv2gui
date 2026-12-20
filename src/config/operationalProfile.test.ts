@@ -21,6 +21,11 @@ describe("operationalProfile", () => {
         expect(resolveOperationalProfile(undefined, "warehouse")).toBe("warehouse");
     });
 
+    it("shows the warehouse map only in the warehouse profile", () => {
+        expect(isPathAllowedForProfile("/warehouse-map", "warehouse")).toBe(true);
+        expect(isPathAllowedForProfile("/warehouse-map", "courier")).toBe(false);
+    });
+
     it("shows billing screens only in the warehouse profile", () => {
         expect(isPathAllowedForProfile("/billing", "warehouse")).toBe(true);
         expect(isPathAllowedForProfile("/billing/payments/15", "warehouse")).toBe(true);

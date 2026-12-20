@@ -273,6 +273,7 @@ export const de: typeof pl = {
         returns: "Retouren",
         incidents: "Vorfälle",
         fleetMap: "Flottenkarte",
+        warehouseMap: "Lagerplan",
         deliveries: "Zustellungen",
         allDeliveries: "Alle Zustellungen",
         incompleteDeliveries: "Unvollständige Zustellungen",
@@ -1805,6 +1806,11 @@ export const de: typeof pl = {
         },
     },
     departmentMap: {
+        warehouse: {
+            noDepartment: "Ihnen ist keine Niederlassung zugeordnet, daher kann der Plan nicht geöffnet werden.",
+            notFound: "Niederlassung {code} wurde nicht gefunden.",
+            loadError: "Die Niederlassung konnte nicht geladen werden.",
+        },
         page: {
             title: "Lageplan der Niederlassung",
             subtitle: "Lagerplan mit Palettenstellplätzen.",

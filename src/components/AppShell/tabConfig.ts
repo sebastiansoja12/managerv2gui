@@ -15,6 +15,7 @@ export const tabTitles = (): Record<string, string> => ({
     "/returns": pl.navigation.returns,
     "/incidents": pl.navigation.incidents,
     "/fleet-map": pl.navigation.fleetMap,
+    "/warehouse-map": pl.navigation.warehouseMap,
     "/deliveries": pl.navigation.allDeliveries,
     "/deliveries/incomplete": pl.navigation.incompleteDeliveries,
     "/couriers": pl.navigation.couriers,
