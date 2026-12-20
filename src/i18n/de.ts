@@ -293,7 +293,6 @@ export const de: typeof pl = {
         profile: "Mein Profil",
         logout: "Abmelden",
         login: "Anmeldung",
-        add: "Hinzufügen",
         notifications: "Benachrichtigungen",
         search: "Suchen",
         departments: "Niederlassungen",

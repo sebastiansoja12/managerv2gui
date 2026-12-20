@@ -94,6 +94,7 @@ export const Key = makeIcon(FiKey);
 export const KeyboardArrowDown = makeIcon(FiChevronDown);
 export const KeyboardArrowUp = makeIcon(FiChevronRight);
 export const LocalOffer = makeIcon(FiTag);
+export const Layers = makeIcon(FiLayers);
 export const LocalShipping = makeIcon(FiTruck);
 export const LocationCity = makeIcon(FiBriefcase);
 export const LocationOn = makeIcon(FiMapPin);

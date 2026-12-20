@@ -295,7 +295,6 @@ export const en: typeof pl = {
         profile: "My profile",
         logout: "Logout",
         login: "Login",
-        add: "Add",
         notifications: "Notifications",
         search: "Search",
         departments: "Departments",

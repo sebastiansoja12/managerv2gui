@@ -292,7 +292,6 @@ export const pl = {
         profile: "Mój profil",
         logout: "Wyloguj",
         login: "Logowanie",
-        add: "Dodaj",
         notifications: "Powiadomienia",
         search: "Szukaj",
         departments: "Oddziały",
