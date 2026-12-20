@@ -413,6 +413,10 @@ export const de: typeof pl = {
         method: {COURIER: "Kurier", PICKUP_POINT: "Abholpunkt", LOCKER: "Paketautomat"},
         outcome: {IN_PROGRESS: "In Bearbeitung", SUCCEEDED: "Erfolgreich", FAILED: "Fehlgeschlagen"},
         commentCode: {REPLACED_BY_PALLET_DELIVERY: "Durch Palettenzustellung ersetzt", PALLET_LOADING_REVERTED: "Palettenverladung rückgängig gemacht", UNLOADED_FROM_PALLET: "Von Palette entladen"},
+        handoverPlaceLabel: "Übergeben an",
+        handoverPlace: {RECIPIENT: "Empfänger", NEIGHBOUR: "Nachbar", SAFE_PLACE: "Sicherer Ablageort"},
+        handoverReceivedByLabel: "Empfangen von",
+        handoverNoteLabel: "Hinweis des Zustellers",
         details: {
             operationsTitle: "Zustellvorgänge",
             lockedHint: "Die Zustellung ist abgeschlossen oder storniert — nur Schrittkommentare sind möglich.",

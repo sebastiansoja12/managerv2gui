@@ -418,6 +418,10 @@ export const pl = {
         method: {COURIER: "Kurier", PICKUP_POINT: "Punkt odbioru", LOCKER: "Automat paczkowy"},
         outcome: {IN_PROGRESS: "W toku", SUCCEEDED: "Powodzenie", FAILED: "Niepowodzenie"},
         commentCode: {REPLACED_BY_PALLET_DELIVERY: "Zastąpiona dostawą paletową", PALLET_LOADING_REVERTED: "Załadunek palety wycofany", UNLOADED_FROM_PALLET: "Rozładowana z palety"},
+        handoverPlaceLabel: "Miejsce wydania",
+        handoverPlace: {RECIPIENT: "Odbiorca", NEIGHBOUR: "Sąsiad", SAFE_PLACE: "Bezpieczne miejsce"},
+        handoverReceivedByLabel: "Odebrał(a)",
+        handoverNoteLabel: "Notatka kuriera",
         details: {
             operationsTitle: "Operacje na dostawie",
             lockedHint: "Dostawa jest zakończona lub anulowana — można tylko komentować kroki.",

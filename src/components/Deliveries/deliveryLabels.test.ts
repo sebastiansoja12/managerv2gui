@@ -1,6 +1,6 @@
 import {setLanguage} from "../../i18n/languageStore";
 import Department from "../../class/depots/Department";
-import {deliveryStepCommentText, destinationDepartmentLabel} from "./deliveryLabels";
+import {deliveryStepCommentText, destinationDepartmentLabel, handoverPlaceLabel} from "./deliveryLabels";
 
 describe("deliveryStepCommentText", () => {
     afterEach(() => setLanguage("pl"));
@@ -55,5 +55,25 @@ describe("destinationDepartmentLabel", () => {
     it("keeps dash for pallet delivery without destination", () => {
         expect(destinationDepartmentLabel(departments, {targetType: "PALLET", destinationDepartmentId: null}))
             .toBe("-");
+    });
+});
+
+describe("handoverPlaceLabel", () => {
+    afterEach(() => setLanguage("pl"));
+
+    it.each([
+        ["pl", "Sąsiad", "Bezpieczne miejsce"],
+        ["en", "Neighbour", "Safe place"],
+        ["de", "Nachbar", "Sicherer Ablageort"],
+    ] as const)("translates the place of handover in %s", (language, neighbour, safePlace) => {
+        setLanguage(language);
+
+        expect(handoverPlaceLabel("NEIGHBOUR")).toBe(neighbour);
+        expect(handoverPlaceLabel("SAFE_PLACE")).toBe(safePlace);
+    });
+
+    it("shows nothing for steps without a place of handover", () => {
+        expect(handoverPlaceLabel(null)).toBeNull();
+        expect(handoverPlaceLabel(undefined)).toBeNull();
     });
 });
