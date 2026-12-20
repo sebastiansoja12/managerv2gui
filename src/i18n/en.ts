@@ -415,6 +415,10 @@ export const en: typeof pl = {
         method: {COURIER: "Courier", PICKUP_POINT: "Pickup point", LOCKER: "Parcel locker"},
         outcome: {IN_PROGRESS: "In progress", SUCCEEDED: "Succeeded", FAILED: "Failed"},
         commentCode: {REPLACED_BY_PALLET_DELIVERY: "Replaced by pallet delivery", PALLET_LOADING_REVERTED: "Pallet loading reverted", UNLOADED_FROM_PALLET: "Unloaded from pallet"},
+        handoverPlaceLabel: "Handed over to",
+        handoverPlace: {RECIPIENT: "Recipient", NEIGHBOUR: "Neighbour", SAFE_PLACE: "Safe place"},
+        handoverReceivedByLabel: "Received by",
+        handoverNoteLabel: "Courier's note",
         details: {
             operationsTitle: "Delivery operations",
             lockedHint: "The delivery is completed or canceled — only step comments can be changed.",

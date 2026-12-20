@@ -44,6 +44,10 @@ export const deliveryStepCommentText = (step: Pick<DeliveryStep, "comment" | "co
     return step.comment ? `${codeLabel} — ${step.comment}` : codeLabel;
 };
 
+export const handoverPlaceLabel = (place?: string | null) => place
+    ? pl.deliveries.handoverPlace[place as keyof typeof pl.deliveries.handoverPlace] || place
+    : null;
+
 export const pickupMethodLabel = (method?: string | null) => method
     ? pl.shipments.pickupMethod[method as keyof typeof pl.shipments.pickupMethod] || pl.deliveries.unknown
     : pl.common.dash;
