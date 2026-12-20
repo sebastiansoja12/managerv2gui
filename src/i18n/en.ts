@@ -5446,6 +5446,12 @@ export const en: typeof pl = {
                 title: "Filters",
                 search: "Search",
                 searchPlaceholder: "Pallet number, carrier, vehicle, seal",
+                view: "View",
+                views: {
+                    all: "All",
+                    cancelled: "Cancelled",
+                    empty: "Empty",
+                },
                 status: "Status",
                 carrier: "Carrier",
                 withCarrier: "With carrier",

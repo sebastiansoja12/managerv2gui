@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useMemo, useState} from "react";
+import React, {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {
     Alert,
     Button,
@@ -47,6 +47,8 @@ const ALL_STATUSES: PalletStatusDto[] = ["CREATED", "PREPARING", "NOT_READY", "R
 
 export const isPalletCancellable = (pallet: PalletDto) => CANCELLABLE_STATUSES.includes(pallet.palletStatus);
 
+const VIEWS: PalletListVariant[] = ["all", "cancelled", "empty"];
+
 type SortKey = "trackingNumber" | "status" | "shipments" | "grossWeight" | "origin" | "destination" | "carrier" | "modified";
 type SortDirection = "asc" | "desc";
 type CarrierFilter = "ALL" | "WITH" | "WITHOUT";
@@ -66,7 +68,9 @@ const weightInKilograms = (pallet: PalletDto) => {
 
 function PalletList({variant, onOpenTab}: PalletListProps) {
     const translations = pl.pallets.list;
-    const variantTranslations = translations.variants[variant];
+    const [view, setView] = useState<PalletListVariant>(variant);
+    const viewTranslations = translations.variants[view];
+    const latestRequest = useRef(0);
     const [palletPage, setPalletPage] = useState<PalletPageDto | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -97,18 +101,26 @@ function PalletList({variant, onOpenTab}: PalletListProps) {
     const documents = usePalletDocuments(departmentById);
 
     const loadPallets = useCallback(async () => {
+        latestRequest.current += 1;
+        const request = latestRequest.current;
         setLoading(true);
         setError(null);
         try {
-            const response = await PalletService.search({variant, page: 0, size: FETCH_SIZE});
-            setPalletPage(response.data);
+            const response = await PalletService.search({variant: view, page: 0, size: FETCH_SIZE});
+            if (request === latestRequest.current) {
+                setPalletPage(response.data);
+            }
         } catch (loadError) {
-            setPalletPage(null);
-            setError(getBackendErrorMessage(loadError, translations.loadError));
+            if (request === latestRequest.current) {
+                setPalletPage(null);
+                setError(getBackendErrorMessage(loadError, translations.loadError));
+            }
         } finally {
-            setLoading(false);
+            if (request === latestRequest.current) {
+                setLoading(false);
+            }
         }
-    }, [translations.loadError, variant]);
+    }, [translations.loadError, view]);
 
     useEffect(() => {
         loadPallets();
@@ -186,7 +198,7 @@ function PalletList({variant, onOpenTab}: PalletListProps) {
 
     useEffect(() => {
         setPage(0);
-    }, [query, statusFilter, carrierFilter, originFilter, sortKey, sortDirection, variant]);
+    }, [query, statusFilter, carrierFilter, originFilter, sortKey, sortDirection, view]);
 
     const lastPage = Math.max(0, Math.ceil(sorted.length / PAGE_SIZE) - 1);
     const visible = sorted.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
@@ -227,9 +239,15 @@ function PalletList({variant, onOpenTab}: PalletListProps) {
         }
     };
 
-    const resetFilters = () => {
-        setQuery("");
+    const changeView = (nextView: PalletListVariant) => {
+        setView(nextView);
         setStatusFilter("ALL");
+        setSelectedId(null);
+    };
+
+    const resetFilters = () => {
+        changeView("all");
+        setQuery("");
         setCarrierFilter("ALL");
         setOriginFilter("");
     };
@@ -255,7 +273,7 @@ function PalletList({variant, onOpenTab}: PalletListProps) {
                 <section className="tm-card tm-orders-card">
                     <div className="tm-orders-header">
                         <div className="tm-orders-title">
-                            <Typography variant="h5">{variantTranslations.title}</Typography>
+                            <Typography variant="h5">{viewTranslations.title}</Typography>
                             <span className="tm-orders-count">{sorted.length}</span>
                         </div>
                         <div className="tm-toolbar-actions">
@@ -276,7 +294,10 @@ function PalletList({variant, onOpenTab}: PalletListProps) {
                             value={query}
                             onChange={(event: React.ChangeEvent<HTMLInputElement>) => setQuery(event.target.value)}
                         />
-                        {variant === "all" ? (
+                        <TextField select label={translations.filters.view} size="small" value={view} onChange={(event: React.ChangeEvent<HTMLSelectElement>) => changeView(event.target.value as PalletListVariant)}>
+                            {VIEWS.map((option) => <MenuItem key={option} value={option}>{translations.filters.views[option]}</MenuItem>)}
+                        </TextField>
+                        {view === "all" ? (
                             <TextField select label={translations.filters.status} size="small" value={statusFilter} onChange={(event: React.ChangeEvent<HTMLSelectElement>) => setStatusFilter(event.target.value as PalletStatusDto | "ALL")}>
                                 <MenuItem value="ALL">{pl.common.all}</MenuItem>
                                 {ALL_STATUSES.map((status) => <MenuItem key={status} value={status}>{palletStatusLabel(status)}</MenuItem>)}
@@ -336,7 +357,7 @@ function PalletList({variant, onOpenTab}: PalletListProps) {
                                             <td>{formatPalletDate(pallet.modified)}</td>
                                         </tr>
                                     )) : (
-                                        <tr><td className="tm-empty-row" colSpan={columns.length}>{pallets.length ? translations.noMatches : variantTranslations.empty}</td></tr>
+                                        <tr><td className="tm-empty-row" colSpan={columns.length}>{pallets.length ? translations.noMatches : viewTranslations.empty}</td></tr>
                                     )}
                                 </tbody>
                             </table>

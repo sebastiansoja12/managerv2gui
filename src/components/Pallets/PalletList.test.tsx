@@ -61,6 +61,24 @@ describe("PalletList", () => {
         expect(screen.getByText(pl.pallets.list.noMatches)).toBeInTheDocument();
     });
 
+    it("switches between all, cancelled and empty pallets", async () => {
+        render(<PalletList variant="all" />);
+        await screen.findByText("PAL1");
+        palletService.search.mockResolvedValue({status: 200, data: {page: 0, size: 200, totalElements: 1, content: [
+            pallet("PAL9", {palletStatus: "CANCELLED"}),
+        ]}} as never);
+
+        fireEvent.change(screen.getByLabelText(pl.pallets.list.filters.view), {target: {value: "cancelled"}});
+
+        expect(await screen.findByText("PAL9")).toBeInTheDocument();
+        expect(palletService.search).toHaveBeenLastCalledWith(expect.objectContaining({variant: "cancelled"}));
+        expect(screen.queryByLabelText(pl.pallets.list.filters.status)).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", {name: pl.pallets.list.filters.reset}));
+        await waitFor(() => expect(palletService.search).toHaveBeenLastCalledWith(expect.objectContaining({variant: "all"})));
+        expect(screen.getByLabelText(pl.pallets.list.filters.status)).toBeInTheDocument();
+    });
+
     it("sorts by clicking column headers", async () => {
         render(<PalletList variant="all" />);
         await screen.findByText("PAL1");

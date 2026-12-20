@@ -5456,6 +5456,12 @@ export const de: typeof pl = {
                 title: "Filter",
                 search: "Suche",
                 searchPlaceholder: "Palettennummer, Frachtführer, Fahrzeug, Plombe",
+                view: "Ansicht",
+                views: {
+                    all: "Alle",
+                    cancelled: "Storniert",
+                    empty: "Leer",
+                },
                 status: "Status",
                 carrier: "Frachtführer",
                 withCarrier: "Mit Frachtführer",

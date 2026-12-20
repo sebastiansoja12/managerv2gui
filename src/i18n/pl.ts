@@ -5461,6 +5461,12 @@ export const pl = {
                 title: "Filtry",
                 search: "Szukaj",
                 searchPlaceholder: "Numer palety, przewoźnik, pojazd, plomba",
+                view: "Widok",
+                views: {
+                    all: "Wszystkie",
+                    cancelled: "Anulowane",
+                    empty: "Puste",
+                },
                 status: "Status",
                 carrier: "Przewoźnik",
                 withCarrier: "Z przewoźnikiem",
