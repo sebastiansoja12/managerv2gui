@@ -1928,6 +1928,16 @@
     line-height: 1.4;
 }
 
+.courier-policy-row-operator {
+    color: var(--primary);
+    font-size: 13px;
+}
+
+.courier-policy-row-error {
+    color: var(--danger);
+    font-size: 13px;
+}
+
 .courier-policy-segmented {
     background: var(--surface);
     border: 1px solid var(--border);

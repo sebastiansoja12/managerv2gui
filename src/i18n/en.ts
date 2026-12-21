@@ -275,6 +275,7 @@ export const en: typeof pl = {
         returns: "Returns",
         incidents: "Incidents",
         fleetMap: "Fleet map",
+        warehouseMap: "Warehouse map",
         deliveries: "Deliveries",
         allDeliveries: "All deliveries",
         incompleteDeliveries: "Incomplete deliveries",
@@ -294,7 +295,6 @@ export const en: typeof pl = {
         profile: "My profile",
         logout: "Logout",
         login: "Login",
-        add: "Add",
         notifications: "Notifications",
         search: "Search",
         departments: "Departments",
@@ -415,6 +415,10 @@ export const en: typeof pl = {
         method: {COURIER: "Courier", PICKUP_POINT: "Pickup point", LOCKER: "Parcel locker"},
         outcome: {IN_PROGRESS: "In progress", SUCCEEDED: "Succeeded", FAILED: "Failed"},
         commentCode: {REPLACED_BY_PALLET_DELIVERY: "Replaced by pallet delivery", PALLET_LOADING_REVERTED: "Pallet loading reverted", UNLOADED_FROM_PALLET: "Unloaded from pallet"},
+        handoverPlaceLabel: "Handed over to",
+        handoverPlace: {RECIPIENT: "Recipient", NEIGHBOUR: "Neighbour", SAFE_PLACE: "Safe place"},
+        handoverReceivedByLabel: "Received by",
+        handoverNoteLabel: "Courier's note",
         details: {
             operationsTitle: "Delivery operations",
             lockedHint: "The delivery is completed or canceled — only step comments can be changed.",
@@ -1807,6 +1811,11 @@ export const en: typeof pl = {
         },
     },
     departmentMap: {
+        warehouse: {
+            noDepartment: "You have no assigned department, so the map cannot be opened.",
+            notFound: "Department {code} was not found.",
+            loadError: "Could not load the department.",
+        },
         page: {
             title: "Department map",
             subtitle: "Warehouse floor plan with pallet locations.",
@@ -3291,28 +3300,16 @@ export const en: typeof pl = {
             },
             fields: {
                 validateAddressData: {
-                    label: "Automatic address validation",
-                    hint: "Checks sender and recipient address completeness before creating a shipment.",
-                },
-                requireRecipientPhone: {
-                    label: "Require recipient phone number",
-                    hint: "A phone number must be provided before the shipment can be saved.",
-                },
-                requireRecipientEmail: {
-                    label: "Require recipient email",
-                    hint: "The recipient email address must be provided before the shipment can be saved.",
-                },
-                preventDuplicateTracking: {
-                    label: "Block duplicate tracking numbers",
-                    hint: "Warns before creating a shipment with an existing tracking number.",
+                    label: "Check that the recipient address exists",
+                    hint: "Rejects a courier shipment when the recipient address cannot be found. An address lookup outage does not block shipment creation.",
                 },
                 requireSenderReference: {
                     label: "Require sender reference",
-                    hint: "Makes the sender's internal reference number mandatory.",
+                    hint: "Makes the “Customer reference” field mandatory when a shipment is created.",
                 },
                 validatePostalCode: {
-                    label: "Validate postal code format",
-                    hint: "Checks the postal code format against the delivery address country.",
+                    label: "Check that the postal code matches the city",
+                    hint: "Rejects a shipment when the sender or recipient city does not match the postal code.",
                 },
                 autoGenerateLabels: {
                     label: "Generate labels automatically",
@@ -3402,7 +3399,7 @@ export const en: typeof pl = {
                     label: "Default notification channel",
                     hint: "Channel used when the recipient has not provided a preference.",
                 },
-                requireDeliveryToken: {
+                requireHandoverToken: {
                     label: "Require delivery code",
                     hint: "The courier must confirm delivery with a code sent to the recipient.",
                 },
@@ -3588,6 +3585,7 @@ export const en: typeof pl = {
             mySettings: {
                 title: "My settings",
                 description: "Your configuration for shipments, deliveries, routes and returns.",
+                notAssigned: "This account is not assigned to any courier, so it has no settings of its own. Courier settings can be changed on the Couriers page in the warehouse profile.",
             },
             tabs: {
                 SHIPMENTS: "Shipments",
@@ -3752,6 +3750,8 @@ export const en: typeof pl = {
                 SUBSTITUTE_SELF: "A courier cannot substitute themselves",
                 SUBSTITUTE_UNAVAILABLE: "The selected courier is inactive or unavailable",
                 ENFORCED_BY_POLICY: "The value conflicts with the organization policy",
+                RELAXES_OPERATOR_REQUIREMENT: "The operator requires this setting, it cannot be turned off",
+                EXCEEDS_OPERATOR_LIMIT: "The value exceeds the limit set by the operator",
             },
             history: {
                 empty: "No configuration changes recorded.",
@@ -3792,6 +3792,7 @@ export const en: typeof pl = {
                 enforcedSummary: "{count} of {total} enforced",
                 groupEnforced: "{count} enforced",
                 modeLabel: "Who decides about the setting",
+                operatorRequired: "Required by the operator delivery configuration",
             },
             messages: {
                 loading: "Loading courier configuration...",
@@ -4351,7 +4352,7 @@ export const en: typeof pl = {
             totalResponseTitle: "Incoming process response",
             totalRequestDescription: "The full request that started the process.",
             totalResponseDescription: "The full response that ended the process.",
-            communicationTitle: "Microservice communication",
+            communicationTitle: "Processes",
             communicationCount: "entries",
             noCommunicationLogs: "No communication entries",
             noPayload: "No payload data",
@@ -4363,6 +4364,16 @@ export const en: typeof pl = {
                 createdAt: "Created at",
                 modifiedAt: "Modified at",
                 device: "Device",
+                outcome: "Outcome",
+                duration: "Duration",
+                problemCode: "Problem code",
+                contentFormat: "Content format",
+                traceId: "Trace ID",
+            },
+            durationMs: "{ms} ms",
+            outcome: {
+                SUCCESS: "Success",
+                FAILURE: "Failure",
             },
         },
         messages: {
@@ -5164,7 +5175,7 @@ export const en: typeof pl = {
                 SENT: "Shipment sent",
                 OUT_FOR_DELIVERY: "Shipment out for delivery",
                 HANDOVER: "Shipment handed over to recipient",
-                DELIVERY: "Shipment out for delivery",
+                DELIVERY: "Shipment delivered",
                 RETURN: "Shipment in return",
                 REDIRECT: "Shipment redirected",
                 CANCELED: "Shipment canceled",
@@ -5444,6 +5455,12 @@ export const en: typeof pl = {
                 title: "Filters",
                 search: "Search",
                 searchPlaceholder: "Pallet number, carrier, vehicle, seal",
+                view: "View",
+                views: {
+                    all: "All",
+                    cancelled: "Cancelled",
+                    empty: "Empty",
+                },
                 status: "Status",
                 carrier: "Carrier",
                 withCarrier: "With carrier",
@@ -7006,6 +7023,8 @@ export const en: typeof pl = {
         PRICE_LIST_NOT_FOUND: "The price list does not exist.",
         RATE_LIMIT: "The tracking provider rate limit was exceeded. Try again shortly.",
         READ_MODEL_REBUILD_JOB_NOT_FOUND: "The read model rebuild job does not exist.",
+        RECIPIENT_ADDRESS_NOT_FOUND: "The recipient address was not found. Check the street, postal code and city.",
+        RECIPIENT_CITY_POSTAL_CODE_MISMATCH: "The recipient city does not match the postal code.",
         RECIPIENT_POSTAL_CODE_NOT_FOUND: "The country could not be determined from the recipient postal code.",
         REQUEST_REJECTED: "The request was rejected. {detail}",
         REROUTE_SHIPMENT_NOT_FOUND: "The shipment does not exist.",
@@ -7024,7 +7043,9 @@ export const en: typeof pl = {
         ROUTE_TRACKER_SERVICE_ERROR: "An error occurred in the route tracking service.",
         ROUTE_TRACKER_SERVICE_NOT_AVAILABLE: "The route tracking service is not available.",
         SELF_DEPARTMENT_CONNECTION: "A department cannot be connected to itself.",
+        SENDER_CITY_POSTAL_CODE_MISMATCH: "The sender city does not match the postal code.",
         SENDER_POSTAL_CODE_NOT_FOUND: "The country could not be determined from the sender postal code.",
+        SENDER_REFERENCE_REQUIRED: "The operator requires the “Customer reference” field.",
         SERVICE_UNAVAILABLE: "The service is temporarily unavailable. Try again shortly.",
         SHIPMENT_201: "The payment link could not be generated.",
         SHIPMENT_202: "The delivery department could not be determined.",

@@ -6,6 +6,7 @@ import {CourierDto} from "../../Couriers/dto/CourierDto";
 import pl from "../../../i18n/translate";
 import {
     departmentCodeLabel, deliveryOutcomeLabel, deliveryStatusLabel, deliveryStepCommentText, formatDeliveryDateTime,
+    handoverPlaceLabel,
 } from "../deliveryLabels";
 import {DeliveryStep} from "../model/Delivery";
 import {courierLabel, DeliveryStepAction} from "./deliveryDetails";
@@ -24,6 +25,7 @@ function DeliveryStepCard({step, departments, couriers, active, busy, onAction}:
     const [anchor, setAnchor] = useState<HTMLElement | null>(null);
     const {userName} = useDeliveryPeople();
     const commentText = deliveryStepCommentText(step);
+    const placeText = handoverPlaceLabel(step.handoverPlace);
 
     const select = (action: DeliveryStepAction) => {
         setAnchor(null);
@@ -59,6 +61,9 @@ function DeliveryStepCard({step, departments, couriers, active, busy, onAction}:
                     <div><dt>{pl.deliveries.attemptDateLabel}</dt><dd>{formatDeliveryDateTime(step.attemptedAt)}</dd></div>
                 </dl>
                 {step.vehicleId && <p>{pl.deliveries.vehicleLabel}: {step.vehicleId}</p>}
+                {placeText && <p>{pl.deliveries.handoverPlaceLabel}: {placeText}</p>}
+                {step.handoverReceivedBy && <p>{pl.deliveries.handoverReceivedByLabel}: {step.handoverReceivedBy}</p>}
+                {step.handoverNote && <p>{pl.deliveries.handoverNoteLabel}: {step.handoverNote}</p>}
                 {step.signatureId && <p>{pl.deliveries.details.signatureIdLabel}: {step.signatureId}</p>}
                 {commentText && <p>{commentText}</p>}
                 {step.failureReason && step.failureReason !== step.comment && <p>{step.failureReason}</p>}

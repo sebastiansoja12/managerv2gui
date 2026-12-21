@@ -273,6 +273,7 @@ export const de: typeof pl = {
         returns: "Retouren",
         incidents: "Vorfälle",
         fleetMap: "Flottenkarte",
+        warehouseMap: "Lagerplan",
         deliveries: "Zustellungen",
         allDeliveries: "Alle Zustellungen",
         incompleteDeliveries: "Unvollständige Zustellungen",
@@ -292,7 +293,6 @@ export const de: typeof pl = {
         profile: "Mein Profil",
         logout: "Abmelden",
         login: "Anmeldung",
-        add: "Hinzufügen",
         notifications: "Benachrichtigungen",
         search: "Suchen",
         departments: "Niederlassungen",
@@ -413,6 +413,10 @@ export const de: typeof pl = {
         method: {COURIER: "Kurier", PICKUP_POINT: "Abholpunkt", LOCKER: "Paketautomat"},
         outcome: {IN_PROGRESS: "In Bearbeitung", SUCCEEDED: "Erfolgreich", FAILED: "Fehlgeschlagen"},
         commentCode: {REPLACED_BY_PALLET_DELIVERY: "Durch Palettenzustellung ersetzt", PALLET_LOADING_REVERTED: "Palettenverladung rückgängig gemacht", UNLOADED_FROM_PALLET: "Von Palette entladen"},
+        handoverPlaceLabel: "Übergeben an",
+        handoverPlace: {RECIPIENT: "Empfänger", NEIGHBOUR: "Nachbar", SAFE_PLACE: "Sicherer Ablageort"},
+        handoverReceivedByLabel: "Empfangen von",
+        handoverNoteLabel: "Hinweis des Zustellers",
         details: {
             operationsTitle: "Zustellvorgänge",
             lockedHint: "Die Zustellung ist abgeschlossen oder storniert — nur Schrittkommentare sind möglich.",
@@ -1805,6 +1809,11 @@ export const de: typeof pl = {
         },
     },
     departmentMap: {
+        warehouse: {
+            noDepartment: "Ihnen ist keine Niederlassung zugeordnet, daher kann der Plan nicht geöffnet werden.",
+            notFound: "Niederlassung {code} wurde nicht gefunden.",
+            loadError: "Die Niederlassung konnte nicht geladen werden.",
+        },
         page: {
             title: "Lageplan der Niederlassung",
             subtitle: "Lagerplan mit Palettenstellplätzen.",
@@ -3288,28 +3297,16 @@ export const de: typeof pl = {
             },
             fields: {
                 validateAddressData: {
-                    label: "Automatische Adressvalidierung",
-                    hint: "Prüft vor dem Erstellen einer Sendung die Vollständigkeit der Absender- und Empfängeradresse.",
-                },
-                requireRecipientPhone: {
-                    label: "Telefonnummer des Empfängers verlangen",
-                    hint: "Vor dem Speichern der Sendung muss eine Telefonnummer angegeben werden.",
-                },
-                requireRecipientEmail: {
-                    label: "E-Mail des Empfängers verlangen",
-                    hint: "Vor dem Speichern der Sendung muss die E-Mail-Adresse des Empfängers angegeben werden.",
-                },
-                preventDuplicateTracking: {
-                    label: "Doppelte Trackingnummern blockieren",
-                    hint: "Warnt vor dem Erstellen einer Sendung mit einer bereits vorhandenen Trackingnummer.",
+                    label: "Prüfen, ob die Empfängeradresse existiert",
+                    hint: "Lehnt eine Kuriersendung ab, wenn die Empfängeradresse nicht gefunden wird. Ein Ausfall der Adresssuche blockiert das Erstellen von Sendungen nicht.",
                 },
                 requireSenderReference: {
                     label: "Absenderreferenz verlangen",
-                    hint: "Macht die interne Referenznummer des Absenders zur Pflichtangabe.",
+                    hint: "Macht das Feld „Kundenreferenz“ beim Erstellen einer Sendung zur Pflichtangabe.",
                 },
                 validatePostalCode: {
-                    label: "Postleitzahlenformat prüfen",
-                    hint: "Prüft das Format der Postleitzahl anhand des Landes der Lieferadresse.",
+                    label: "Prüfen, ob die Postleitzahl zur Stadt passt",
+                    hint: "Lehnt eine Sendung ab, wenn die Stadt des Absenders oder Empfängers nicht zur Postleitzahl passt.",
                 },
                 autoGenerateLabels: {
                     label: "Etiketten automatisch erzeugen",
@@ -3399,7 +3396,7 @@ export const de: typeof pl = {
                     label: "Standardkanal für Benachrichtigungen",
                     hint: "Kanal, wenn der Empfänger keine eigene Präferenz angegeben hat.",
                 },
-                requireDeliveryToken: {
+                requireHandoverToken: {
                     label: "Zustellcode erforderlich",
                     hint: "Der Kurier muss die Zustellung mit einem Code des Empfängers bestätigen.",
                 },
@@ -3585,6 +3582,7 @@ export const de: typeof pl = {
             mySettings: {
                 title: "Meine Einstellungen",
                 description: "Ihre Konfiguration für Sendungen, Zustellungen, Touren und Retouren.",
+                notAssigned: "Dieses Konto ist keinem Kurier zugeordnet und hat daher keine eigenen Einstellungen. Die Einstellungen der Kuriere ändern Sie auf der Kurierseite im Lagerprofil.",
             },
             tabs: {
                 SHIPMENTS: "Sendungen",
@@ -3749,6 +3747,8 @@ export const de: typeof pl = {
                 SUBSTITUTE_SELF: "Ein Kurier kann sich nicht selbst vertreten",
                 SUBSTITUTE_UNAVAILABLE: "Der gewählte Kurier ist inaktiv oder nicht verfügbar",
                 ENFORCED_BY_POLICY: "Der Wert widerspricht der Organisationsrichtlinie",
+                RELAXES_OPERATOR_REQUIREMENT: "Der Betreiber verlangt diese Einstellung, sie kann nicht deaktiviert werden",
+                EXCEEDS_OPERATOR_LIMIT: "Der Wert überschreitet das vom Betreiber festgelegte Limit",
             },
             history: {
                 empty: "Keine Konfigurationsänderungen erfasst.",
@@ -3789,6 +3789,7 @@ export const de: typeof pl = {
                 enforcedSummary: "{count} von {total} vorgegeben",
                 groupEnforced: "{count} vorgegeben",
                 modeLabel: "Wer über die Einstellung entscheidet",
+                operatorRequired: "Durch die Zustellkonfiguration des Betreibers vorgeschrieben",
             },
             messages: {
                 loading: "Kurierkonfiguration wird geladen...",
@@ -4348,7 +4349,7 @@ export const de: typeof pl = {
             totalResponseTitle: "Prozessantwort",
             totalRequestDescription: "Gesamter Request, mit dem der Prozess gestartet wurde.",
             totalResponseDescription: "Prozessergebnis.",
-            communicationTitle: "Mikroservice-Kommunikation",
+            communicationTitle: "Prozesse",
             communicationCount: "Einträge",
             noCommunicationLogs: "Keine Kommunikationseinträge",
             noPayload: "Keine Payload-Daten",
@@ -4360,6 +4361,16 @@ export const de: typeof pl = {
                 createdAt: "Erstellt",
                 modifiedAt: "Geändert",
                 device: "Gerät",
+                outcome: "Ergebnis",
+                duration: "Dauer",
+                problemCode: "Problemcode",
+                contentFormat: "Inhaltsformat",
+                traceId: "Trace-ID",
+            },
+            durationMs: "{ms} ms",
+            outcome: {
+                SUCCESS: "Erfolgreich",
+                FAILURE: "Fehler",
             },
         },
         messages: {
@@ -5160,7 +5171,7 @@ export const de: typeof pl = {
                 SENT: "Sendung versendet",
                 OUT_FOR_DELIVERY: "Sendung in Zustellung",
                 HANDOVER: "Sendung an Empfänger übergeben",
-                DELIVERY: "Sendung in Zustellung",
+                DELIVERY: "Sendung zugestellt",
                 RETURN: "Sendung in Rückgabe",
                 REDIRECT: "Sendung umgeleitet",
                 CANCELED: "Sendung storniert",
@@ -5454,6 +5465,12 @@ export const de: typeof pl = {
                 title: "Filter",
                 search: "Suche",
                 searchPlaceholder: "Palettennummer, Frachtführer, Fahrzeug, Plombe",
+                view: "Ansicht",
+                views: {
+                    all: "Alle",
+                    cancelled: "Storniert",
+                    empty: "Leer",
+                },
                 status: "Status",
                 carrier: "Frachtführer",
                 withCarrier: "Mit Frachtführer",
@@ -7016,6 +7033,8 @@ export const de: typeof pl = {
         PRICE_LIST_NOT_FOUND: "Die Preisliste existiert nicht.",
         RATE_LIMIT: "Das Anfragelimit des Tracking-Anbieters wurde überschritten. Bitte gleich erneut versuchen.",
         READ_MODEL_REBUILD_JOB_NOT_FOUND: "Der Auftrag zum Neuaufbau der Lesemodelle existiert nicht.",
+        RECIPIENT_ADDRESS_NOT_FOUND: "Die Empfängeradresse wurde nicht gefunden. Bitte Straße, Postleitzahl und Stadt prüfen.",
+        RECIPIENT_CITY_POSTAL_CODE_MISMATCH: "Die Stadt des Empfängers passt nicht zur Postleitzahl.",
         RECIPIENT_POSTAL_CODE_NOT_FOUND: "Das Land konnte aus der Postleitzahl des Empfängers nicht ermittelt werden.",
         REQUEST_REJECTED: "Die Anfrage wurde abgelehnt. {detail}",
         REROUTE_SHIPMENT_NOT_FOUND: "Die Sendung existiert nicht.",
@@ -7034,7 +7053,9 @@ export const de: typeof pl = {
         ROUTE_TRACKER_SERVICE_ERROR: "Im Routenverfolgungsdienst ist ein Fehler aufgetreten.",
         ROUTE_TRACKER_SERVICE_NOT_AVAILABLE: "Der Routenverfolgungsdienst ist nicht verfügbar.",
         SELF_DEPARTMENT_CONNECTION: "Eine Niederlassung kann nicht mit sich selbst verbunden werden.",
+        SENDER_CITY_POSTAL_CODE_MISMATCH: "Die Stadt des Absenders passt nicht zur Postleitzahl.",
         SENDER_POSTAL_CODE_NOT_FOUND: "Das Land konnte aus der Postleitzahl des Absenders nicht ermittelt werden.",
+        SENDER_REFERENCE_REQUIRED: "Der Betreiber verlangt das Feld „Kundenreferenz“.",
         SERVICE_UNAVAILABLE: "Der Dienst ist vorübergehend nicht verfügbar. Bitte gleich erneut versuchen.",
         SHIPMENT_201: "Der Zahlungslink konnte nicht erzeugt werden.",
         SHIPMENT_202: "Die Zustellniederlassung konnte nicht ermittelt werden.",

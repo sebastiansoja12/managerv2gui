@@ -16,7 +16,7 @@ describe("shipmentEventDescription", () => {
 
     it("uses shipment status for a status changed event", () => {
         expect(shipmentEventDescription("shipment.status.changed", "DELIVERY"))
-            .toBe("Przesyłka w doręczeniu");
+            .toBe("Przesyłka dostarczona");
     });
 
     it("uses a generic label when a status changed event has no recognized status", () => {

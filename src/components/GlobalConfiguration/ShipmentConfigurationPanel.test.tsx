@@ -23,9 +23,6 @@ jest.mock("../../auth/AuthState", () => ({
 const shipmentConfigurationApi: ShipmentConfigurationApi = {
     validationConfiguration: {
         validateAddressData: true,
-        requireRecipientPhone: true,
-        requireRecipientEmail: false,
-        preventDuplicateTracking: true,
         requireSenderReference: false,
         validatePostalCode: true,
     },
@@ -71,7 +68,7 @@ const shipmentConfigurationApi: ShipmentConfigurationApi = {
         notificationChannel: "SMS",
     },
     deliveryConfiguration: {
-        requireDeliveryToken: false,
+        requireHandoverToken: false,
         proofOfDelivery: "SIGNATURE",
         maxDeliveryAttempts: 2,
         allowNeighbourDelivery: false,
@@ -149,7 +146,7 @@ describe("ShipmentConfigurationPanel", () => {
         expect(screen.getByText(pl.globalConfiguration.shipmentConfiguration.categories.workflow)).toBeInTheDocument();
         expect(screen.getByText(pl.globalConfiguration.shipmentConfiguration.categories.notifications)).toBeInTheDocument();
         expect(screen.getByRole("checkbox", {
-            name: pl.globalConfiguration.shipmentConfiguration.fields.requireRecipientEmail.label,
+            name: pl.globalConfiguration.shipmentConfiguration.fields.requireSenderReference.label,
         })).not.toBeChecked();
 
         const validationSaveButton = saveGroupButton(
@@ -165,19 +162,21 @@ describe("ShipmentConfigurationPanel", () => {
         await waitFor(() => {
             expect(operatorConfigurationServiceMock.updateCurrentShipmentConfigurationSection).toHaveBeenCalledWith(
                 "validationConfiguration",
-                expect.objectContaining({
+                {
                     validateAddressData: false,
-                }),
+                    requireSenderReference: false,
+                    validatePostalCode: true,
+                },
             );
         });
         expect(operatorConfigurationServiceMock.updateCurrentShipmentConfigurationSection).toHaveBeenCalledTimes(1);
         expect(operatorConfigurationServiceMock.updateCurrentShipmentConfiguration).not.toHaveBeenCalled();
+        expect(await screen.findByText(pl.globalConfiguration.shipmentConfiguration.messages.saved))
+            .toBeInTheDocument();
         const storedConfiguration = JSON.parse(
             window.localStorage.getItem(SHIPMENT_CONFIGURATION_STORAGE_KEY) || "{}",
         );
-        expect(storedConfiguration.validateAddressData).toBe(true);
-        expect(await screen.findByText(pl.globalConfiguration.shipmentConfiguration.messages.saved))
-            .toBeInTheDocument();
+        expect(storedConfiguration.validateAddressData).toBe(false);
     });
 
     it("disables shipment limits when oversized shipments are allowed", async () => {

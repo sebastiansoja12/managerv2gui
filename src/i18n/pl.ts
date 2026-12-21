@@ -272,6 +272,7 @@ export const pl = {
         returns: "Zwroty",
         incidents: "Incydenty",
         fleetMap: "Mapa floty",
+        warehouseMap: "Mapa magazynu",
         deliveries: "Dostawy",
         allDeliveries: "Wszystkie dostawy",
         incompleteDeliveries: "Niepełne dostawy",
@@ -291,7 +292,6 @@ export const pl = {
         profile: "Mój profil",
         logout: "Wyloguj",
         login: "Logowanie",
-        add: "Dodaj",
         notifications: "Powiadomienia",
         search: "Szukaj",
         departments: "Oddziały",
@@ -418,6 +418,10 @@ export const pl = {
         method: {COURIER: "Kurier", PICKUP_POINT: "Punkt odbioru", LOCKER: "Automat paczkowy"},
         outcome: {IN_PROGRESS: "W toku", SUCCEEDED: "Powodzenie", FAILED: "Niepowodzenie"},
         commentCode: {REPLACED_BY_PALLET_DELIVERY: "Zastąpiona dostawą paletową", PALLET_LOADING_REVERTED: "Załadunek palety wycofany", UNLOADED_FROM_PALLET: "Rozładowana z palety"},
+        handoverPlaceLabel: "Miejsce wydania",
+        handoverPlace: {RECIPIENT: "Odbiorca", NEIGHBOUR: "Sąsiad", SAFE_PLACE: "Bezpieczne miejsce"},
+        handoverReceivedByLabel: "Odebrał(a)",
+        handoverNoteLabel: "Notatka kuriera",
         details: {
             operationsTitle: "Operacje na dostawie",
             lockedHint: "Dostawa jest zakończona lub anulowana — można tylko komentować kroki.",
@@ -1810,6 +1814,11 @@ export const pl = {
         },
     },
     departmentMap: {
+        warehouse: {
+            noDepartment: "Nie masz przypisanego oddziału, więc nie można otworzyć mapy.",
+            notFound: "Nie znaleziono oddziału {code}.",
+            loadError: "Nie udało się pobrać danych oddziału.",
+        },
         page: {
             title: "Mapa oddziału",
             subtitle: "Plan magazynu z lokalizacjami palet.",
@@ -3293,28 +3302,16 @@ export const pl = {
             },
             fields: {
                 validateAddressData: {
-                    label: "Automatyczna walidacja adresu",
-                    hint: "Sprawdza kompletność adresu nadawcy i odbiorcy przed utworzeniem przesyłki.",
-                },
-                requireRecipientPhone: {
-                    label: "Wymagaj telefonu odbiorcy",
-                    hint: "Numer telefonu musi być uzupełniony przed zapisaniem przesyłki.",
-                },
-                requireRecipientEmail: {
-                    label: "Wymagaj e-maila odbiorcy",
-                    hint: "Adres e-mail odbiorcy musi być uzupełniony przed zapisaniem przesyłki.",
-                },
-                preventDuplicateTracking: {
-                    label: "Blokuj duplikaty numerów trackingowych",
-                    hint: "Ostrzega przed utworzeniem przesyłki z istniejącym numerem trackingowym.",
+                    label: "Sprawdzaj, czy adres odbiorcy istnieje",
+                    hint: "Odrzuca przesyłkę kurierską, gdy nie można znaleźć adresu odbiorcy. Awaria wyszukiwania adresów nie blokuje nadawania.",
                 },
                 requireSenderReference: {
                     label: "Wymagaj referencji nadawcy",
-                    hint: "Wewnętrzny numer referencyjny nadawcy staje się polem obowiązkowym.",
+                    hint: "Pole „Numer referencyjny klienta” jest obowiązkowe przy tworzeniu przesyłki.",
                 },
                 validatePostalCode: {
-                    label: "Sprawdzaj format kodu pocztowego",
-                    hint: "Weryfikuje kod pocztowy zgodnie z krajem adresu dostawy.",
+                    label: "Sprawdzaj zgodność kodu pocztowego z miastem",
+                    hint: "Odrzuca przesyłkę, gdy miasto nadawcy lub odbiorcy nie pasuje do kodu pocztowego.",
                 },
                 autoGenerateLabels: {
                     label: "Automatycznie generuj etykietę",
@@ -3404,7 +3401,7 @@ export const pl = {
                     label: "Domyślny kanał powiadomień",
                     hint: "Kanał używany, gdy odbiorca nie określił własnych preferencji.",
                 },
-                requireDeliveryToken: {
+                requireHandoverToken: {
                     label: "Wymagaj kodu doręczenia",
                     hint: "Kurier musi potwierdzić doręczenie kodem otrzymanym przez odbiorcę.",
                 },
@@ -3590,6 +3587,7 @@ export const pl = {
             mySettings: {
                 title: "Moje ustawienia",
                 description: "Twoja konfiguracja obsługi przesyłek, doręczeń, tras i zwrotów.",
+                notAssigned: "To konto nie jest przypisane do żadnego kuriera, dlatego nie ma własnych ustawień. Ustawienia kurierów zmienisz na stronie Kurierzy w profilu magazynu.",
             },
             tabs: {
                 SHIPMENTS: "Przesyłki",
@@ -3754,6 +3752,8 @@ export const pl = {
                 SUBSTITUTE_SELF: "Kurier nie może zastępować samego siebie",
                 SUBSTITUTE_UNAVAILABLE: "Wybrany kurier jest nieaktywny lub niedostępny",
                 ENFORCED_BY_POLICY: "Wartość jest sprzeczna z polityką organizacji",
+                RELAXES_OPERATOR_REQUIREMENT: "Operator wymaga tego ustawienia, nie można go wyłączyć",
+                EXCEEDS_OPERATOR_LIMIT: "Wartość przekracza limit ustawiony przez operatora",
             },
             history: {
                 empty: "Brak zarejestrowanych zmian konfiguracji.",
@@ -3794,6 +3794,7 @@ export const pl = {
                 enforcedSummary: "Wymuszone {count} z {total}",
                 groupEnforced: "{count} wymuszonych",
                 modeLabel: "Kto decyduje o ustawieniu",
+                operatorRequired: "Wymagane przez konfigurację dostaw operatora",
             },
             messages: {
                 loading: "Ładowanie konfiguracji kuriera...",
@@ -4353,7 +4354,7 @@ export const pl = {
             totalResponseTitle: "Odpowiedź procesu",
             totalRequestDescription: "Zapytanie wysłane do systemu",
             totalResponseDescription: "Wynik procesu.",
-            communicationTitle: "Komunikacja mikroserwisów",
+            communicationTitle: "Procesy",
             communicationCount: "wpisów",
             noCommunicationLogs: "Brak wpisów komunikacji",
             noPayload: "Brak danych payload",
@@ -4365,6 +4366,16 @@ export const pl = {
                 createdAt: "Utworzono",
                 modifiedAt: "Zmodyfikowano",
                 device: "Urządzenie",
+                outcome: "Wynik",
+                duration: "Czas trwania",
+                problemCode: "Kod problemu",
+                contentFormat: "Format treści",
+                traceId: "Trace ID",
+            },
+            durationMs: "{ms} ms",
+            outcome: {
+                SUCCESS: "Sukces",
+                FAILURE: "Błąd",
             },
         },
         messages: {
@@ -5165,7 +5176,7 @@ export const pl = {
                 SENT: "Przesyłka wysłana",
                 OUT_FOR_DELIVERY: "Przesyłka wydana do doręczenia",
                 HANDOVER: "Przesyłka przekazana odbiorcy",
-                DELIVERY: "Przesyłka w doręczeniu",
+                DELIVERY: "Przesyłka dostarczona",
                 RETURN: "Przesyłka w zwrocie",
                 REDIRECT: "Przesyłka przekierowana",
                 CANCELED: "Przesyłka anulowana",
@@ -5459,6 +5470,12 @@ export const pl = {
                 title: "Filtry",
                 search: "Szukaj",
                 searchPlaceholder: "Numer palety, przewoźnik, pojazd, plomba",
+                view: "Widok",
+                views: {
+                    all: "Wszystkie",
+                    cancelled: "Anulowane",
+                    empty: "Puste",
+                },
                 status: "Status",
                 carrier: "Przewoźnik",
                 withCarrier: "Z przewoźnikiem",
@@ -7021,6 +7038,8 @@ export const pl = {
         PRICE_LIST_NOT_FOUND: "Cennik nie istnieje.",
         RATE_LIMIT: "Przekroczono limit zapytań do dostawcy śledzenia. Spróbuj za chwilę.",
         READ_MODEL_REBUILD_JOB_NOT_FOUND: "Zadanie przebudowy widoków nie istnieje.",
+        RECIPIENT_ADDRESS_NOT_FOUND: "Nie znaleziono adresu odbiorcy. Sprawdź ulicę, kod pocztowy i miasto.",
+        RECIPIENT_CITY_POSTAL_CODE_MISMATCH: "Miasto odbiorcy nie pasuje do kodu pocztowego.",
         RECIPIENT_POSTAL_CODE_NOT_FOUND: "Nie rozpoznano kraju po kodzie pocztowym odbiorcy.",
         REQUEST_REJECTED: "Żądanie zostało odrzucone. {detail}",
         REROUTE_SHIPMENT_NOT_FOUND: "Przesyłka nie istnieje.",
@@ -7039,7 +7058,9 @@ export const pl = {
         ROUTE_TRACKER_SERVICE_ERROR: "Wystąpił błąd w serwisie śledzenia trasy.",
         ROUTE_TRACKER_SERVICE_NOT_AVAILABLE: "Serwis śledzenia trasy jest niedostępny.",
         SELF_DEPARTMENT_CONNECTION: "Oddziału nie można połączyć z samym sobą.",
+        SENDER_CITY_POSTAL_CODE_MISMATCH: "Miasto nadawcy nie pasuje do kodu pocztowego.",
         SENDER_POSTAL_CODE_NOT_FOUND: "Nie rozpoznano kraju po kodzie pocztowym nadawcy.",
+        SENDER_REFERENCE_REQUIRED: "Operator wymaga wypełnienia pola „Numer referencyjny klienta”.",
         SERVICE_UNAVAILABLE: "Usługa jest chwilowo niedostępna. Spróbuj ponownie za chwilę.",
         SHIPMENT_201: "Nie udało się wygenerować linku do płatności.",
         SHIPMENT_202: "Nie udało się ustalić oddziału doręczenia.",

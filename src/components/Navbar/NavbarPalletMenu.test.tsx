@@ -28,9 +28,20 @@ describe("Navbar warehouse menu", () => {
         fireEvent.click(screen.getByRole("button", {name: pl.navigation.warehouse}));
         const warehouseMenu = screen.getByRole("navigation", {name: pl.navigation.warehouse});
         fireEvent.mouseEnter(within(warehouseMenu).getByRole("button", {name: pl.navigation.pallets}));
-        fireEvent.click(within(warehouseMenu).getByRole("button", {name: pl.navigation.palletsCancelled}));
+        fireEvent.click(within(warehouseMenu).getByRole("button", {name: pl.navigation.palletList}));
 
-        expect(onOpenTab).toHaveBeenCalledWith(expect.objectContaining({path: "/pallets/cancelled"}));
+        expect(onOpenTab).toHaveBeenCalledWith(expect.objectContaining({path: "/pallets"}));
+    });
+
+    it("opens the warehouse map directly from the warehouse menu", () => {
+        const onOpenTab = jest.fn();
+        renderNavbar(onOpenTab);
+
+        fireEvent.click(screen.getByRole("button", {name: pl.navigation.warehouse}));
+        const warehouseMenu = screen.getByRole("navigation", {name: pl.navigation.warehouse});
+        fireEvent.click(within(warehouseMenu).getByRole("button", {name: pl.navigation.warehouseMap}));
+
+        expect(onOpenTab).toHaveBeenCalledWith({label: pl.navigation.warehouseMap, path: "/warehouse-map"});
     });
 
     it("shows shipments group first with existing shipment screens", () => {
@@ -42,6 +53,16 @@ describe("Navbar warehouse menu", () => {
         expect(within(warehouseMenu).getByRole("button", {name: pl.navigation.shipments})).toHaveAttribute("aria-expanded", "true");
         expect(within(warehouseMenu).getByRole("button", {name: pl.navigation.shipmentList})).toBeInTheDocument();
         expect(within(warehouseMenu).queryByRole("button", {name: pl.navigation.palletScanner})).not.toBeInTheDocument();
+    });
+
+    it("lists each shipment screen once", () => {
+        renderNavbar();
+
+        fireEvent.click(screen.getByRole("button", {name: pl.navigation.warehouse}));
+        const shipmentMenu = screen.getByRole("group", {name: pl.navigation.shipments});
+
+        expect(within(shipmentMenu).getAllByRole("button", {name: pl.navigation.shipmentCreate})).toHaveLength(1);
+        expect(within(shipmentMenu).queryByRole("button", {name: pl.home.tiles.shipmentDetails.title})).not.toBeInTheDocument();
     });
 
     it("opens create pallet dialog with empty and from-shipments options", () => {
@@ -70,6 +91,6 @@ describe("Navbar warehouse menu", () => {
         fireEvent.click(screen.getByRole("button", {name: pl.navigation.mainAriaLabel}));
 
         expect(screen.getByRole("button", {name: pl.navigation.palletCreate})).toBeInTheDocument();
-        expect(screen.getByRole("button", {name: pl.navigation.palletsEmpty})).toBeInTheDocument();
+        expect(screen.getByRole("button", {name: pl.navigation.palletList})).toBeInTheDocument();
     });
 });

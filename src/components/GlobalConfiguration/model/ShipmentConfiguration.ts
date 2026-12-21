@@ -18,9 +18,6 @@ export type CashOnDeliveryPaymentMethodApi = "CASH" | "CARD" | "BOTH";
 
 export type ShipmentValidationConfigurationApi = {
     validateAddressData: boolean;
-    requireRecipientPhone: boolean;
-    requireRecipientEmail: boolean;
-    preventDuplicateTracking: boolean;
     requireSenderReference: boolean;
     validatePostalCode: boolean;
 };
@@ -72,7 +69,7 @@ export type ShipmentNotificationConfigurationApi = {
 };
 
 export type ShipmentDeliveryConfigurationApi = {
-    requireDeliveryToken: boolean;
+    requireHandoverToken: boolean;
     proofOfDelivery: ProofOfDeliveryModeApi;
     maxDeliveryAttempts: number;
     allowNeighbourDelivery: boolean;

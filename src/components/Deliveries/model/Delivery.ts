@@ -22,6 +22,9 @@ export type DeliveryStep = {
     comment: string | null;
     commentCode?: string | null;
     failureReason: string | null;
+    handoverPlace?: string | null;
+    handoverReceivedBy?: string | null;
+    handoverNote?: string | null;
 };
 
 export type Delivery = {

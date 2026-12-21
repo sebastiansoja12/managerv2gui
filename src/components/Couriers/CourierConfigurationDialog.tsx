@@ -26,6 +26,7 @@ import {
     courierSettingGroups,
     courierShipmentSortOrders,
     isCourierConfigurationConflict,
+    isCourierConfigurationMissing,
     isProofOfDeliveryForced,
     settingsInGroup,
     toCourierConfigurationDraft,
@@ -79,6 +80,7 @@ function CourierConfigurationDialog({
     const [historyLoading, setHistoryLoading] = useState(false);
     const [saving, setSaving] = useState(false);
     const [loadError, setLoadError] = useState("");
+    const [courierNotAssigned, setCourierNotAssigned] = useState(false);
     const [saveError, setSaveError] = useState("");
     const [historyError, setHistoryError] = useState("");
     const [conflict, setConflict] = useState(false);
@@ -95,6 +97,7 @@ function CourierConfigurationDialog({
     const loadConfiguration = useCallback(() => {
         setLoading(true);
         setLoadError("");
+        setCourierNotAssigned(false);
         setSaveError("");
         setConflict(false);
         setHistory([]);
@@ -109,6 +112,7 @@ function CourierConfigurationDialog({
             .catch((exception: unknown) => {
                 setConfiguration(null);
                 setDraft(null);
+                setCourierNotAssigned(configurationTarget === null && isCourierConfigurationMissing(exception));
                 setLoadError(courierErrorMessage(exception, translation.messages.loadError));
             })
             .finally(() => setLoading(false));
@@ -610,8 +614,14 @@ function CourierConfigurationDialog({
                         <h1>{translation.mySettings.title}</h1>
                         <p>{displayedName ? `${displayedName} (${displayedCode})` : translation.mySettings.description}</p>
                     </header>
-                    <div className="courier-configuration-dialog-content">{configurationContent}</div>
-                    <footer className="courier-configuration-dialog-actions">{configurationActions}</footer>
+                    <div className="courier-configuration-dialog-content">
+                        {courierNotAssigned
+                            ? <Alert severity="info">{translation.mySettings.notAssigned}</Alert>
+                            : configurationContent}
+                    </div>
+                    {courierNotAssigned
+                        ? undefined
+                        : <footer className="courier-configuration-dialog-actions">{configurationActions}</footer>}
                 </section>
                 {resetConfirmationDialog}
             </main>

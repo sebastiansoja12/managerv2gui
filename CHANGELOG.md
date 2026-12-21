@@ -1,4 +1,4 @@
-## [1.0.0] - 2027-01-01
+## [2027.1] - 2027-01-01
 
 ### Added
 - Public return request page where the client enters the tracking number, confirms the e-mailed code and prints a return label with a barcode.
@@ -9,9 +9,11 @@
 - Warehouse worker role in users, devices, announcements and the operational profile.
 - Problem code labels in all languages used to resolve backend errors before falling back to the message.
 - Rate limit notice on throttled requests and per-client limits with a stricter login limit in the nginx proxy.
+- Warehouse map of the current department available directly from the warehouse menu.
 - Playwright E2E suite with login, protected route redirect and authenticated shell tests.
 
 ### Changed
+- Cancelled and empty pallets are views of the pallet list, and the warehouse menu no longer repeats shipment screens.
 - User id 0 is shown as the system in returns, processes, deliveries, shipment details and the audit log.
 - Shipments are identified by tracking number instead of shipment id in shipment, delivery, incident and pallet views.
 - Shipment form options, pickup points and external tracking follow the operator feature list instead of shipping capability flags.

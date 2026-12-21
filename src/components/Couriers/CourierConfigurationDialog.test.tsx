@@ -145,6 +145,31 @@ describe("CourierConfigurationDialog", () => {
             .toBeInTheDocument();
     });
 
+    it("explains that the signed-in account has no courier assigned instead of showing the settings form", async () => {
+        mockedService.get.mockRejectedValue({
+            status: 404,
+            message: "Current user is not assigned to any supplier",
+            details: {code: "SUPPLIER_CONFIGURATION_NOT_FOUND", fieldErrors: []},
+        });
+
+        render(<CourierConfigurationDialog open variant="page" onClose={jest.fn()} />);
+
+        expect(await screen.findByText(pl.globalConfiguration.courierConfiguration.mySettings.notAssigned)).toBeInTheDocument();
+        expect(screen.queryByText("Current user is not assigned to any supplier")).not.toBeInTheDocument();
+        expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", {name: pl.common.saveChanges})).not.toBeInTheDocument();
+    });
+
+    it("keeps the reload action when own settings cannot be loaded for another reason", async () => {
+        mockedService.get.mockRejectedValue({status: 500, message: "Service unavailable"});
+
+        render(<CourierConfigurationDialog open variant="page" onClose={jest.fn()} />);
+
+        expect(await screen.findByText("Service unavailable")).toBeInTheDocument();
+        expect(screen.getByRole("button", {name: pl.globalConfiguration.courierConfiguration.actions.reload})).toBeInTheDocument();
+        expect(screen.getByRole("tablist")).toBeInTheDocument();
+    });
+
     it("requires confirmation before restoring defaults", async () => {
         mockedService.get.mockResolvedValue({data: configuration(), status: 200});
         mockedService.resetToDefaults.mockResolvedValue({data: configuration({version: 5}), status: 200});

@@ -44,7 +44,9 @@ export type CourierConfigurationViolationCode =
     | "MUST_BE_POSITIVE"
     | "SUBSTITUTE_SELF"
     | "SUBSTITUTE_UNAVAILABLE"
-    | "ENFORCED_BY_POLICY";
+    | "ENFORCED_BY_POLICY"
+    | "RELAXES_OPERATOR_REQUIREMENT"
+    | "EXCEEDS_OPERATOR_LIMIT";
 
 export interface CourierSettingDefinitionDto {
     setting: CourierSetting;
@@ -107,6 +109,7 @@ export interface SubstituteCourierDto {
 
 export interface CourierConfigurationPolicyDto {
     enforcedSettings: Partial<Record<CourierSetting, boolean>>;
+    operatorRequiredSettings: CourierSetting[];
     version: number | null;
     updatedAt: string | null;
     updatedBy: number | null;

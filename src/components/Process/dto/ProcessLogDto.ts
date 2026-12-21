@@ -12,21 +12,28 @@ export interface DeviceInformationDto {
 
 export interface CommunicationLogDto {
     id?: number | null;
-    deviceId?: string | null;
+    exchangeType?: string | null;
     processType?: string | null;
-    serviceType?: string | null;
-    createdBy?: number | null;
-    updatedBy?: number | null;
-    createdByUsername?: string | null;
-    updatedByUsername?: string | null;
-    departmentCode?: ValueObject<string>;
     sourceService?: string | null;
     targetService?: string | null;
+    deviceId?: string | null;
+    createdBy?: number | null;
+    createdByUsername?: string | null;
+    updatedBy?: number | null;
+    updatedByUsername?: string | null;
+    departmentCode?: ValueObject<string>;
     request?: string | null;
     response?: string | null;
+    contentFormat?: string | null;
+    outcome?: string | null;
+    problemCode?: string | null;
+    faultDescription?: string | null;
+    startedAt?: string | null;
+    finishedAt?: string | null;
     createdAt?: string | null;
     updatedAt?: string | null;
-    faultDescription?: string | null;
+    durationMs?: number | null;
+    traceId?: string | null;
 }
 
 export interface ProcessLogDto {

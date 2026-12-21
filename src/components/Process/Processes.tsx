@@ -45,8 +45,8 @@ const serviceName = (processLog: ProcessLogDto) => {
 
 const userLabel = (processLog: ProcessLogDto) => {
     const communication = primaryCommunication(processLog);
-    const username = communication?.createdByUsername || communication?.updatedByUsername || processLog.deviceInformation?.username;
-    const userId = communication?.createdBy ?? communication?.updatedBy ?? processLog.deviceInformation?.userId;
+    const username = communication?.createdByUsername || processLog.deviceInformation?.username;
+    const userId = communication?.createdBy ?? processLog.deviceInformation?.userId;
     if (isSystemUser(userId)) return pl.common.systemUser;
     if (username) return username;
     return userId ? `#${userId}` : pl.common.dash;

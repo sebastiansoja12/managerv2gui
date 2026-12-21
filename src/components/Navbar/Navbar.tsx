@@ -5,9 +5,7 @@ import {
     Add,
     AdminPanelSettings,
     Analytics,
-    ArchiveOutlined,
     AttachMoney,
-    Block,
     ChatBubbleOutline,
     ChevronRight,
     Dashboard,
@@ -16,11 +14,13 @@ import {
     FileDownload,
     InfoOutlined,
     Inventory2,
+    Layers,
     LocalOffer,
     LocalShipping,
     LocationOn,
     Logout,
     Loop,
+    Map as MapIcon,
     Person,
     QrCodeScanner,
     ReportProblemOutlined,
@@ -28,7 +28,6 @@ import {
     Send,
     Settings,
     SettingsSuggest,
-    ShoppingCart,
     Storefront,
     SupportAgent,
     TaskAlt,
@@ -79,6 +78,9 @@ const SHIPMENTS_GROUP = "shipments";
 const PALLETS_GROUP = "pallets";
 const TRANSPORT_GROUP = "transport";
 const DELIVERIES_GROUP = "deliveries";
+
+// Longer sections take two columns in the main navigation panel to keep it short.
+const SINGLE_COLUMN_ITEM_LIMIT = 4;
 
 const menuItems = (menu: NavbarMenu): NavbarItem[] => [
     ...menu.items,
@@ -214,18 +216,17 @@ function Navbar({
         {
             label: pl.navigation.warehouse,
             icon: Warehouse,
-            items: [],
+            items: [{label: pl.navigation.warehouseMap, path: '/warehouse-map', icon: MapIcon}],
             groups: [
                 {
                     key: SHIPMENTS_GROUP,
                     label: pl.navigation.shipments,
-                    icon: ShoppingCart,
+                    icon: Inventory2,
                     items: [
-                        {label: pl.home.tiles.shipmentDetails.title, path: '/shipment-details', icon: LocalShipping},
-                        {label: pl.navigation.shipmentList, path: '/shipments/list', icon: ShoppingCart},
+                        {label: pl.navigation.shipmentList, path: '/shipments/list', icon: ViewList},
                         {label: pl.navigation.returns, path: '/returns', icon: Loop},
-                        {label: pl.navigation.shipmentCreate, path: '/shipments/create', icon: LocalShipping},
-                        {label: pl.navigation.shipmentScanner, path: '/shipment-scanner', icon: WarehouseRounded},
+                        {label: pl.navigation.shipmentCreate, path: '/shipments/create', icon: Add},
+                        {label: pl.navigation.shipmentScanner, path: '/shipment-scanner', icon: QrCodeScanner},
                         {label: pl.navigation.shipmentRoute, path: '/shipment-route', icon: Route},
                         {label: pl.navigation.courierDeliveries, path: '/courier-deliveries', icon: LocalShipping},
                     ],
@@ -233,7 +234,7 @@ function Navbar({
                 {
                     key: PALLETS_GROUP,
                     label: pl.navigation.pallets,
-                    icon: Inventory2,
+                    icon: Layers,
                     items: [
                         {label: pl.navigation.palletScanner, path: '/pallets/scan', icon: QrCodeScanner},
                         {label: pl.navigation.palletUnload, path: '/pallets/unload', icon: UnarchiveOutlined},
@@ -248,8 +249,6 @@ function Navbar({
                             },
                         },
                         {label: pl.navigation.palletList, path: '/pallets', icon: ViewList},
-                        {label: pl.navigation.palletsCancelled, path: '/pallets/cancelled', icon: Block},
-                        {label: pl.navigation.palletsEmpty, path: '/pallets/empty', icon: ArchiveOutlined},
                     ],
                 },
                 {
@@ -512,33 +511,28 @@ function Navbar({
 
                 const Icon = menu.icon;
                 const visibleItems = menu.items.filter((item) => isVisiblePath(item.path));
+                const groups = visibleGroups(menu);
+                const sectionLayout = groups.length
+                    ? " top-nav-options-section-grouped"
+                    : visibleItems.length > SINGLE_COLUMN_ITEM_LIMIT ? " top-nav-options-section-double" : "";
                 return (
-                    <section className="top-nav-options-section" key={menu.label}>
+                    <section className={`top-nav-options-section${sectionLayout}`} key={menu.label}>
                         <span className="top-nav-options-title"><Icon fontSize="small" />{menu.label}</span>
                         {visibleItems.length ? <div className="top-nav-options-grid">{visibleItems.map(renderPanelItem)}</div> : null}
-                        {visibleGroups(menu).map((group) => (
-                            <div className="top-nav-options-group" key={group.key}>
-                                <span className="top-nav-options-subtitle">{group.label}</span>
-                                <div className="top-nav-options-grid">{group.items.map(renderPanelItem)}</div>
+                        {groups.length ? (
+                            <div className="top-nav-options-groups">
+                                {groups.map((group) => (
+                                    <div className="top-nav-options-group" key={group.key}>
+                                        <span className="top-nav-options-subtitle">{group.label}</span>
+                                        <div className="top-nav-options-grid">{group.items.map(renderPanelItem)}</div>
+                                    </div>
+                                ))}
                             </div>
-                        ))}
+                        ) : null}
                     </section>
                 );
             })}
         </nav>
-    );
-
-    const renderShipmentCreateButton = () => (
-        operationalProfile === "warehouse" ? (
-            <button
-                className="top-nav-menu-primary"
-                onClick={() => openTab({label: pl.navigation.shipmentCreate, path: "/shipments/create"})}
-                type="button"
-            >
-                <Add fontSize="small" />
-                <span>{pl.navigation.add}</span>
-            </button>
-        ) : null
     );
 
     const focusSubmenu = (groupKey: string) => {
@@ -563,6 +557,7 @@ function Navbar({
                 <span className="top-nav-options-title"><Icon fontSize="small" />{menu.label}</span>
                 <div className="top-nav-cascade">
                     <div aria-label={menu.label} className="top-nav-cascade-groups" role="group">
+                        {menu.items.map(renderPanelItem)}
                         {groups.map((group) => {
                             const GroupIcon = group.icon;
                             const isActive = group.key === activeGroup?.key;
@@ -607,7 +602,6 @@ function Navbar({
                             role="group"
                         >
                             {activeGroup.items.map(renderPanelItem)}
-                            {activeGroup.key === SHIPMENTS_GROUP ? renderShipmentCreateButton() : null}
                         </div>
                     ) : null}
                 </div>

@@ -34,9 +34,6 @@ import {
 
 type ShipmentConfigurationDraft = {
     validateAddressData: boolean;
-    requireRecipientPhone: boolean;
-    requireRecipientEmail: boolean;
-    preventDuplicateTracking: boolean;
     requireSenderReference: boolean;
     validatePostalCode: boolean;
     autoGenerateLabels: boolean;
@@ -70,7 +67,7 @@ type ShipmentConfigurationDraft = {
     notifyRecipientOnDelivered: boolean;
     notifySenderOnException: boolean;
     notificationChannel: string;
-    requireDeliveryToken: boolean;
+    requireHandoverToken: boolean;
     proofOfDelivery: string;
     maxDeliveryAttempts: string;
     allowNeighbourDelivery: boolean;
@@ -135,9 +132,6 @@ const groupSections: Record<ShipmentConfigurationGroup, ShipmentConfigurationSec
 const sectionDraftFields: Record<ShipmentConfigurationSection, (keyof ShipmentConfigurationDraft)[]> = {
     validationConfiguration: [
         "validateAddressData",
-        "requireRecipientPhone",
-        "requireRecipientEmail",
-        "preventDuplicateTracking",
         "requireSenderReference",
         "validatePostalCode",
     ],
@@ -178,7 +172,7 @@ const sectionDraftFields: Record<ShipmentConfigurationSection, (keyof ShipmentCo
         "notificationChannel",
     ],
     deliveryConfiguration: [
-        "requireDeliveryToken",
+        "requireHandoverToken",
         "proofOfDelivery",
         "maxDeliveryAttempts",
         "allowNeighbourDelivery",
@@ -254,9 +248,6 @@ const SHIPMENT_CONFIGURATION_STORAGE_KEY = "manager.globalConfiguration.shipment
 
 const defaultShipmentConfiguration: ShipmentConfigurationDraft = {
     validateAddressData: true,
-    requireRecipientPhone: true,
-    requireRecipientEmail: false,
-    preventDuplicateTracking: true,
     requireSenderReference: false,
     validatePostalCode: true,
     autoGenerateLabels: false,
@@ -290,7 +281,7 @@ const defaultShipmentConfiguration: ShipmentConfigurationDraft = {
     notifyRecipientOnDelivered: true,
     notifySenderOnException: true,
     notificationChannel: "sms",
-    requireDeliveryToken: false,
+    requireHandoverToken: false,
     proofOfDelivery: "signature",
     maxDeliveryAttempts: "2",
     allowNeighbourDelivery: false,
@@ -530,9 +521,6 @@ const mapApiToDraft = (
 
     return {
         validateAddressData: Boolean(configuration.validationConfiguration?.validateAddressData),
-        requireRecipientPhone: Boolean(configuration.validationConfiguration?.requireRecipientPhone),
-        requireRecipientEmail: Boolean(configuration.validationConfiguration?.requireRecipientEmail),
-        preventDuplicateTracking: Boolean(configuration.validationConfiguration?.preventDuplicateTracking),
         requireSenderReference: Boolean(configuration.validationConfiguration?.requireSenderReference),
         validatePostalCode: Boolean(configuration.validationConfiguration?.validatePostalCode),
         autoGenerateLabels: Boolean(configuration.labelConfiguration?.autoGenerateLabels),
@@ -598,7 +586,7 @@ const mapApiToDraft = (
         notifySenderOnException: Boolean(configuration.notificationConfiguration?.notifySenderOnException),
         notificationChannel: notificationChannelFromApi[configuration.notificationConfiguration?.notificationChannel]
             || defaultShipmentConfiguration.notificationChannel,
-        requireDeliveryToken: configuration.deliveryConfiguration?.requireDeliveryToken ?? defaultShipmentConfiguration.requireDeliveryToken,
+        requireHandoverToken: configuration.deliveryConfiguration?.requireHandoverToken ?? defaultShipmentConfiguration.requireHandoverToken,
         proofOfDelivery: proofOfDeliveryFromApi[configuration.deliveryConfiguration?.proofOfDelivery]
             || defaultShipmentConfiguration.proofOfDelivery,
         maxDeliveryAttempts: toTextNumber(configuration.deliveryConfiguration?.maxDeliveryAttempts, defaultShipmentConfiguration.maxDeliveryAttempts),
@@ -640,9 +628,6 @@ const mapDraftToApi = (
 ): ShipmentConfigurationApi => ({
     validationConfiguration: {
         validateAddressData: configuration.validateAddressData,
-        requireRecipientPhone: configuration.requireRecipientPhone,
-        requireRecipientEmail: configuration.requireRecipientEmail,
-        preventDuplicateTracking: configuration.preventDuplicateTracking,
         requireSenderReference: configuration.requireSenderReference,
         validatePostalCode: configuration.validatePostalCode,
     },
@@ -697,7 +682,7 @@ const mapDraftToApi = (
         notificationChannel: notificationChannelToApi[configuration.notificationChannel] || "SMS",
     },
     deliveryConfiguration: {
-        requireDeliveryToken: configuration.requireDeliveryToken,
+        requireHandoverToken: configuration.requireHandoverToken,
         proofOfDelivery: proofOfDeliveryToApi[configuration.proofOfDelivery] || "SIGNATURE",
         maxDeliveryAttempts: toApiNumber(configuration.maxDeliveryAttempts, defaultShipmentConfiguration.maxDeliveryAttempts),
         allowNeighbourDelivery: configuration.allowNeighbourDelivery,
@@ -1043,9 +1028,6 @@ export function ShipmentConfigurationPanel({
                     {renderGroupHeader("validation")}
                     <div className="shipment-configuration-grid">
                         {renderBooleanSetting("validateAddressData", shipmentConfiguration.fields.validateAddressData.label, shipmentConfiguration.fields.validateAddressData.hint)}
-                        {renderBooleanSetting("requireRecipientPhone", shipmentConfiguration.fields.requireRecipientPhone.label, shipmentConfiguration.fields.requireRecipientPhone.hint)}
-                        {renderBooleanSetting("requireRecipientEmail", shipmentConfiguration.fields.requireRecipientEmail.label, shipmentConfiguration.fields.requireRecipientEmail.hint)}
-                        {renderBooleanSetting("preventDuplicateTracking", shipmentConfiguration.fields.preventDuplicateTracking.label, shipmentConfiguration.fields.preventDuplicateTracking.hint)}
                         {renderBooleanSetting("requireSenderReference", shipmentConfiguration.fields.requireSenderReference.label, shipmentConfiguration.fields.requireSenderReference.hint)}
                         {renderBooleanSetting("validatePostalCode", shipmentConfiguration.fields.validatePostalCode.label, shipmentConfiguration.fields.validatePostalCode.hint)}
                     </div>
@@ -1123,7 +1105,7 @@ export function ShipmentConfigurationPanel({
                 <section className="shipment-configuration-group">
                     {renderGroupHeader("delivery")}
                     <div className="shipment-configuration-grid">
-                        {renderBooleanSetting("requireDeliveryToken", shipmentConfiguration.fields.requireDeliveryToken.label, shipmentConfiguration.fields.requireDeliveryToken.hint)}
+                        {renderBooleanSetting("requireHandoverToken", shipmentConfiguration.fields.requireHandoverToken.label, shipmentConfiguration.fields.requireHandoverToken.hint)}
                         {renderSelectSetting("proofOfDelivery", shipmentConfiguration.fields.proofOfDelivery.label, shipmentConfiguration.fields.proofOfDelivery.hint, [
                             {value: "none", label: shipmentConfiguration.proofOfDeliveryOptions.none},
                             {value: "signature", label: shipmentConfiguration.proofOfDeliveryOptions.signature},
