@@ -196,7 +196,7 @@ Te same ekrany w trzech z dostępnych motywów. Kliknij miniaturę lub nazwę mo
 - Wybór motywu kolorystycznego, w tym motyw o wysokim kontraście.
 - Tłumaczenia polskie, angielskie i niemieckie.
 
-Część tras to zaślepki planowanych modułów: pojazdy, doręczenia kurierskie,
+Część tras to zaślepki planowanych modułów: pojazdy,
 dostawcy, umowy, rozliczenia i pomoc.
 
 ## Internal Panel

@@ -4,6 +4,7 @@ import OrganizationChat from "../Chat/OrganizationChat";
 import Couriers from "../Couriers/Couriers";
 import MyCourierSettings from "../Couriers/MyCourierSettings";
 import CourierDetails from "../Couriers/CourierDetails";
+import CourierDeliveries from "../Deliveries/CourierDeliveries";
 import Deliveries from "../Deliveries/Deliveries";
 import DeliveryEdit from "../Deliveries/DeliveryEdit";
 import Departments from "../Departments";
@@ -133,7 +134,7 @@ function AppRoutes({onOpenTab, operationalProfile = "warehouse", location}: AppR
             <Route path="pallets/tracking/:trackingNumber" element={guarded("/pallets/tracking/1", <PalletDetailsView onOpenTab={onOpenTab}/>)}/>
             <Route path="shipment-scanner" element={guarded("/shipment-scanner", <ShipmentScanner/>)}/>
             <Route path="shipment-route" element={guarded("/shipment-route", <ShipmentRoute/>)}/>
-            <Route path="courier-deliveries" element={guarded("/courier-deliveries", <ModulePlaceholder title={pl.home.tiles.courierDeliveries.title}/>)}/>
+            <Route path="courier-deliveries" element={guarded("/courier-deliveries", <CourierDeliveries/>)}/>
             <Route path="suppliers" element={guarded("/suppliers", <ModulePlaceholder title={pl.navigation.suppliers}/>)}/>
             <Route path="users" element={guarded("/users", <UsersPage/>)}/>
             <Route path="chat" element={guarded("/chat", <OrganizationChat/>)}/>

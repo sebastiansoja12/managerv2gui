@@ -189,14 +189,14 @@ The same screens in three of the available themes. Click a thumbnail or a theme 
   without a plan or with an expired or not yet started plan see a screen asking them to contact support.
 - Pallet list, details, documents, carrier assignment, shipment scanning and a pallet unload scanning view.
 - Incident list, details, report and resolve dialogs (including repackaging) with statistics, filters and assignment.
+- Courier deliveries of the department: to do, failed and completed today per courier, with courier reassignment.
 - Fleet map with vehicles on active routes and the travelled route of the selected vehicle.
 - Analytics dashboard with department comparison, cost register and shipment forecast charts.
 - Carriers and drivers modules, audit log view and user onboarding with consents and a guided tutorial.
 - Selectable colour themes, including a high-contrast theme.
 - Polish, English and German translations.
 
-Some routes are placeholders for planned modules: vehicles, courier
-deliveries, suppliers, deals, billing and support.
+Some routes are placeholders for planned modules: vehicles, suppliers, deals, billing and support.
 
 ## Internal Panel
 

@@ -94,6 +94,17 @@ export type DeliveryListItem = {
     stepCount: number;
     createdAt: string;
     deliveredAt: string | null;
+    supplierId?: string | null;
+    lastStepStatus?: string | null;
+};
+
+export type CourierWorkState = "TO_DO" | "FAILED" | "COMPLETED";
+
+export type CourierWorkSummary = {
+    supplierId: string | null;
+    toDo: number;
+    failed: number;
+    completed: number;
 };
 
 export type DeliveryListPage = {

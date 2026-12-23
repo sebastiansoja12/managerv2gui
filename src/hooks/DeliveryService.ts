@@ -1,6 +1,8 @@
 import {QueryParams} from "../api/ApiResult";
 import BackendClient from "../api/BackendClient";
 import {
+    CourierWorkState,
+    CourierWorkSummary,
     Delivery,
     DeliveryCarrierRequest,
     DeliveryConditionsRequest,
@@ -31,6 +33,15 @@ const queryParams = (page: number, size: number, filter: DeliveryQueryFilter): Q
 
 const query = (page: number, size: number, filter: DeliveryQueryFilter = {}) =>
     client.get<DeliveryListPage>("/deliveries/query", {params: queryParams(page, size, filter)});
+
+const getCourierWork = (departmentId: number | string) =>
+    client.get<CourierWorkSummary[]>("/deliveries/courier-work", {params: {departmentId}});
+
+const getCourierWorkDeliveries = (departmentId: number | string, supplierId: string | null, state: CourierWorkState,
+                                  page: number, size: number) =>
+    client.get<DeliveryListPage>("/deliveries/courier-work/deliveries", {
+        params: supplierId === null ? {departmentId, state, page, size} : {departmentId, supplierId, state, page, size},
+    });
 
 const getByDepartment = (departmentId: number | string, offset: number, limit: number) =>
     client.get<Delivery[]>("/deliveries", {params: {offset, limit, departmentId}});
@@ -94,6 +105,8 @@ const cancel = (deliveryId: string) =>
 
 const DeliveryService = {
     query,
+    getCourierWork,
+    getCourierWorkDeliveries,
     getByDepartment,
     get,
     getByTrackingNumber,

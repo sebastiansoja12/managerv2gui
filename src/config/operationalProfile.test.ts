@@ -26,6 +26,11 @@ describe("operationalProfile", () => {
         expect(isPathAllowedForProfile("/warehouse-map", "courier")).toBe(false);
     });
 
+    it("shows courier deliveries of the department only in the warehouse profile", () => {
+        expect(isPathAllowedForProfile("/courier-deliveries", "warehouse")).toBe(true);
+        expect(isPathAllowedForProfile("/courier-deliveries", "courier")).toBe(false);
+    });
+
     it("shows billing screens only in the warehouse profile", () => {
         expect(isPathAllowedForProfile("/billing", "warehouse")).toBe(true);
         expect(isPathAllowedForProfile("/billing/payments/15", "warehouse")).toBe(true);

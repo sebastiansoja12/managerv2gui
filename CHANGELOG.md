@@ -9,6 +9,7 @@
 - Warehouse worker role in users, devices, announcements and the operational profile.
 - Problem code labels in all languages used to resolve backend errors before falling back to the message.
 - Rate limit notice on throttled requests and per-client limits with a stricter login limit in the nginx proxy.
+- Courier deliveries of the current department with to do, failed and completed counts per courier, deliveries waiting without a courier and courier reassignment.
 - Warehouse map of the current department available directly from the warehouse menu.
 - Playwright E2E suite with login, protected route redirect and authenticated shell tests.
 

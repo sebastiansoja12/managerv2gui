@@ -200,7 +200,7 @@ Dieselben Ansichten in drei der verfügbaren Designs. Ein Klick auf ein Vorschau
 - Polnische, englische und deutsche Übersetzungen.
 
 Einige Routen sind Platzhalter für geplante Module: Fahrzeuge,
-Kurierzustellungen, Lieferanten, Verträge, Abrechnung und Support.
+Lieferanten, Verträge, Abrechnung und Support.
 
 ## Internal Panel
 

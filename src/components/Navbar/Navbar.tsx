@@ -228,7 +228,6 @@ function Navbar({
                         {label: pl.navigation.shipmentCreate, path: '/shipments/create', icon: Add},
                         {label: pl.navigation.shipmentScanner, path: '/shipment-scanner', icon: QrCodeScanner},
                         {label: pl.navigation.shipmentRoute, path: '/shipment-route', icon: Route},
-                        {label: pl.navigation.courierDeliveries, path: '/courier-deliveries', icon: LocalShipping},
                     ],
                 },
                 {
@@ -267,6 +266,7 @@ function Navbar({
                     icon: Send,
                     items: [
                         {label: pl.navigation.allDeliveries, path: '/deliveries', icon: ViewList},
+                        {label: pl.navigation.courierDeliveries, path: '/courier-deliveries', icon: LocalShipping},
                         {label: pl.navigation.incompleteDeliveries, path: '/deliveries/incomplete', icon: ReportProblemOutlined},
                     ],
                 },
