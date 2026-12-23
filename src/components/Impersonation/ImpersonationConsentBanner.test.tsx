@@ -42,7 +42,7 @@ const texts = pl.impersonationConsent;
 
 const pendingConsent: ImpersonationConsent = {
     id: 7,
-    operatorId: 20,
+    tenantId: 20,
     platformOwnerId: 1,
     platformOwnerUsername: "owner",
     reason: "Problem z etykietami",

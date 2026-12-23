@@ -73,9 +73,9 @@ Dieselben Ansichten in drei der verfügbaren Designs. Ein Klick auf ein Vorschau
 | Abholstationen | Katalog der Abhol- und Paketstationen auf der Karte | [Hell](docs/screenshots/de/light/pickup-points.png) | [Graphit](docs/screenshots/de/graphite/pickup-points.png) | [Lager](docs/screenshots/de/warehouse/pickup-points.png) |
 | Prozesse | Prozessprotokoll der Microservices mit Status | [Hell](docs/screenshots/de/light/processes.png) | [Graphit](docs/screenshots/de/graphite/processes.png) | [Lager](docs/screenshots/de/warehouse/processes.png) |
 | Chat | Organisationschat mit Mitarbeiterverzeichnis | [Hell](docs/screenshots/de/light/chat.png) | [Graphit](docs/screenshots/de/graphite/chat.png) | [Lager](docs/screenshots/de/warehouse/chat.png) |
-| Globale Konfiguration | Betreiberweite Einstellungen nach Bereichen | [Hell](docs/screenshots/de/light/global-configuration.png) | [Graphit](docs/screenshots/de/graphite/global-configuration.png) | [Lager](docs/screenshots/de/warehouse/global-configuration.png) |
+| Globale Konfiguration | Tenantweite Einstellungen nach Bereichen | [Hell](docs/screenshots/de/light/global-configuration.png) | [Graphit](docs/screenshots/de/graphite/global-configuration.png) | [Lager](docs/screenshots/de/warehouse/global-configuration.png) |
 | Kuriere | Kurierliste mit Führerschein-, Zertifikats- und Fahrzeugstatus | [Hell](docs/screenshots/de/light/couriers.png) | [Graphit](docs/screenshots/de/graphite/couriers.png) | [Lager](docs/screenshots/de/warehouse/couriers.png) |
-| Benutzer | Benutzer des Betreibers mit Login, E-Mail, Niederlassung und Rolle | [Hell](docs/screenshots/de/light/users.png) | [Graphit](docs/screenshots/de/graphite/users.png) | [Lager](docs/screenshots/de/warehouse/users.png) |
+| Benutzer | Benutzer des Tenants mit Login, E-Mail, Niederlassung und Rolle | [Hell](docs/screenshots/de/light/users.png) | [Graphit](docs/screenshots/de/graphite/users.png) | [Lager](docs/screenshots/de/warehouse/users.png) |
 | Vorfälle | Sendungsvorfälle mit Schweregrad, Status und Verantwortlichem | [Hell](docs/screenshots/de/light/incidents.png) | [Graphit](docs/screenshots/de/graphite/incidents.png) | [Lager](docs/screenshots/de/warehouse/incidents.png) |
 | Analytik | Erlöse, Kosten, Ergebnis und Prognose der Organisation | [Hell](docs/screenshots/de/light/analytics.png) | [Graphit](docs/screenshots/de/graphite/analytics.png) | [Lager](docs/screenshots/de/warehouse/analytics.png) |
 
@@ -188,8 +188,8 @@ Dieselben Ansichten in drei der verfügbaren Designs. Ein Klick auf ein Vorschau
 - Bereiche für globale Konfiguration, Geokodierung und Integrationen.
 - Statusseite der Microservices.
 - Benutzerprofilseite.
-- Internal Panel: Anwendung des Plattformbetreibers mit eigener Anmeldung und Betreiberverwaltung.
-- Abonnementpläne für Betreiber (`MINI`, `BASIC`, `ENTERPRISE`), verwaltet im Betreiberbereich des Internal Panels; Betreiber
+- Internal Panel: Anwendung des Plattformbetreibers mit eigener Anmeldung und Tenant-Verwaltung.
+- Abonnementpläne für Tenants (`MINI`, `BASIC`, `ENTERPRISE`), verwaltet im Tenant-Bereich des Internal Panels; Tenants
   ohne Plan oder mit abgelaufenem bzw. noch nicht begonnenem Plan sehen einen Hinweis, sich an den Support zu wenden.
 - Palettenliste, Details, Dokumente, Frachtführerzuordnung, Sendungsscan und eine Scanansicht für das Entladen von Paletten.
 - Vorfallliste, Details, Dialoge zum Melden und Lösen (einschließlich Umverpackung) mit Statistiken, Filtern und Zuweisung.
@@ -205,13 +205,13 @@ Lieferanten, Verträge, Abrechnung und Support.
 ## Internal Panel
 
 Das Internal Panel (`/super-admin`) ist die Anwendung des Plattformbetreibers mit eigener Anmeldung. Es verwaltet
-Betreiber (Daten, Benutzer, Niederlassungen, Kuriere, Funktionen und Limits, Einstellungen, Zahlungen, Plan, Zugriff,
-Geräte, Read-Modelle und DSGVO), zeigt die Funktionsmatrix aller Betreiber mit Systemstatus, Wartungsmodus,
+Tenants (Daten, Benutzer, Niederlassungen, Kuriere, Funktionen und Limits, Einstellungen, Zahlungen, Plan, Zugriff,
+Geräte, Read-Modelle und DSGVO), zeigt die Funktionsmatrix aller Tenants mit Systemstatus, Wartungsmodus,
 Systemvariablen und fehlgeschlagenen Ereignissen und enthält die Panelkonten, das Plattform-Auditprotokoll und
-Ankündigungen für Betreiber.
+Ankündigungen für Tenants.
 
 <p>
-  <a href="docs/screenshots/de/internal-panel/operators.png"><img src="docs/screenshots/de/internal-panel/operators.png" alt="Internal Panel – Operatoren" width="49%"></a>
+  <a href="docs/screenshots/de/internal-panel/tenants.png"><img src="docs/screenshots/de/internal-panel/tenants.png" alt="Internal Panel – Tenants" width="49%"></a>
   <a href="docs/screenshots/de/internal-panel/features.png"><img src="docs/screenshots/de/internal-panel/features.png" alt="Internal Panel – Funktionsmatrix" width="49%"></a>
   <a href="docs/screenshots/de/internal-panel/accounts.png"><img src="docs/screenshots/de/internal-panel/accounts.png" alt="Internal Panel – Panelkonten" width="49%"></a>
   <a href="docs/screenshots/de/internal-panel/audit.png"><img src="docs/screenshots/de/internal-panel/audit.png" alt="Internal Panel – Auditprotokoll" width="49%"></a>
@@ -219,29 +219,29 @@ Ankündigungen für Betreiber.
 
 ## Impersonationsmodus
 
-Ein Plattformbetreiber kann im Namen des Superadministrators eines Betreibers in dessen Anwendung arbeiten, aber nur
-mit Einwilligung des Betreibers:
+Ein Plattformbetreiber kann im Namen des Superadministrators eines Tenants in dessen Anwendung arbeiten, aber nur
+mit Einwilligung des Tenants:
 
-- Im Betreiberbereich des Internal Panels öffnet **Als Operator anmelden** einen Dialog, in dem der
-  Plattformbetreiber eine Einwilligungsanfrage mit optionalem, für den Betreiber sichtbarem Grund sendet. Der Dialog
+- Im Tenant-Bereich des Internal Panels öffnet **Als Tenant anmelden** einen Dialog, in dem der
+  Plattformbetreiber eine Einwilligungsanfrage mit optionalem, für den Tenant sichtbarem Grund sendet. Der Dialog
   aktualisiert den Status der Anfrage alle fünf Sekunden.
-- Die Superadministratoren des Betreibers sehen die Anfrage in einer Leiste oben in der Anwendung und in den
+- Die Superadministratoren des Tenants sehen die Anfrage in einer Leiste oben in der Anwendung und in den
   Benachrichtigungen der Navigation. Sie wählen die Zugriffsdauer (30 Minuten bis 8 Stunden), stimmen zu oder lehnen
   ab und können aktiven Zugriff später widerrufen. Die Liste wird per WebSocket live aktualisiert.
-- Nach der Zustimmung öffnet **Anwendung öffnen** die Betreiberanwendung in einem neuen Tab mit allen Rechten ihres
+- Nach der Zustimmung öffnet **Anwendung öffnen** die Tenant-Anwendung in einem neuen Tab mit allen Rechten ihres
   Superadministrators. Die Sitzung dauert höchstens 30 Minuten und endet früher, wenn der Zugriff abläuft oder
   widerrufen wird.
-- Während der Sitzung zeigt ein Banner **Identitätsübernahme**, wer im Namen des Betreibers arbeitet. **Sitzung
-  beenden** meldet ab und führt zur Betreiberliste des Internal Panels zurück. Der Wartungsbildschirm wird
+- Während der Sitzung zeigt ein Banner **Identitätsübernahme**, wer im Namen des Tenants arbeitet. **Sitzung
+  beenden** meldet ab und führt zur Tenant-Liste des Internal Panels zurück. Der Wartungsbildschirm wird
   während der Impersonation nicht angezeigt.
 - Jede Änderung während der Impersonation wird im Plattform-Auditprotokoll gespeichert.
 
 <p>
   <a href="docs/screenshots/de/internal-panel/impersonation-consent.png"><img src="docs/screenshots/de/internal-panel/impersonation-consent.png" alt="Identitätsübernahme – Einwilligungsanfrage" width="49%"></a>
-  <a href="docs/screenshots/de/internal-panel/impersonation-session.png"><img src="docs/screenshots/de/internal-panel/impersonation-session.png" alt="Identitätsübernahme – Betreiberanwendung mit Banner" width="49%"></a>
+  <a href="docs/screenshots/de/internal-panel/impersonation-session.png"><img src="docs/screenshots/de/internal-panel/impersonation-session.png" alt="Identitätsübernahme – Tenant-Anwendung mit Banner" width="49%"></a>
 </p>
 
-Genutzt werden die Backend-Endpunkte `/operators/{operatorId}/impersonation-consents`, `/platform/auth/impersonations`,
+Genutzt werden die Backend-Endpunkte `/tenants/{tenantId}/impersonation-consents`, `/platform/auth/impersonations`,
 `/impersonation-consents` und `/auth/me/impersonation`.
 
 ## Projektstruktur

@@ -1,11 +1,11 @@
 import React from "react";
 import {fireEvent, render, screen, waitFor} from "@testing-library/react";
-import OperatorService from "../../../hooks/OperatorService";
+import TenantService from "../../../hooks/TenantService";
 import pl from "../../../i18n/translate";
-import {defaultConfiguration, Operator} from "../../Operators/model/Operator";
+import {defaultConfiguration, Tenant} from "../../Tenants/model/Tenant";
 import FeatureMatrixPanel from "./FeatureMatrixPanel";
 
-jest.mock("../../../hooks/OperatorService", () => ({
+jest.mock("../../../hooks/TenantService", () => ({
     __esModule: true,
     default: {
         getAll: jest.fn(),
@@ -17,10 +17,10 @@ jest.mock("../../../api/errorMessage", () => ({
     getBackendErrorMessage: (_error: unknown, fallback: string) => fallback,
 }));
 
-const service = OperatorService as jest.Mocked<typeof OperatorService>;
+const service = TenantService as jest.Mocked<typeof TenantService>;
 
-const operator = (id: number, name: string, lockers: boolean): Operator => ({
-    operatorId: {value: id},
+const tenant = (id: number, name: string, lockers: boolean): Tenant => ({
+    tenantId: {value: id},
     registeringUserId: {value: 1},
     taxId: {value: `${id}`},
     supportsLockers: lockers,
@@ -44,8 +44,8 @@ describe("FeatureMatrixPanel", () => {
         jest.clearAllMocks();
     });
 
-    test("shows adoption of every feature across operators", () => {
-        render(<FeatureMatrixPanel operators={[operator(1, "Acme", true), operator(2, "Beta", false)]} />);
+    test("shows adoption of every feature across tenants", () => {
+        render(<FeatureMatrixPanel tenants={[tenant(1, "Acme", true), tenant(2, "Beta", false)]} />);
 
         const lockersHeader = screen.getByTitle(pl.superAdmin.features.PARCEL_LOCKERS.hint);
         expect(lockersHeader).toHaveTextContent("1/2");
@@ -53,23 +53,23 @@ describe("FeatureMatrixPanel", () => {
             .toHaveAttribute("aria-pressed", "true");
     });
 
-    test("toggles feature for one operator and reports saved operator", async () => {
-        const saved = operator(2, "Beta", true);
+    test("toggles feature for one tenant and reports saved tenant", async () => {
+        const saved = tenant(2, "Beta", true);
         service.update.mockResolvedValue({data: saved} as never);
-        const onOperatorSaved = jest.fn();
-        render(<FeatureMatrixPanel onOperatorSaved={onOperatorSaved} operators={[operator(1, "Acme", true), operator(2, "Beta", false)]} />);
+        const onTenantSaved = jest.fn();
+        render(<FeatureMatrixPanel onTenantSaved={onTenantSaved} tenants={[tenant(1, "Acme", true), tenant(2, "Beta", false)]} />);
 
         fireEvent.click(screen.getByRole("button", {name: `Beta: ${pl.superAdmin.features.PARCEL_LOCKERS.label}`}));
 
-        await waitFor(() => expect(onOperatorSaved).toHaveBeenCalledWith(saved));
+        await waitFor(() => expect(onTenantSaved).toHaveBeenCalledWith(saved));
         const request = service.update.mock.calls[0][1];
         expect(service.update.mock.calls[0][0]).toBe("2");
         expect(request.supportsLockers).toBe(true);
         expect(request.configuration.features).toContain("PARCEL_LOCKERS");
     });
 
-    test("filters operators by name", () => {
-        render(<FeatureMatrixPanel operators={[operator(1, "Acme", true), operator(2, "Beta", false)]} />);
+    test("filters tenants by name", () => {
+        render(<FeatureMatrixPanel tenants={[tenant(1, "Acme", true), tenant(2, "Beta", false)]} />);
 
         fireEvent.change(screen.getByLabelText(pl.superAdmin.featureMatrix.search), {target: {value: "bet"}});
 

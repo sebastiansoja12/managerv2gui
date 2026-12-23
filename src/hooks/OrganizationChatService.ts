@@ -50,7 +50,7 @@ type ChatParticipantApi = {
     lastName: string;
     departmentCode?: string;
     role: OrganizationChatUser["role"];
-    operatorId?: ApiIdentifier;
+    tenantId?: ApiIdentifier;
 };
 
 const mapParticipant = (participant: ChatParticipantApi): OrganizationChatUser => ({
@@ -60,9 +60,9 @@ const mapParticipant = (participant: ChatParticipantApi): OrganizationChatUser =
     lastName: participant.lastName,
     departmentCode: participant.departmentCode || "",
     departmentName: participant.departmentCode || "",
-    organizationId: participant.operatorId === undefined || participant.operatorId === null
+    organizationId: participant.tenantId === undefined || participant.tenantId === null
         ? undefined
-        : String(identifierValue(participant.operatorId)),
+        : String(identifierValue(participant.tenantId)),
     role: participant.role,
     active: true,
     availability: "OFFLINE",

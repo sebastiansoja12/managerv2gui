@@ -1,0 +1,102 @@
+import React, {createContext, ReactNode, useContext, useEffect, useState} from "react";
+import {useAuthState} from "../../auth/AuthState";
+import TenantConfigurationService from "../../hooks/TenantConfigurationService";
+import {Feature} from "../Tenants/model/Tenant";
+
+export const CAPABILITIES_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+
+type CapabilityStatus = "loading" | "available" | "unavailable";
+
+type TenantCapabilitiesContextValue = {
+    returnsStatus: CapabilityStatus;
+    paymentsStatus?: CapabilityStatus;
+    features?: Feature[] | null;
+    featureStatus?: (feature: Feature) => CapabilityStatus;
+};
+
+type LoadedCapabilities = {
+    identity: string;
+    features: Feature[];
+    paymentsAvailable: boolean;
+};
+
+export const TenantCapabilitiesContext = createContext<TenantCapabilitiesContextValue>({
+    returnsStatus: "unavailable",
+    paymentsStatus: "unavailable",
+    features: null,
+    featureStatus: () => "unavailable",
+});
+
+export const isFeatureDisabled = (features: Feature[] | null | undefined, feature: Feature) => (
+    Array.isArray(features) && !features.includes(feature)
+);
+
+export const arePickupPointsDisabled = (features: Feature[] | null | undefined) => (
+    isFeatureDisabled(features, "PICKUP_POINTS") && isFeatureDisabled(features, "PARCEL_LOCKERS")
+);
+
+export const useTenantCapabilities = () => useContext(TenantCapabilitiesContext);
+
+export function TenantCapabilitiesProvider({children}: {children: ReactNode}) {
+    const {status, user} = useAuthState();
+    const identity = status === "authenticated" && user?.tenantId
+        ? `${user.tenantId.value}:${user.userId.value}` : "";
+    const [capabilities, setCapabilities] = useState<LoadedCapabilities | null>(null);
+
+    useEffect(() => {
+        if (!identity) {
+            return undefined;
+        }
+
+        let active = true;
+        let latestRequest = 0;
+        let lastRequestedAt = 0;
+        const loadCapabilities = () => {
+            const request = ++latestRequest;
+            lastRequestedAt = Date.now();
+            Promise.all([
+                TenantConfigurationService.getCurrent()
+                    .then((response) => response.data?.features ?? [])
+                    .catch((): Feature[] => []),
+                TenantConfigurationService.getCurrentShipmentConfiguration()
+                    .then((response) => response.data?.paymentConfiguration?.paymentsEnabled === true)
+                    .catch(() => false),
+            ]).then(([features, paymentsAvailable]) => {
+                if (active && request === latestRequest) {
+                    setCapabilities({identity, features, paymentsAvailable});
+                }
+            });
+        };
+        const refreshWhenStale = () => {
+            if (document.visibilityState === "visible"
+                && Date.now() - lastRequestedAt >= CAPABILITIES_REFRESH_INTERVAL_MS) {
+                loadCapabilities();
+            }
+        };
+        loadCapabilities();
+        window.addEventListener("focus", refreshWhenStale);
+        document.addEventListener("visibilitychange", refreshWhenStale);
+
+        return () => {
+            active = false;
+            window.removeEventListener("focus", refreshWhenStale);
+            document.removeEventListener("visibilitychange", refreshWhenStale);
+        };
+    }, [identity]);
+
+    const capabilityStatus = (available: (loaded: LoadedCapabilities) => boolean): CapabilityStatus => (
+        !identity ? "unavailable"
+            : !capabilities || capabilities.identity !== identity ? "loading"
+                : available(capabilities) ? "available" : "unavailable"
+    );
+    const featureStatus = (feature: Feature) => capabilityStatus((loaded) => loaded.features.includes(feature));
+    const returnsStatus = featureStatus("RETURN_SHIPMENTS");
+    const paymentsStatus = capabilityStatus((loaded) => loaded.paymentsAvailable);
+    const features = identity && capabilities?.identity === identity ? capabilities.features : null;
+
+    return (
+        <TenantCapabilitiesContext.Provider value={{returnsStatus, paymentsStatus, features, featureStatus}}>
+            {children}
+        </TenantCapabilitiesContext.Provider>
+    );
+}

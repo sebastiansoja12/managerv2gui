@@ -9,7 +9,7 @@ jest.mock("jsbarcode", () => jest.fn());
 
 jest.mock("../../hooks/ReturnRequestService", () => ({
     __esModule: true,
-    default: {getOperators: jest.fn(), requestCode: jest.fn(), confirm: jest.fn()},
+    default: {getTenants: jest.fn(), requestCode: jest.fn(), confirm: jest.fn()},
 }));
 
 const mockedService = ReturnRequestService as jest.Mocked<typeof ReturnRequestService>;
@@ -18,7 +18,7 @@ const renderPage = () => render(<MemoryRouter><ReturnRequestApplication/></Memor
 
 const fillDetails = async () => {
     await screen.findByRole("option", {name: "Fast Courier"});
-    fireEvent.change(screen.getByLabelText(new RegExp(pl.returnRequest.details.operator)), {target: {value: "7"}});
+    fireEvent.change(screen.getByLabelText(new RegExp(pl.returnRequest.details.tenant)), {target: {value: "7"}});
     fireEvent.change(screen.getByLabelText(new RegExp(pl.returnRequest.details.trackingNumber)), {target: {value: " TRK-1 "}});
     fireEvent.change(screen.getByLabelText(new RegExp(pl.returnRequest.details.email)), {target: {value: " anna@example.com "}});
     fireEvent.click(screen.getByRole("button", {name: pl.returnRequest.details.submit}));
@@ -27,9 +27,9 @@ const fillDetails = async () => {
 describe("ReturnRequestApplication", () => {
     beforeEach(() => {
         jest.clearAllMocks();
-        mockedService.getOperators.mockResolvedValue({
+        mockedService.getTenants.mockResolvedValue({
             status: 200,
-            data: [{operatorId: {value: 7}, name: "Fast Courier"}],
+            data: [{tenantId: {value: 7}, name: "Fast Courier"}],
         });
         mockedService.requestCode.mockResolvedValue({status: 202, data: {status: "ACCEPTED"}});
     });
@@ -40,7 +40,7 @@ describe("ReturnRequestApplication", () => {
 
         expect(await screen.findByText(pl.returnRequest.code.sent)).toBeInTheDocument();
         expect(mockedService.requestCode).toHaveBeenCalledWith({
-            operatorId: {value: 7},
+            tenantId: {value: 7},
             trackingNumber: {value: "TRK-1"},
             email: "anna@example.com",
         });
@@ -63,7 +63,7 @@ describe("ReturnRequestApplication", () => {
         expect(await screen.findByText("RT-123", {selector: ".return-request-token code"})).toBeInTheDocument();
         expect(screen.getByText("RET-9", {selector: ".return-request-tracking"})).toBeInTheDocument();
         expect(mockedService.confirm).toHaveBeenCalledWith({
-            operatorId: {value: 7},
+            tenantId: {value: 7},
             trackingNumber: {value: "TRK-1"},
             code: "123456",
             reasonCode: "NO_LONGER_NEEDED",

@@ -4,8 +4,8 @@ import {MemoryRouter} from "react-router-dom";
 import ShipmentService from "../../hooks/ShipmentService";
 import ShipmentCreate from "./ShipmentCreate";
 import pl from "../../i18n/translate";
-import {OperatorCapabilitiesContext} from "../AppShell/OperatorCapabilitiesContext";
-import {Feature} from "../Operators/model/Operator";
+import {TenantCapabilitiesContext} from "../AppShell/TenantCapabilitiesContext";
+import {Feature} from "../Tenants/model/Tenant";
 
 jest.mock("../../hooks/ShipmentService", () => ({
     __esModule: true,
@@ -18,9 +18,9 @@ jest.mock("../../hooks/PickupPointService", () => ({
 }));
 
 const renderWithFeatures = (features: Feature[]) => render(
-    <OperatorCapabilitiesContext.Provider value={{returnsStatus: "unavailable", paymentsStatus: "unavailable", features}}>
+    <TenantCapabilitiesContext.Provider value={{returnsStatus: "unavailable", paymentsStatus: "unavailable", features}}>
         <MemoryRouter><ShipmentCreate /></MemoryRouter>
-    </OperatorCapabilitiesContext.Provider>,
+    </TenantCapabilitiesContext.Provider>,
 );
 
 const optionsOf = (label: string) => {
@@ -35,7 +35,7 @@ beforeEach(() => {
     (ShipmentService.create as jest.Mock).mockReturnValue(new Promise(() => undefined));
 });
 
-describe("shipment create respects operator features", () => {
+describe("shipment create respects tenant features", () => {
     it("hides locker, pickup point, express and insurance options when they are disabled", () => {
         renderWithFeatures(["DOMESTIC_SHIPPING", "HOME_DELIVERY"]);
 

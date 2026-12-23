@@ -3,7 +3,7 @@
 ### Added
 - Public return request page where the client enters the tracking number, confirms the e-mailed code and prints a return label with a barcode.
 - Return assignment with an assignee picker and redesigned return details with status guidance, progress and links to the shipments.
-- Payments, invoices, manual invoice drafts, price list and customer billing views available only with operator payments.
+- Payments, invoices, manual invoice drafts, price list and customer billing views available only with tenant payments.
 - System variables and integration dead letters tabs in the platform system panel.
 - Shipment department route section with the previous, current and next department and an origin department contact.
 - Warehouse worker role in users, devices, announcements and the operational profile.
@@ -14,11 +14,12 @@
 - Playwright E2E suite with login, protected route redirect and authenticated shell tests.
 
 ### Changed
+- Renamed operator to tenant for the company using the system in screens, texts, routes (`/super-admin/tenants`) and the API contract; operator now means only the person using a device.
 - Cancelled and empty pallets are views of the pallet list, and the warehouse menu no longer repeats shipment screens.
 - User id 0 is shown as the system in returns, processes, deliveries, shipment details and the audit log.
 - Shipments are identified by tracking number instead of shipment id in shipment, delivery, incident and pallet views.
-- Shipment form options, pickup points and external tracking follow the operator feature list instead of shipping capability flags.
-- Acting department switching moved to the navbar and operator settings sections are saved from a shared draft bar.
+- Shipment form options, pickup points and external tracking follow the tenant feature list instead of shipping capability flags.
+- Acting department switching moved to the navbar and tenant settings sections are saved from a shared draft bar.
 - Renamed the Operator Control module to Internal Panel.
 
 ### Fixed
@@ -44,8 +45,8 @@
 - Courier configuration editor with tabs, policy locks, substitutes and history, a My settings page for couriers and a public set-password page for courier invitations.
 - Browser device activation with QR activation codes.
 - Audit log view.
-- Super-admin workspace for operator subscriptions, users, departments, couriers, devices, API keys, sessions, read-model rebuilds, data export and erasure, announcements, system status, maintenance mode, platform audit log and platform owner accounts.
-- Impersonation with operator consent and an impersonation banner.
+- Super-admin workspace for tenant subscriptions, users, departments, couriers, devices, API keys, sessions, read-model rebuilds, data export and erasure, announcements, system status, maintenance mode, platform audit log and platform owner accounts.
+- Impersonation with tenant consent and an impersonation banner.
 - Maintenance and inactive-subscription screens.
 - OpenCage geocoding provider and footer.
 - Analytics dashboard with department comparison, cost register and shipment forecast charts.
@@ -63,8 +64,8 @@
 - Restyled process details, global configuration, departments, home dashboard and navbar.
 - SUPPLIER users are restricted to the courier profile.
 - Reworked the delivery list and detail tiles with collapsible filters and removed the delivery operations toolbar.
-- Department select fields in users, couriers, returns, pickup points and operator dialogs use the shared DepartmentPicker.
-- Operator capabilities are refreshed every five minutes while the tab is visible.
+- Department select fields in users, couriers, returns, pickup points and tenant dialogs use the shared DepartmentPicker.
+- Tenant capabilities are refreshed every five minutes while the tab is visible.
 
 ### Fixed
 - Courier, vehicle, signature and incident identifiers are kept as exact strings so 63-bit ids are not corrupted.
@@ -87,8 +88,8 @@
 - Operational-profile routes, navigation entries and translations for pickup points and chat.
 - Theme provider and technical styles for the new maps, catalogs, return summaries, chat dock and status states.
 - Super admin application with standalone routing, login, layout and management panel.
-- Operator management models, API service, metrics, list, editor, capabilities and dialog flows.
-- Operator-aware authentication data in user profile and device requests.
+- Tenant management models, API service, metrics, list, editor, capabilities and dialog flows.
+- Tenant-aware authentication data in user profile and device requests.
 - Courier creation request, dialog and form styling.
 - Department creation request, dialog and form styling.
 - Shipment document download service with PDF label preview, download and print support.
@@ -96,7 +97,7 @@
 - Gateway HTTP client and shared application theme.
 - Geocoding model, service, panel and styles.
 - User management page with create/edit flows, roles, permissions, service and styles.
-- Operator/user translations in Polish, English and German.
+- Tenant/user translations in Polish, English and German.
 - Dangerous goods form, shipment client, create flow, details, list filters and translations.
 - Department identifiers and map coordinates for shipment views.
 - Leaflet map dependency and tile configuration.
@@ -111,7 +112,7 @@
 - Updated shipment detail loading so an unavailable optional return component does not block the rest of the shipment view.
 - Extended Polish, English and German translations for pickup points, shipment methods, chat and return processing.
 - Updated the application shell, tabs, navbar and home dashboard for the new operational modules.
-- Refactored global routing and operator editor.
+- Refactored global routing and tenant editor.
 - Reworked application shell, app routes, navbar, tab configuration and shared component setup.
 - Updated styles for app, couriers, departments, device pairing, global configuration, home dashboard, microservice status, processes, shipments, super admin and user profile views.
 - Updated common, software and super-admin HTTP clients.

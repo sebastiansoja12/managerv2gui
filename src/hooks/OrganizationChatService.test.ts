@@ -23,7 +23,7 @@ test("loads organization-wide chat participants from the chat API", async () => 
             lastName: "Testowy 2",
             departmentCode: "KRA-01",
             role: "USER",
-            operatorId: {value: 42},
+            tenantId: {value: 42},
         }],
     });
 

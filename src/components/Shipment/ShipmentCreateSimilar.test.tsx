@@ -3,7 +3,7 @@ import {fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {MemoryRouter, Route, Routes} from "react-router-dom";
 import DepartmentService from "../../hooks/DepartmentService";
 import DeliveryService from "../../hooks/DeliveryService";
-import OperatorConfigurationService from "../../hooks/OperatorConfigurationService";
+import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import PickupPointService from "../../hooks/PickupPointService";
 import ShipmentService from "../../hooks/ShipmentService";
 import ShipmentContentService from "../../hooks/ShipmentContentService";
@@ -20,7 +20,7 @@ jest.mock("../../hooks/DepartmentService", () => ({__esModule: true, default: {
 jest.mock("../../hooks/DeliveryService", () => ({__esModule: true, default: {
     getByTrackingNumber: jest.fn(),
 }}));
-jest.mock("../../hooks/OperatorConfigurationService", () => ({__esModule: true, default: {
+jest.mock("../../hooks/TenantConfigurationService", () => ({__esModule: true, default: {
     getCurrentShipmentConfiguration: jest.fn(),
 }}));
 jest.mock("../../hooks/PickupPointService", () => ({__esModule: true, default: {
@@ -66,7 +66,7 @@ it("copies all reusable shipment fields into the new create request", async () =
     (ShipmentService.create as jest.Mock).mockReturnValue(new Promise(() => undefined));
     (DepartmentService.getAll as jest.Mock).mockResolvedValue({data: []});
     (DeliveryService.getByTrackingNumber as jest.Mock).mockResolvedValue({data: delivery, status: 200});
-    (OperatorConfigurationService.getCurrentShipmentConfiguration as jest.Mock).mockResolvedValue({data: {}});
+    (TenantConfigurationService.getCurrentShipmentConfiguration as jest.Mock).mockResolvedValue({data: {}});
     (PickupPointService.getById as jest.Mock).mockResolvedValue({data: {code: "BER-001"}});
     (ShipmentContentService.listNotes as jest.Mock).mockResolvedValue({data: []});
     (ShipmentContentService.listDocuments as jest.Mock).mockResolvedValue({data: []});

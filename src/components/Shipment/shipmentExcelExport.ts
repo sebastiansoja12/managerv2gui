@@ -22,7 +22,7 @@ export const exportShipmentExcel = async (shipment: ShipmentDto) => {
         [pl.shipments.table.columns.deliveryDate, (shipment.shipmentStatus === "DELIVERY" && shipment.updatedAt) || pl.common.dash],
         [pl.shipments.table.columns.price, shipment.price
             ? `${shipment.price.amount} ${shipment.price.currency}` : pl.common.dash],
-        [pl.shipments.table.columns.user, shipment.operatorId?.value?.toString() || pl.shipments.table.unassigned],
+        [pl.shipments.table.columns.user, shipment.tenantId?.value?.toString() || pl.shipments.table.unassigned],
         [pl.shipments.table.columns.status, pl.shipments.status[shipment.shipmentStatus]],
         [pl.shipments.table.columns.relatedShipment, shipment.shipmentRelatedId?.value || pl.common.dash],
         [pl.shipments.table.columns.pallet, shipment.palletTrackingNumber?.value || pl.common.dash],

@@ -50,7 +50,7 @@ import pl from "../../i18n/translate";
 import {Language, translations} from "../../i18n";
 import {clearStoredTabs} from "../AppShell/tabStorage";
 import {AppTheme, useAppTheme} from "../../theme/ThemeProvider";
-import {arePickupPointsDisabled, useOperatorCapabilities} from "../AppShell/OperatorCapabilitiesContext";
+import {arePickupPointsDisabled, useTenantCapabilities} from "../AppShell/TenantCapabilitiesContext";
 import PalletCreateDialog from "../Pallets/PalletCreateDialog";
 import HomeModuleTiles from "../Home/HomeModuleTiles";
 import {emitOnboardingEvent} from "../Onboarding/onboardingEvents";
@@ -191,7 +191,7 @@ function Navbar({
     const islandRef = React.useRef<HTMLDivElement>(null);
     const expansionRef = React.useRef<HTMLDivElement>(null);
     const {user} = useAuthState();
-    const {returnsStatus, paymentsStatus = "unavailable", features} = useOperatorCapabilities();
+    const {returnsStatus, paymentsStatus = "unavailable", features} = useTenantCapabilities();
     const {theme, setTheme} = useAppTheme();
 
     const environment = getAppEnvironment();

@@ -1,21 +1,21 @@
 import React from "react";
-import OperatorConfigurationService from "../../hooks/OperatorConfigurationService";
+import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import pl from "../../i18n/translate";
-import {defaultSortingConfiguration, SortingConfigurationApi} from "./model/OperatorSettingsConfiguration";
-import OperatorSettingsPanel, {OperatorSettingGroup} from "./OperatorSettingsPanel";
+import {defaultSortingConfiguration, SortingConfigurationApi} from "./model/TenantSettingsConfiguration";
+import TenantSettingsPanel, {TenantSettingGroup} from "./TenantSettingsPanel";
 
 const loadSortingConfiguration = async () => (
-    await OperatorConfigurationService.getCurrentSortingConfiguration()
+    await TenantConfigurationService.getCurrentSortingConfiguration()
 ).data;
 
 const saveSortingConfiguration = async (configuration: SortingConfigurationApi) => (
-    await OperatorConfigurationService.updateCurrentSortingConfiguration(configuration)
+    await TenantConfigurationService.updateCurrentSortingConfiguration(configuration)
 ).data;
 
 function SortingConfigurationPanel() {
     const labels = pl.globalConfiguration.sortingConfiguration;
-    const units = pl.globalConfiguration.operatorSettings.units;
-    const groups: OperatorSettingGroup[] = [
+    const units = pl.globalConfiguration.tenantSettings.units;
+    const groups: TenantSettingGroup[] = [
         {
             key: "requiredScans",
             fields: [
@@ -43,7 +43,7 @@ function SortingConfigurationPanel() {
     ];
 
     return (
-        <OperatorSettingsPanel<SortingConfigurationApi>
+        <TenantSettingsPanel<SortingConfigurationApi>
             defaults={defaultSortingConfiguration}
             groups={groups}
             labels={labels}

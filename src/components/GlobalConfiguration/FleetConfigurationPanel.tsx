@@ -1,19 +1,19 @@
 import React from "react";
-import OperatorConfigurationService from "../../hooks/OperatorConfigurationService";
+import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import pl from "../../i18n/translate";
-import {defaultFleetConfiguration, FleetConfigurationApi} from "./model/OperatorSettingsConfiguration";
-import OperatorSettingsPanel, {OperatorSettingGroup} from "./OperatorSettingsPanel";
+import {defaultFleetConfiguration, FleetConfigurationApi} from "./model/TenantSettingsConfiguration";
+import TenantSettingsPanel, {TenantSettingGroup} from "./TenantSettingsPanel";
 
-const loadFleetConfiguration = async () => (await OperatorConfigurationService.getCurrentFleetConfiguration()).data;
+const loadFleetConfiguration = async () => (await TenantConfigurationService.getCurrentFleetConfiguration()).data;
 
 const saveFleetConfiguration = async (configuration: FleetConfigurationApi) => (
-    await OperatorConfigurationService.updateCurrentFleetConfiguration(configuration)
+    await TenantConfigurationService.updateCurrentFleetConfiguration(configuration)
 ).data;
 
 function FleetConfigurationPanel() {
     const labels = pl.globalConfiguration.fleetConfiguration;
-    const units = pl.globalConfiguration.operatorSettings.units;
-    const groups: OperatorSettingGroup[] = [
+    const units = pl.globalConfiguration.tenantSettings.units;
+    const groups: TenantSettingGroup[] = [
         {
             key: "vehicles",
             fields: [
@@ -39,7 +39,7 @@ function FleetConfigurationPanel() {
     ];
 
     return (
-        <OperatorSettingsPanel<FleetConfigurationApi>
+        <TenantSettingsPanel<FleetConfigurationApi>
             defaults={defaultFleetConfiguration}
             groups={groups}
             labels={labels}

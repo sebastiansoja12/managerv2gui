@@ -140,8 +140,8 @@ function CourierConfigurationPolicyPanel() {
                                 </header>
                                 <ul className="courier-policy-rows">
                                     {settings.map((setting) => {
-                                        const operatorRequired = policy?.operatorRequiredSettings.includes(setting) ?? false;
-                                        const mode = operatorRequired ? "ENFORCED_ON" : toCourierPolicyMode(enforcedSettings[setting]);
+                                        const tenantRequired = policy?.tenantRequiredSettings.includes(setting) ?? false;
+                                        const mode = tenantRequired ? "ENFORCED_ON" : toCourierPolicyMode(enforcedSettings[setting]);
                                         const fieldError = fieldErrors[setting];
                                         return (
                                             <li className={`courier-policy-row${mode === "SUPPLIER" ? "" : " is-enforced"}`} key={setting}>
@@ -150,9 +150,9 @@ function CourierConfigurationPolicyPanel() {
                                                     <span className="courier-policy-row-description">
                                                         {translation.settings[setting].description}
                                                     </span>
-                                                    {operatorRequired ? (
-                                                        <span className="courier-policy-row-operator">
-                                                            {translation.policy.operatorRequired}
+                                                    {tenantRequired ? (
+                                                        <span className="courier-policy-row-tenant">
+                                                            {translation.policy.tenantRequired}
                                                         </span>
                                                     ) : null}
                                                     {fieldError ? (
@@ -167,7 +167,7 @@ function CourierConfigurationPolicyPanel() {
                                                         <label className={`courier-policy-segment courier-policy-segment-${option.toLowerCase()}`}
                                                                key={option} title={translation.policy.modes[option]}>
                                                             <input type="radio" name={`courier-policy-${setting}`} value={option}
-                                                                   checked={mode === option} disabled={saving || operatorRequired}
+                                                                   checked={mode === option} disabled={saving || tenantRequired}
                                                                    aria-label={translation.policy.modes[option]}
                                                                    onChange={() => changeMode(setting, option)} />
                                                             <span>{translation.policy.modesShort[option]}</span>

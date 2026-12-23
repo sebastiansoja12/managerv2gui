@@ -1,7 +1,7 @@
 import React from "react";
 import {fireEvent, render, screen, waitFor} from "@testing-library/react";
 import departmentService from "../../hooks/DepartmentService";
-import OperatorConfigurationService from "../../hooks/OperatorConfigurationService";
+import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import DepartmentLoadService from "../../hooks/DepartmentLoadService";
 import UserManagementService from "../../hooks/UserManagementService";
 import pl from "../../i18n/translate";
@@ -26,7 +26,7 @@ jest.mock("../../hooks/DepartmentLoadService", () => ({
     __esModule: true,
     default: {getAll: jest.fn()},
 }));
-jest.mock("../../hooks/OperatorConfigurationService", () => ({
+jest.mock("../../hooks/TenantConfigurationService", () => ({
     __esModule: true,
     default: {getCurrentDepartmentConfiguration: jest.fn(), getDepartmentConfiguration: jest.fn()},
 }));
@@ -42,7 +42,7 @@ jest.mock("./DeliveryAreasMap", () => ({
 
 const departments = departmentService as jest.Mocked<typeof departmentService>;
 const usersService = UserManagementService as jest.Mocked<typeof UserManagementService>;
-const configurationService = OperatorConfigurationService as jest.Mocked<typeof OperatorConfigurationService>;
+const configurationService = TenantConfigurationService as jest.Mocked<typeof TenantConfigurationService>;
 const loadService = DepartmentLoadService as jest.Mocked<typeof DepartmentLoadService>;
 const departmentConfiguration = {
     autoAssignDeliveryAreas: false, autoConnectDepartments: false,

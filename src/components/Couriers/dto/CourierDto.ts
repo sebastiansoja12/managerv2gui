@@ -44,7 +44,7 @@ export interface DeliveryAreaDto {
 
 export interface UserIdDto {
     value: string;
-    operatorId?: number | null;
+    tenantId?: number | null;
 }
 
 export interface CourierDto {

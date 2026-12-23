@@ -20,8 +20,8 @@ E2E_BASE_URL=http://192.168.1.11:3000 npx playwright test --project=public
 `E2E_BASE_URL` musi być tym samym hostem co `REACT_APP_SERVER_URL` GUI (cookies sesji i CSRF mają `SameSite`,
 więc `localhost:3000` → `192.168.1.11:8080` kończy się 403 na `/auth/login`).
 
-Testy zalogowane używają użytkowników z `managerv2/E2E/src/test/resources/sql/base/two-operators-seed.sql`
-(operatorzy A i B, hasło `E2e-Mcp-Password-1`). Inne konto: `E2E_ADMIN_USERNAME`, `E2E_ADMIN_PASSWORD`.
+Testy zalogowane używają użytkowników z `managerv2/E2E/src/test/resources/sql/base/two-tenants-seed.sql`
+(tenanci A i B, hasło `E2e-Mcp-Password-1`). Inne konto: `E2E_ADMIN_USERNAME`, `E2E_ADMIN_PASSWORD`.
 
 ```bash
 E2E_BASE_URL=http://192.168.1.11:3000 npx playwright test

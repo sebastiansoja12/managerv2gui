@@ -1,6 +1,6 @@
 const normalizedRole = (role?: string | null) => (role || "").toUpperCase();
 
-export const canEditOperatorConfiguration = (role?: string | null) => normalizedRole(role) === "SUPERADMIN";
+export const canEditTenantConfiguration = (role?: string | null) => normalizedRole(role) === "SUPERADMIN";
 
 export const canEditDepartmentConfiguration = (role?: string | null) => (
     ["ADMIN", "SUPERADMIN"].includes(normalizedRole(role))
@@ -8,7 +8,7 @@ export const canEditDepartmentConfiguration = (role?: string | null) => (
 
 export const canManageCourierConfiguration = canEditDepartmentConfiguration;
 
-export const canActOnBehalfOfAnyDepartment = canEditOperatorConfiguration;
+export const canActOnBehalfOfAnyDepartment = canEditTenantConfiguration;
 
 export const canManageBilling = (role?: string | null) => (
     ["MANAGER", "ADMIN", "SUPERADMIN"].includes(normalizedRole(role))

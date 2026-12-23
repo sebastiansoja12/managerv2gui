@@ -8,7 +8,7 @@ jest.mock("../../auth/AuthSession", () => ({initializeAuthSession: jest.fn()}));
 jest.mock("../../auth/AuthState", () => ({
     useAuthState: () => ({status: "authenticated", user: {role: "ADMIN", username: "admin", userId: {value: 1}}}),
 }));
-jest.mock("./OperatorCapabilitiesContext", () => ({useOperatorCapabilities: () => ({returnsStatus: "available"})}));
+jest.mock("./TenantCapabilitiesContext", () => ({useTenantCapabilities: () => ({returnsStatus: "available"})}));
 jest.mock("../Announcements/AnnouncementBanner", () => () => null);
 jest.mock("../Impersonation/ImpersonationBanner", () => () => null);
 jest.mock("../Impersonation/ImpersonationConsentBanner", () => () => null);

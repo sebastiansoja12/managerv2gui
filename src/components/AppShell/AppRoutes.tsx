@@ -53,7 +53,7 @@ import {isPathAllowedForRole} from "../../config/roleAccess";
 import {useAuthState} from "../../auth/AuthState";
 import pl from "../../i18n/translate";
 import {AppTabDefinition} from "./types";
-import {arePickupPointsDisabled, useOperatorCapabilities} from "./OperatorCapabilitiesContext";
+import {arePickupPointsDisabled, useTenantCapabilities} from "./TenantCapabilitiesContext";
 
 type AppRoutesProps = {
     onOpenTab?: (tab: AppTabDefinition) => void;
@@ -62,7 +62,7 @@ type AppRoutesProps = {
 };
 
 function AppRoutes({onOpenTab, operationalProfile = "warehouse", location}: AppRoutesProps) {
-    const {returnsStatus, paymentsStatus = "unavailable", features} = useOperatorCapabilities();
+    const {returnsStatus, paymentsStatus = "unavailable", features} = useTenantCapabilities();
     const {user} = useAuthState();
     const guarded = (path: string, element: React.ReactElement) => (
         isPathAllowedForProfile(path, operationalProfile) && isPathAllowedForRole(path, user?.role)

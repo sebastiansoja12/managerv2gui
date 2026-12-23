@@ -70,9 +70,9 @@ The same screens in three of the available themes. Click a thumbnail or a theme 
 | Pickup points | Pickup point and locker catalog on a map | [Light](docs/screenshots/en/light/pickup-points.png) | [Graphite](docs/screenshots/en/graphite/pickup-points.png) | [Warehouse](docs/screenshots/en/warehouse/pickup-points.png) |
 | Processes | Microservice process log with status | [Light](docs/screenshots/en/light/processes.png) | [Graphite](docs/screenshots/en/graphite/processes.png) | [Warehouse](docs/screenshots/en/warehouse/processes.png) |
 | Chat | Organization chat with employee directory | [Light](docs/screenshots/en/light/chat.png) | [Graphite](docs/screenshots/en/graphite/chat.png) | [Warehouse](docs/screenshots/en/warehouse/chat.png) |
-| Global configuration | Operator-wide settings by section | [Light](docs/screenshots/en/light/global-configuration.png) | [Graphite](docs/screenshots/en/graphite/global-configuration.png) | [Warehouse](docs/screenshots/en/warehouse/global-configuration.png) |
+| Global configuration | Tenant-wide settings by section | [Light](docs/screenshots/en/light/global-configuration.png) | [Graphite](docs/screenshots/en/graphite/global-configuration.png) | [Warehouse](docs/screenshots/en/warehouse/global-configuration.png) |
 | Couriers | Courier list with license, certificate and vehicle status | [Light](docs/screenshots/en/light/couriers.png) | [Graphite](docs/screenshots/en/graphite/couriers.png) | [Warehouse](docs/screenshots/en/warehouse/couriers.png) |
-| Users | Operator users with login, e-mail, department and role | [Light](docs/screenshots/en/light/users.png) | [Graphite](docs/screenshots/en/graphite/users.png) | [Warehouse](docs/screenshots/en/warehouse/users.png) |
+| Users | Tenant users with login, e-mail, department and role | [Light](docs/screenshots/en/light/users.png) | [Graphite](docs/screenshots/en/graphite/users.png) | [Warehouse](docs/screenshots/en/warehouse/users.png) |
 | Incidents | Shipment incidents with severity, status and owner | [Light](docs/screenshots/en/light/incidents.png) | [Graphite](docs/screenshots/en/graphite/incidents.png) | [Warehouse](docs/screenshots/en/warehouse/incidents.png) |
 | Analytics | Organization revenue, costs, result and forecast | [Light](docs/screenshots/en/light/analytics.png) | [Graphite](docs/screenshots/en/graphite/analytics.png) | [Warehouse](docs/screenshots/en/warehouse/analytics.png) |
 
@@ -184,8 +184,8 @@ The same screens in three of the available themes. Click a thumbnail or a theme 
 - Global configuration, geocoding configuration and integration configuration panels.
 - Microservice status page.
 - User profile page.
-- Internal Panel: the platform owner's application with its own login and operator management.
-- Operator subscription plans (`MINI`, `BASIC`, `ENTERPRISE`) managed in the Internal Panel operator workspace; operators
+- Internal Panel: the platform owner's application with its own login and tenant management.
+- Tenant subscription plans (`MINI`, `BASIC`, `ENTERPRISE`) managed in the Internal Panel tenant workspace; tenants
   without a plan or with an expired or not yet started plan see a screen asking them to contact support.
 - Pallet list, details, documents, carrier assignment, shipment scanning and a pallet unload scanning view.
 - Incident list, details, report and resolve dialogs (including repackaging) with statistics, filters and assignment.
@@ -200,13 +200,13 @@ Some routes are placeholders for planned modules: vehicles, suppliers, deals, bi
 
 ## Internal Panel
 
-The Internal Panel (`/super-admin`) is the platform owner's application with its own login. It manages operators
+The Internal Panel (`/super-admin`) is the platform owner's application with its own login. It manages tenants
 (details, users, departments, couriers, features and limits, settings, payments, plan, access, devices, read models
-and GDPR), shows the feature matrix of all operators together with system status, maintenance mode, system variables
-and failed events, and holds the panel accounts, the platform audit log and announcements for operators.
+and GDPR), shows the feature matrix of all tenants together with system status, maintenance mode, system variables
+and failed events, and holds the panel accounts, the platform audit log and announcements for tenants.
 
 <p>
-  <a href="docs/screenshots/en/internal-panel/operators.png"><img src="docs/screenshots/en/internal-panel/operators.png" alt="Internal Panel – operators" width="49%"></a>
+  <a href="docs/screenshots/en/internal-panel/tenants.png"><img src="docs/screenshots/en/internal-panel/tenants.png" alt="Internal Panel – tenants" width="49%"></a>
   <a href="docs/screenshots/en/internal-panel/features.png"><img src="docs/screenshots/en/internal-panel/features.png" alt="Internal Panel – feature matrix" width="49%"></a>
   <a href="docs/screenshots/en/internal-panel/accounts.png"><img src="docs/screenshots/en/internal-panel/accounts.png" alt="Internal Panel – panel accounts" width="49%"></a>
   <a href="docs/screenshots/en/internal-panel/audit.png"><img src="docs/screenshots/en/internal-panel/audit.png" alt="Internal Panel – audit log" width="49%"></a>
@@ -214,26 +214,26 @@ and failed events, and holds the panel accounts, the platform audit log and anno
 
 ## Impersonation Mode
 
-A platform owner can work in an operator application on behalf of its superadministrator, but only with the
-operator's consent:
+A platform owner can work in a tenant application on behalf of its superadministrator, but only with the
+tenant's consent:
 
-- In the Internal Panel operator workspace, **Enter as operator** opens a dialog where the platform owner sends a consent
-  request with an optional reason visible to the operator. The dialog refreshes the request status every five seconds.
-- The operator's superadministrators see the request in a bar at the top of the application and in the navbar
+- In the Internal Panel tenant workspace, **Enter as tenant** opens a dialog where the platform owner sends a consent
+  request with an optional reason visible to the tenant. The dialog refreshes the request status every five seconds.
+- The tenant's superadministrators see the request in a bar at the top of the application and in the navbar
   notifications. They choose the access duration (30 minutes to 8 hours) and approve or reject it, and they can revoke
   active access later. The list updates live over WebSocket.
-- After approval, **Enter application** opens the operator application in a new tab with the full permissions of its
+- After approval, **Enter application** opens the tenant application in a new tab with the full permissions of its
   superadministrator. The session lasts at most 30 minutes and ends earlier when access expires or is revoked.
-- During the session an **Impersonation mode** banner shows who is working on the operator's behalf. **End session**
-  signs out and returns to the Internal Panel operator list. The maintenance screen is not shown during impersonation.
+- During the session an **Impersonation mode** banner shows who is working on the tenant's behalf. **End session**
+  signs out and returns to the Internal Panel tenant list. The maintenance screen is not shown during impersonation.
 - Every change made during impersonation is written to the platform audit log.
 
 <p>
   <a href="docs/screenshots/en/internal-panel/impersonation-consent.png"><img src="docs/screenshots/en/internal-panel/impersonation-consent.png" alt="Impersonation – consent request" width="49%"></a>
-  <a href="docs/screenshots/en/internal-panel/impersonation-session.png"><img src="docs/screenshots/en/internal-panel/impersonation-session.png" alt="Impersonation – operator application with the impersonation banner" width="49%"></a>
+  <a href="docs/screenshots/en/internal-panel/impersonation-session.png"><img src="docs/screenshots/en/internal-panel/impersonation-session.png" alt="Impersonation – tenant application with the impersonation banner" width="49%"></a>
 </p>
 
-It uses the backend endpoints `/operators/{operatorId}/impersonation-consents`, `/platform/auth/impersonations`,
+It uses the backend endpoints `/tenants/{tenantId}/impersonation-consents`, `/platform/auth/impersonations`,
 `/impersonation-consents` and `/auth/me/impersonation`.
 
 ## Project Structure

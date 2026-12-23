@@ -2,7 +2,7 @@ import React from "react";
 import {Navigate, Route, Routes} from "react-router-dom";
 import {initializePlatformOwnerSession, usePlatformOwnerSession} from "./auth/PlatformOwnerSession";
 import SuperAdminLogin from "./auth/SuperAdminLogin";
-import SuperAdminOperatorsPage from "./operators/SuperAdminOperatorsPage";
+import SuperAdminTenantsPage from "./tenants/SuperAdminTenantsPage";
 import "./styles/super-admin.css";
 
 function SuperAdminApplication() {
@@ -21,10 +21,10 @@ function SuperAdminApplication() {
         <Routes>
             <Route path="login" element={<SuperAdminLogin/>}/>
             <Route
-                path="operators"
-                element={authenticated ? <SuperAdminOperatorsPage/> : <Navigate to="/super-admin/login" replace/>}
+                path="tenants"
+                element={authenticated ? <SuperAdminTenantsPage/> : <Navigate to="/super-admin/login" replace/>}
             />
-            <Route path="*" element={<Navigate to={authenticated ? "/super-admin/operators" : "/super-admin/login"} replace/>}/>
+            <Route path="*" element={<Navigate to={authenticated ? "/super-admin/tenants" : "/super-admin/login"} replace/>}/>
         </Routes>
     );
 }

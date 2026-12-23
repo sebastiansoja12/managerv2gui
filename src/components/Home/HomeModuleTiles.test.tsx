@@ -2,7 +2,7 @@ import React from "react";
 import {fireEvent, render, screen} from "@testing-library/react";
 import {MemoryRouter} from "react-router-dom";
 import pl from "../../i18n/translate";
-import {OperatorCapabilitiesContext} from "../AppShell/OperatorCapabilitiesContext";
+import {TenantCapabilitiesContext} from "../AppShell/TenantCapabilitiesContext";
 import HomeModuleTiles from "./HomeModuleTiles";
 
 test("opens the module menu on demand from the navbar button and closes it again", () => {
@@ -46,13 +46,13 @@ test("opens a tile as a tab and closes the menu", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "false");
 });
 
-test("hides returns when the operator has no return capability", () => {
+test("hides returns when the tenant has no return capability", () => {
     render(
-        <OperatorCapabilitiesContext.Provider value={{returnsStatus: "unavailable"}}>
+        <TenantCapabilitiesContext.Provider value={{returnsStatus: "unavailable"}}>
             <MemoryRouter>
                 <HomeModuleTiles operationalProfile="warehouse" />
             </MemoryRouter>
-        </OperatorCapabilitiesContext.Provider>,
+        </TenantCapabilitiesContext.Provider>,
     );
 
     fireEvent.click(screen.getByRole("button", {name: pl.home.dashboard.quickLinks.open}));

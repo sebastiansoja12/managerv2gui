@@ -7,7 +7,7 @@ describe("PlatformAnnouncement helpers", () => {
         expect(request.message).toBe("Informacja");
         expect(request.validFrom).toBeNull();
         expect(request.validTo).toBeNull();
-        expect(request.targetOperatorIds).toEqual([]);
+        expect(request.targetTenantIds).toEqual([]);
     });
 
     test("round-trips validity dates through the editor format", () => {
@@ -18,13 +18,13 @@ describe("PlatformAnnouncement helpers", () => {
             status: "SCHEDULED",
             validFrom: "2026-10-17T20:00:00.000Z",
             validTo: null,
-            targetOperatorIds: [20],
+            targetTenantIds: [20],
             targetRoles: ["ADMIN"],
         });
 
         expect(draft.validFrom).toBe(toDateTimeLocal("2026-10-17T20:00:00.000Z"));
         expect(draftToRequest(draft).validFrom).toBe("2026-10-17T20:00:00.000Z");
-        expect(draft.targetOperatorIds).toEqual([20]);
+        expect(draft.targetTenantIds).toEqual([20]);
     });
 
     test("detects end before start", () => {

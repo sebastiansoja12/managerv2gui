@@ -26,25 +26,25 @@
     outline-offset: 2px;
 }
 
-.operator-plan-panel {
+.tenant-plan-panel {
     margin-top: 14px;
 }
 
-.operator-plan-message {
+.tenant-plan-message {
     color: var(--muted-foreground);
     font-size: 0.85rem;
     margin: 0;
     padding: 0 16px 16px;
 }
 
-.operator-plan-status-active {
+.tenant-plan-status-active {
     color: var(--success);
 }
 
-.operator-plan-status-expired {
+.tenant-plan-status-expired {
     color: var(--danger);
 }
 
-.operator-plan-status-not_started {
+.tenant-plan-status-not_started {
     color: color-mix(in srgb, var(--warning) 70%, var(--foreground));
 }

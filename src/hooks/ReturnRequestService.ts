@@ -5,14 +5,14 @@ import {
     ReturnRequestAccepted,
     ReturnRequestCodeRequest,
     ReturnRequestConfirmation,
-    ReturnRequestOperator,
+    ReturnRequestTenant,
 } from "../components/ReturnRequest/dto/ReturnRequest";
 
 const client = new BackendClient(http);
 
 const basePath = "/public/return-requests";
 
-const getOperators = () => client.get<ReturnRequestOperator[]>(`${basePath}/operators`);
+const getTenants = () => client.get<ReturnRequestTenant[]>(`${basePath}/tenants`);
 
 const requestCode = (request: ReturnRequestCodeRequest) => (
     client.post<ReturnRequestCodeRequest, ReturnRequestAccepted>(`${basePath}/codes`, request)
@@ -23,7 +23,7 @@ const confirm = (request: ReturnRequestConfirmation) => (
 );
 
 const ReturnRequestService = {
-    getOperators,
+    getTenants,
     requestCode,
     confirm,
 };

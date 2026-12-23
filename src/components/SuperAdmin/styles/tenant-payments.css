@@ -1,0 +1,13 @@
+.super-admin-tenant-payments {
+    display: grid;
+    gap: 1rem;
+}
+
+.super-admin-tenant-payments-toggle {
+    align-items: center;
+    cursor: pointer;
+    display: inline-flex;
+    font-weight: 600;
+    gap: 0.75rem;
+    justify-self: start;
+}

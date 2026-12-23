@@ -71,9 +71,9 @@ Te same ekrany w trzech z dostępnych motywów. Kliknij miniaturę lub nazwę mo
 | Punkty odbioru | Katalog punktów odbioru i paczkomatów na mapie | [Jasny](docs/screenshots/pl/light/pickup-points.png) | [Grafitowy](docs/screenshots/pl/graphite/pickup-points.png) | [Magazyn](docs/screenshots/pl/warehouse/pickup-points.png) |
 | Procesy | Log procesów mikroserwisów ze statusem | [Jasny](docs/screenshots/pl/light/processes.png) | [Grafitowy](docs/screenshots/pl/graphite/processes.png) | [Magazyn](docs/screenshots/pl/warehouse/processes.png) |
 | Czat | Czat organizacji z katalogiem pracowników | [Jasny](docs/screenshots/pl/light/chat.png) | [Grafitowy](docs/screenshots/pl/graphite/chat.png) | [Magazyn](docs/screenshots/pl/warehouse/chat.png) |
-| Konfiguracja globalna | Ustawienia operatora w podziale na sekcje | [Jasny](docs/screenshots/pl/light/global-configuration.png) | [Grafitowy](docs/screenshots/pl/graphite/global-configuration.png) | [Magazyn](docs/screenshots/pl/warehouse/global-configuration.png) |
+| Konfiguracja globalna | Ustawienia tenanta w podziale na sekcje | [Jasny](docs/screenshots/pl/light/global-configuration.png) | [Grafitowy](docs/screenshots/pl/graphite/global-configuration.png) | [Magazyn](docs/screenshots/pl/warehouse/global-configuration.png) |
 | Kurierzy | Lista kurierów ze statusem prawa jazdy, certyfikatów i pojazdu | [Jasny](docs/screenshots/pl/light/couriers.png) | [Grafitowy](docs/screenshots/pl/graphite/couriers.png) | [Magazyn](docs/screenshots/pl/warehouse/couriers.png) |
-| Użytkownicy | Użytkownicy operatora z loginem, e-mailem, oddziałem i rolą | [Jasny](docs/screenshots/pl/light/users.png) | [Grafitowy](docs/screenshots/pl/graphite/users.png) | [Magazyn](docs/screenshots/pl/warehouse/users.png) |
+| Użytkownicy | Użytkownicy tenanta z loginem, e-mailem, oddziałem i rolą | [Jasny](docs/screenshots/pl/light/users.png) | [Grafitowy](docs/screenshots/pl/graphite/users.png) | [Magazyn](docs/screenshots/pl/warehouse/users.png) |
 | Incydenty | Incydenty przesyłek z wagą, stanem i osobą odpowiedzialną | [Jasny](docs/screenshots/pl/light/incidents.png) | [Grafitowy](docs/screenshots/pl/graphite/incidents.png) | [Magazyn](docs/screenshots/pl/warehouse/incidents.png) |
 | Analityka | Przychód, koszty, wynik i prognoza organizacji | [Jasny](docs/screenshots/pl/light/analytics.png) | [Grafitowy](docs/screenshots/pl/graphite/analytics.png) | [Magazyn](docs/screenshots/pl/warehouse/analytics.png) |
 
@@ -185,8 +185,8 @@ Te same ekrany w trzech z dostępnych motywów. Kliknij miniaturę lub nazwę mo
 - Panele konfiguracji globalnej, geokodowania i integracji.
 - Strona statusu mikroserwisów.
 - Strona profilu użytkownika.
-- Internal Panel: aplikacja właściciela platformy z osobnym logowaniem i zarządzaniem operatorami.
-- Plany subskrypcji operatorów (`MINI`, `BASIC`, `ENTERPRISE`) zarządzane w obszarze operatora w Internal Panel; operatorzy
+- Internal Panel: aplikacja właściciela platformy z osobnym logowaniem i zarządzaniem tenantami.
+- Plany subskrypcji tenantów (`MINI`, `BASIC`, `ENTERPRISE`) zarządzane w obszarze tenanta w Internal Panel; tenanci
   bez planu albo z planem wygasłym lub jeszcze nierozpoczętym widzą ekran z prośbą o kontakt z pomocą techniczną.
 - Lista palet, szczegóły, dokumenty, przypisanie przewoźnika, skanowanie przesyłek i widok skanowania przy rozładunku palet.
 - Lista incydentów, szczegóły, okna zgłaszania i rozwiązywania (także przepakowanie) ze statystykami, filtrami i przypisaniem.
@@ -202,13 +202,13 @@ dostawcy, umowy, rozliczenia i pomoc.
 ## Internal Panel
 
 Internal Panel (`/super-admin`) to aplikacja właściciela platformy z osobnym logowaniem. Służy do zarządzania
-operatorami (dane, użytkownicy, oddziały, kurierzy, funkcje i limity, ustawienia, płatności, plan, dostęp, urządzenia,
-read modele i RODO), pokazuje macierz funkcji wszystkich operatorów wraz ze statusem systemu, trybem serwisowym,
+tenantami (dane, użytkownicy, oddziały, kurierzy, funkcje i limity, ustawienia, płatności, plan, dostęp, urządzenia,
+read modele i RODO), pokazuje macierz funkcji wszystkich tenantów wraz ze statusem systemu, trybem serwisowym,
 zmiennymi systemowymi i nieudanymi zdarzeniami oraz zawiera konta panelu, dziennik audytu platformy i ogłoszenia
-dla operatorów.
+dla tenantów.
 
 <p>
-  <a href="docs/screenshots/pl/internal-panel/operators.png"><img src="docs/screenshots/pl/internal-panel/operators.png" alt="Internal Panel – operatorzy" width="49%"></a>
+  <a href="docs/screenshots/pl/internal-panel/tenants.png"><img src="docs/screenshots/pl/internal-panel/tenants.png" alt="Internal Panel – tenanci" width="49%"></a>
   <a href="docs/screenshots/pl/internal-panel/features.png"><img src="docs/screenshots/pl/internal-panel/features.png" alt="Internal Panel – macierz funkcji" width="49%"></a>
   <a href="docs/screenshots/pl/internal-panel/accounts.png"><img src="docs/screenshots/pl/internal-panel/accounts.png" alt="Internal Panel – konta panelu" width="49%"></a>
   <a href="docs/screenshots/pl/internal-panel/audit.png"><img src="docs/screenshots/pl/internal-panel/audit.png" alt="Internal Panel – dziennik audytu" width="49%"></a>
@@ -216,27 +216,27 @@ dla operatorów.
 
 ## Tryb impersonacji
 
-Właściciel platformy może pracować w aplikacji operatora w imieniu jego superadministratora, ale tylko za zgodą
-operatora:
+Właściciel platformy może pracować w aplikacji tenanta w imieniu jego superadministratora, ale tylko za zgodą
+tenanta:
 
-- W obszarze operatora w Internal Panel przycisk **Tryb impersonacji** otwiera okno, w którym właściciel
-  platformy wysyła prośbę o zgodę z opcjonalnym powodem widocznym dla operatora. Okno odświeża status prośby co pięć
+- W obszarze tenanta w Internal Panel przycisk **Tryb impersonacji** otwiera okno, w którym właściciel
+  platformy wysyła prośbę o zgodę z opcjonalnym powodem widocznym dla tenanta. Okno odświeża status prośby co pięć
   sekund.
-- Superadministratorzy operatora widzą prośbę na pasku u góry aplikacji i w powiadomieniach w nawigacji. Wybierają
+- Superadministratorzy tenanta widzą prośbę na pasku u góry aplikacji i w powiadomieniach w nawigacji. Wybierają
   czas dostępu (od 30 minut do 8 godzin) i zatwierdzają lub odrzucają prośbę, a aktywny dostęp mogą później cofnąć.
   Lista aktualizuje się na bieżąco przez WebSocket.
-- Po zatwierdzeniu **Wejdź do aplikacji** otwiera aplikację operatora w nowej karcie z pełnymi uprawnieniami jego
+- Po zatwierdzeniu **Wejdź do aplikacji** otwiera aplikację tenanta w nowej karcie z pełnymi uprawnieniami jego
   superadministratora. Sesja trwa najwyżej 30 minut i kończy się wcześniej, gdy dostęp wygaśnie albo zostanie cofnięty.
-- Podczas sesji baner **Tryb impersonacji** pokazuje, kto pracuje w imieniu operatora. **Zakończ sesję** wylogowuje
-  i wraca do listy operatorów w Internal Panel. Ekran trybu serwisowego nie jest pokazywany podczas impersonacji.
+- Podczas sesji baner **Tryb impersonacji** pokazuje, kto pracuje w imieniu tenanta. **Zakończ sesję** wylogowuje
+  i wraca do listy tenantów w Internal Panel. Ekran trybu serwisowego nie jest pokazywany podczas impersonacji.
 - Każda zmiana wykonana podczas impersonacji trafia do dziennika audytu platformy.
 
 <p>
   <a href="docs/screenshots/pl/internal-panel/impersonation-consent.png"><img src="docs/screenshots/pl/internal-panel/impersonation-consent.png" alt="Impersonacja – prośba o zgodę" width="49%"></a>
-  <a href="docs/screenshots/pl/internal-panel/impersonation-session.png"><img src="docs/screenshots/pl/internal-panel/impersonation-session.png" alt="Impersonacja – aplikacja operatora z banerem impersonacji" width="49%"></a>
+  <a href="docs/screenshots/pl/internal-panel/impersonation-session.png"><img src="docs/screenshots/pl/internal-panel/impersonation-session.png" alt="Impersonacja – aplikacja tenanta z banerem impersonacji" width="49%"></a>
 </p>
 
-Korzysta z endpointów backendu `/operators/{operatorId}/impersonation-consents`, `/platform/auth/impersonations`,
+Korzysta z endpointów backendu `/tenants/{tenantId}/impersonation-consents`, `/platform/auth/impersonations`,
 `/impersonation-consents` i `/auth/me/impersonation`.
 
 ## Struktura projektu

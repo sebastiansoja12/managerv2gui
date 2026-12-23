@@ -1928,7 +1928,7 @@
     line-height: 1.4;
 }
 
-.courier-policy-row-operator {
+.courier-policy-row-tenant {
     color: var(--primary);
     font-size: 13px;
 }
@@ -2028,7 +2028,7 @@
     }
 }
 
-.operator-settings-color-swatch {
+.tenant-settings-color-swatch {
     background: transparent;
     border: 1px solid var(--border-strong);
     border-radius: 8px;

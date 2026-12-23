@@ -1,0 +1,105 @@
+import React from "react";
+import {act, fireEvent, render, screen} from "@testing-library/react";
+import {useAuthState} from "../../auth/AuthState";
+import TenantConfigurationService from "../../hooks/TenantConfigurationService";
+import {
+    CAPABILITIES_REFRESH_INTERVAL_MS,
+    TenantCapabilitiesProvider,
+    useTenantCapabilities,
+} from "./TenantCapabilitiesContext";
+
+jest.mock("../../auth/AuthState", () => ({useAuthState: jest.fn()}));
+jest.mock("../../hooks/TenantConfigurationService", () => ({
+    __esModule: true,
+    default: {getCurrent: jest.fn(), getCurrentShipmentConfiguration: jest.fn()},
+}));
+
+const Status = () => {
+    const {returnsStatus} = useTenantCapabilities();
+    return <span>{returnsStatus}</span>;
+};
+
+beforeEach(() => {
+    jest.clearAllMocks();
+    (useAuthState as jest.Mock).mockReturnValue({
+        status: "authenticated",
+        user: {tenantId: {value: 4}, userId: {value: 8}},
+    });
+    (TenantConfigurationService.getCurrentShipmentConfiguration as jest.Mock).mockResolvedValue({
+        data: {paymentConfiguration: {paymentsEnabled: false}},
+    });
+});
+
+const PaymentsStatus = () => {
+    const {paymentsStatus} = useTenantCapabilities();
+    return <span>{`payments-${paymentsStatus}`}</span>;
+};
+
+test.each([
+    [true, "available"],
+    [false, "unavailable"],
+])("resolves return capability %s as %s", async (supportsReturnShipments, expectedStatus) => {
+    (TenantConfigurationService.getCurrent as jest.Mock).mockResolvedValue({
+        data: {features: supportsReturnShipments ? ["RETURN_SHIPMENTS"] : []},
+    });
+
+    render(<TenantCapabilitiesProvider><Status /></TenantCapabilitiesProvider>);
+
+    expect(await screen.findByText(expectedStatus)).toBeInTheDocument();
+    expect(TenantConfigurationService.getCurrent).toHaveBeenCalledTimes(1);
+});
+
+test("keeps returns unavailable when the tenant configuration cannot be loaded", async () => {
+    (TenantConfigurationService.getCurrent as jest.Mock).mockRejectedValue(new Error("Unavailable"));
+
+    render(<TenantCapabilitiesProvider><Status /></TenantCapabilitiesProvider>);
+
+    expect(await screen.findByText("unavailable")).toBeInTheDocument();
+});
+
+test.each([
+    [true, "payments-available"],
+    [false, "payments-unavailable"],
+])("resolves payments switch %s as %s", async (paymentsEnabled, expectedStatus) => {
+    (TenantConfigurationService.getCurrent as jest.Mock).mockResolvedValue({data: {}});
+    (TenantConfigurationService.getCurrentShipmentConfiguration as jest.Mock).mockResolvedValue({
+        data: {paymentConfiguration: {paymentsEnabled}},
+    });
+
+    render(<TenantCapabilitiesProvider><PaymentsStatus /></TenantCapabilitiesProvider>);
+
+    expect(await screen.findByText(expectedStatus)).toBeInTheDocument();
+});
+
+test("keeps payments unavailable when the shipment configuration cannot be loaded", async () => {
+    (TenantConfigurationService.getCurrent as jest.Mock).mockResolvedValue({data: {}});
+    (TenantConfigurationService.getCurrentShipmentConfiguration as jest.Mock).mockRejectedValue(new Error("Unavailable"));
+
+    render(<TenantCapabilitiesProvider><PaymentsStatus /></TenantCapabilitiesProvider>);
+
+    expect(await screen.findByText("payments-unavailable")).toBeInTheDocument();
+});
+
+test("refreshes capabilities on window focus only after the refresh interval", async () => {
+    const nowSpy = jest.spyOn(Date, "now").mockReturnValue(1_000);
+    (TenantConfigurationService.getCurrent as jest.Mock).mockResolvedValue({
+        data: {features: ["RETURN_SHIPMENTS"]},
+    });
+
+    render(<TenantCapabilitiesProvider><Status /></TenantCapabilitiesProvider>);
+    expect(await screen.findByText("available")).toBeInTheDocument();
+
+    nowSpy.mockReturnValue(1_000 + CAPABILITIES_REFRESH_INTERVAL_MS - 1);
+    fireEvent.focus(window);
+    fireEvent(document, new Event("visibilitychange"));
+    expect(TenantConfigurationService.getCurrent).toHaveBeenCalledTimes(1);
+
+    nowSpy.mockReturnValue(1_000 + CAPABILITIES_REFRESH_INTERVAL_MS);
+    await act(async () => {
+        fireEvent.focus(window);
+    });
+    fireEvent.focus(window);
+    expect(TenantConfigurationService.getCurrent).toHaveBeenCalledTimes(2);
+
+    nowSpy.mockRestore();
+});

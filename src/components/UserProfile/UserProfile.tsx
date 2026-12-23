@@ -20,7 +20,7 @@ import {ApiErrorResponse} from "../../api/ApiResult";
 import {CurrentUserDto} from "../../auth/UserProfileDto";
 import pl from "../../i18n/translate";
 import McpKeysSection from "../Mcp/McpKeysSection";
-import OperatorPlanSection from "../Subscription/OperatorPlanSection";
+import TenantPlanSection from "../Subscription/TenantPlanSection";
 import "./styles/user-profile.css";
 
 type Notice = {
@@ -348,7 +348,7 @@ export default function UserProfile() {
                     </div>
                 </section>
 
-                <OperatorPlanSection />
+                <TenantPlanSection />
             </div>
 
             <Dialog

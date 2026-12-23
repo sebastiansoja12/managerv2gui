@@ -1,9 +1,9 @@
 import http from "../http-super-admin";
 import {PlatformAuditEntry} from "../components/SuperAdmin/audit/model/PlatformAuditEntry";
 
-const getLatest = (operatorId?: string, limit = 200) => (
+const getLatest = (tenantId?: string, limit = 200) => (
     http.get<PlatformAuditEntry[]>("/platform/audit-log", {
-        params: {operatorId: operatorId || undefined, limit},
+        params: {tenantId: tenantId || undefined, limit},
     }).then((response) => response.data)
 );
 

@@ -4,7 +4,7 @@ describe("getConfiguredDraftShipmentStatus", () => {
     it.each([
         ["CREATED", "CREATED"],
         ["PREPARED", "PREPARED"],
-    ] as const)("uses %s from the operator shipment configuration", (configuredStatus, expectedStatus) => {
+    ] as const)("uses %s from the tenant shipment configuration", (configuredStatus, expectedStatus) => {
         expect(getConfiguredDraftShipmentStatus(configuredStatus)).toBe(expectedStatus);
     });
 

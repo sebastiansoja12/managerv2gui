@@ -22,7 +22,7 @@ function SuperAdminLogin() {
         setError("");
 
         loginPlatformOwner(request)
-            .then(() => navigate("/super-admin/operators", {replace: true}))
+            .then(() => navigate("/super-admin/tenants", {replace: true}))
             .catch((loginError: AxiosError) => setError(isRateLimitResponse(loginError?.response?.status)
                 ? pl.login.tooManyAttempts
                 : pl.superAdmin.login.error))
@@ -30,7 +30,7 @@ function SuperAdminLogin() {
     };
 
     if (platformOwnerSession.status === "authenticated") {
-        return <Navigate to="/super-admin/operators" replace/>;
+        return <Navigate to="/super-admin/tenants" replace/>;
     }
 
     return (

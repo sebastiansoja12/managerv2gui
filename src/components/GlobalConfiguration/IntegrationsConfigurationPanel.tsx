@@ -31,7 +31,7 @@ import {
 } from "components/ui";
 import {getBackendErrorMessage} from "../../api/errorMessage";
 import TrackingService from "../../hooks/TrackingService";
-import {isFeatureDisabled, useOperatorCapabilities} from "../AppShell/OperatorCapabilitiesContext";
+import {isFeatureDisabled, useTenantCapabilities} from "../AppShell/TenantCapabilitiesContext";
 import pl from "../../i18n/translate";
 import {
     TrackingIntegration,
@@ -42,7 +42,7 @@ import {trackingIntegrationDefinitions} from "./model/TrackingIntegrationRegistr
 import IntegrationConfigurationDialog from "./IntegrationConfigurationDialog";
 
 function IntegrationsConfigurationPanel() {
-    const {features} = useOperatorCapabilities();
+    const {features} = useTenantCapabilities();
     return isFeatureDisabled(features, "TRACKING")
         ? (
             <section className="global-configuration-section integrations-configuration-panel">

@@ -1,7 +1,7 @@
 import React, {useState} from "react";
 import {Construction, ErrorOutline, MonitorHeartOutlined, TableView, TuneOutlined} from "components/ui/icons";
 import pl from "../../../i18n/translate";
-import {Operator} from "../../Operators/model/Operator";
+import {Tenant} from "../../Tenants/model/Tenant";
 import FeatureMatrixPanel from "./FeatureMatrixPanel";
 import MaintenancePanel from "./MaintenancePanel";
 import SystemStatusPanel from "./SystemStatusPanel";
@@ -11,11 +11,11 @@ import SystemVariablesPanel from "./SystemVariablesPanel";
 type SystemTab = "features" | "status" | "maintenance" | "variables" | "deadLetters";
 
 type SystemPanelProps = {
-    operators?: Operator[];
-    onOperatorSaved?: (operator: Operator) => void;
+    tenants?: Tenant[];
+    onTenantSaved?: (tenant: Tenant) => void;
 };
 
-function SystemPanel({operators, onOperatorSaved}: SystemPanelProps) {
+function SystemPanel({tenants, onTenantSaved}: SystemPanelProps) {
     const [tab, setTab] = useState<SystemTab>("features");
     const tabs = [
         ["features", pl.superAdmin.system.tabs.features, TableView],
@@ -34,7 +34,7 @@ function SystemPanel({operators, onOperatorSaved}: SystemPanelProps) {
                     </button>
                 ))}
             </div>
-            {tab === "features" ? <FeatureMatrixPanel onOperatorSaved={onOperatorSaved} operators={operators} /> : null}
+            {tab === "features" ? <FeatureMatrixPanel onTenantSaved={onTenantSaved} tenants={tenants} /> : null}
             {tab === "status" ? <SystemStatusPanel /> : null}
             {tab === "maintenance" ? <MaintenancePanel /> : null}
             {tab === "variables" ? <SystemVariablesPanel /> : null}

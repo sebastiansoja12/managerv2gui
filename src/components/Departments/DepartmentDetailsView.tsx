@@ -95,7 +95,7 @@ function DepartmentDetailsView({onOpenTab}: DepartmentDetailsViewProps) {
     const {departmentId = ""} = useParams();
     const decodedDepartmentId = decodeURIComponent(departmentId);
     const {user: currentUser} = useAuthState();
-    const departmentConfiguration = useDepartmentConfiguration(currentUser?.operatorId?.value);
+    const departmentConfiguration = useDepartmentConfiguration(currentUser?.tenantId?.value);
     const canEdit = canManageUsers(currentUser?.role);
     const canChangeStatus = isAdministrator(currentUser?.role);
     const [department, setDepartment] = useState<Department | null>(null);

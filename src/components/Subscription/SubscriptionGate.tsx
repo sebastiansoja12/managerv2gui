@@ -51,8 +51,8 @@ function SubscriptionGate({children}: SubscriptionGateProps) {
     const subscriptionState = useSubscriptionState();
     const [checking, setChecking] = useState(false);
     const [verifiedIdentity, setVerifiedIdentity] = useState("");
-    const identity = status === "authenticated" && user?.operatorId
-        ? `${user.operatorId.value}:${user.userId.value}` : "";
+    const identity = status === "authenticated" && user?.tenantId
+        ? `${user.tenantId.value}:${user.userId.value}` : "";
 
     const check = useCallback((checkedIdentity: string) => {
         setChecking(true);

@@ -2,11 +2,11 @@ import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {Alert, Select} from "components/ui";
 import {Refresh} from "components/ui/icons";
 import {getBackendErrorMessage} from "../../../api/errorMessage";
-import OperatorService from "../../../hooks/OperatorService";
+import TenantService from "../../../hooks/TenantService";
 import PlatformAuditService from "../../../hooks/PlatformAuditService";
 import pl from "../../../i18n/translate";
-import {Operator} from "../../Operators/model/Operator";
-import {getOperatorIdValue} from "../operators/operatorPanelUtils";
+import {Tenant} from "../../Tenants/model/Tenant";
+import {getTenantIdValue} from "../tenants/tenantPanelUtils";
 import {PlatformAuditEntry} from "./model/PlatformAuditEntry";
 
 const formatTime = (value: string) => {
@@ -16,38 +16,38 @@ const formatTime = (value: string) => {
 
 function PlatformAuditPanel() {
     const [entries, setEntries] = useState<PlatformAuditEntry[]>([]);
-    const [operators, setOperators] = useState<Operator[]>([]);
-    const [operatorId, setOperatorId] = useState("");
+    const [tenants, setTenants] = useState<Tenant[]>([]);
+    const [tenantId, setTenantId] = useState("");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
     useEffect(() => {
-        OperatorService.getAll()
-            .then((response) => setOperators(Array.isArray(response.data) ? response.data : []))
-            .catch(() => setOperators([]));
+        TenantService.getAll()
+            .then((response) => setTenants(Array.isArray(response.data) ? response.data : []))
+            .catch(() => setTenants([]));
     }, []);
 
     const loadEntries = useCallback(() => {
         setLoading(true);
         setError("");
-        PlatformAuditService.getLatest(operatorId)
+        PlatformAuditService.getLatest(tenantId)
             .then(setEntries)
             .catch((requestError) => setError(getBackendErrorMessage(requestError, pl.superAdmin.audit.loadError)))
             .finally(() => setLoading(false));
-    }, [operatorId]);
+    }, [tenantId]);
 
     useEffect(() => {
         loadEntries();
     }, [loadEntries]);
 
-    const operatorNames = useMemo(() => new Map(operators.map((operator) => [getOperatorIdValue(operator), operator.companyName])), [operators]);
+    const tenantNames = useMemo(() => new Map(tenants.map((tenant) => [getTenantIdValue(tenant), tenant.companyName])), [tenants]);
 
-    const operatorLabel = (entry: PlatformAuditEntry) => {
-        if (entry.operatorId === null || entry.operatorId === undefined) {
+    const tenantLabel = (entry: PlatformAuditEntry) => {
+        if (entry.tenantId === null || entry.tenantId === undefined) {
             return pl.common.dash;
         }
-        const operatorKey = String(entry.operatorId);
-        return operatorNames.get(operatorKey) ? `${operatorNames.get(operatorKey)} · #${operatorKey}` : `#${operatorKey}`;
+        const tenantKey = String(entry.tenantId);
+        return tenantNames.get(tenantKey) ? `${tenantNames.get(tenantKey)} · #${tenantKey}` : `#${tenantKey}`;
     };
 
     return (
@@ -60,14 +60,14 @@ function PlatformAuditPanel() {
                 </div>
                 <div className="super-admin-module-heading-buttons">
                     <Select
-                        aria-label={pl.superAdmin.audit.operator}
-                        value={operatorId}
-                        onChange={(event) => setOperatorId(event.target.value)}
+                        aria-label={pl.superAdmin.audit.tenant}
+                        value={tenantId}
+                        onChange={(event) => setTenantId(event.target.value)}
                     >
-                        <option value="">{pl.superAdmin.audit.allOperators}</option>
-                        {operators.map((operator) => (
-                            <option key={getOperatorIdValue(operator)} value={getOperatorIdValue(operator)}>
-                                {operator.companyName} · #{getOperatorIdValue(operator)}
+                        <option value="">{pl.superAdmin.audit.allTenants}</option>
+                        {tenants.map((tenant) => (
+                            <option key={getTenantIdValue(tenant)} value={getTenantIdValue(tenant)}>
+                                {tenant.companyName} · #{getTenantIdValue(tenant)}
                             </option>
                         ))}
                     </Select>
@@ -83,7 +83,7 @@ function PlatformAuditPanel() {
                 <div className="super-admin-directory-row super-admin-directory-head super-admin-audit-row">
                     <span>{pl.superAdmin.audit.time}</span>
                     <span>{pl.superAdmin.audit.owner}</span>
-                    <span>{pl.superAdmin.audit.operator}</span>
+                    <span>{pl.superAdmin.audit.tenant}</span>
                     <span>{pl.superAdmin.audit.action}</span>
                     <span>{pl.superAdmin.audit.result}</span>
                 </div>
@@ -94,7 +94,7 @@ function PlatformAuditPanel() {
                             <strong>@{entry.platformOwnerUsername}</strong>
                             <small>{entry.impersonation ? pl.superAdmin.audit.impersonation : pl.superAdmin.audit.panel}</small>
                         </span>
-                        <span>{operatorLabel(entry)}</span>
+                        <span>{tenantLabel(entry)}</span>
                         <span className="super-admin-audit-action">
                             <em className={`super-admin-audit-method super-admin-audit-method-${entry.httpMethod.toLowerCase()}`}>{entry.httpMethod}</em>
                             <code title={entry.path}>{entry.path}</code>

@@ -6,7 +6,7 @@ import {problemCodeOf, problemLabel} from "../../api/problemCode";
 import pl from "../../i18n/translate";
 import {ReturnReasonCode} from "../Returns/model/ReturnPackage";
 import ReturnRequestLabel from "./ReturnRequestLabel";
-import {ClientReturnCreated, clientReturnReasonCodes, ReturnRequestOperator} from "./dto/ReturnRequest";
+import {ClientReturnCreated, clientReturnReasonCodes, ReturnRequestTenant} from "./dto/ReturnRequest";
 import "./styles/return-request.css";
 
 type ReturnRequestStep = "details" | "code" | "done";
@@ -24,8 +24,8 @@ export const resolveReturnRequestError = (error: unknown): string => {
 function ReturnRequestApplication() {
     const translations = pl.returnRequest;
     const [step, setStep] = useState<ReturnRequestStep>("details");
-    const [operators, setOperators] = useState<ReturnRequestOperator[]>([]);
-    const [operatorId, setOperatorId] = useState("");
+    const [tenants, setTenants] = useState<ReturnRequestTenant[]>([]);
+    const [tenantId, setTenantId] = useState("");
     const [trackingNumber, setTrackingNumber] = useState("");
     const [email, setEmail] = useState("");
     const [reasonCode, setReasonCode] = useState<ReturnReasonCode>("NO_LONGER_NEEDED");
@@ -36,8 +36,8 @@ function ReturnRequestApplication() {
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        ReturnRequestService.getOperators()
-            .then((response) => setOperators(response.data))
+        ReturnRequestService.getTenants()
+            .then((response) => setTenants(response.data))
             .catch((loadError) => setError(resolveReturnRequestError(loadError)));
     }, []);
 
@@ -50,7 +50,7 @@ function ReturnRequestApplication() {
     }, [resendIn]);
 
     const shipmentKey = () => ({
-        operatorId: {value: Number(operatorId)},
+        tenantId: {value: Number(tenantId)},
         trackingNumber: {value: trackingNumber.trim()},
     });
 
@@ -89,8 +89,8 @@ function ReturnRequestApplication() {
         }
     };
 
-    const operatorName = operators.find((operator) => String(operator.operatorId.value) === operatorId)?.name || "";
-    const detailsComplete = operatorId && trackingNumber.trim() && email.trim();
+    const tenantName = tenants.find((tenant) => String(tenant.tenantId.value) === tenantId)?.name || "";
+    const detailsComplete = tenantId && trackingNumber.trim() && email.trim();
 
     return (
         <main className="return-request-page login-page grid min-h-screen place-items-center bg-background px-4 py-10">
@@ -108,13 +108,13 @@ function ReturnRequestApplication() {
                 {step === "details" ? (
                     <form className="return-request-form" onSubmit={submitDetails}>
                         <label className="return-request-field">
-                            <span>{translations.details.operator}</span>
-                            <select className={SELECT_CLASS} required value={operatorId}
-                                    onChange={(event) => setOperatorId(event.target.value)}>
-                                <option value="" disabled>{translations.details.operatorPlaceholder}</option>
-                                {operators.map((operator) => (
-                                    <option key={operator.operatorId.value} value={String(operator.operatorId.value)}>
-                                        {operator.name}
+                            <span>{translations.details.tenant}</span>
+                            <select className={SELECT_CLASS} required value={tenantId}
+                                    onChange={(event) => setTenantId(event.target.value)}>
+                                <option value="" disabled>{translations.details.tenantPlaceholder}</option>
+                                {tenants.map((tenant) => (
+                                    <option key={tenant.tenantId.value} value={String(tenant.tenantId.value)}>
+                                        {tenant.name}
                                     </option>
                                 ))}
                             </select>
@@ -191,7 +191,7 @@ function ReturnRequestApplication() {
                         <Button startIcon={<Print/>} variant="contained" onClick={() => window.print()}>
                             {translations.done.printLabel}
                         </Button>
-                        <ReturnRequestLabel operatorName={operatorName} created={created}/>
+                        <ReturnRequestLabel tenantName={tenantName} created={created}/>
                     </div>
                 ) : null}
             </section>

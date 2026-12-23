@@ -263,8 +263,8 @@
     padding: 0 !important;
 }
 
-.super-admin-operator-list,
-.super-admin-operator-workspace {
+.super-admin-tenant-list,
+.super-admin-tenant-workspace {
     min-height: 540px !important;
 }
 
@@ -325,11 +325,11 @@
     min-width: 0;
 }
 
-.super-admin-operator-list .super-admin-table {
+.super-admin-tenant-list .super-admin-table {
     overflow-x: auto;
 }
 
-.super-admin-operator-list .super-admin-table-row {
+.super-admin-tenant-list .super-admin-table-row {
     min-width: 540px;
 }
 
@@ -377,7 +377,7 @@ button.super-admin-table-row:hover {
     width: 32px !important;
 }
 
-.super-admin-operator-cell small,
+.super-admin-tenant-cell small,
 .super-admin-workspace-identity p,
 .super-admin-directory-person small,
 .super-admin-directory-muted {
@@ -436,7 +436,7 @@ button.super-admin-table-row:hover {
     font-size: 0.76rem;
 }
 
-.super-admin-operator-workspace {
+.super-admin-tenant-workspace {
     gap: 0 !important;
 }
 
@@ -667,7 +667,7 @@ button.super-admin-table-row:hover {
     z-index: 3;
 }
 
-.super-admin-operator-create-dialog {
+.super-admin-tenant-create-dialog {
     background-color: var(--surface) !important;
     height: min(820px, calc(100dvh - 32px)) !important;
     max-height: calc(100dvh - 32px) !important;
@@ -676,7 +676,7 @@ button.super-admin-table-row:hover {
     width: min(1040px, calc(100vw - 32px)) !important;
 }
 
-.super-admin-operator-create-dialog .super-admin-editor {
+.super-admin-tenant-create-dialog .super-admin-editor {
     background: transparent !important;
     border: 0 !important;
     border-radius: 0 !important;
@@ -696,14 +696,14 @@ button.super-admin-table-row:hover {
     scrollbar-gutter: stable;
 }
 
-.super-admin-operator-create-dialog .super-admin-panel-header {
+.super-admin-tenant-create-dialog .super-admin-panel-header {
     background: color-mix(in srgb, var(--surface) 96%, transparent);
     border-bottom: 1px solid var(--border);
     margin: 0 !important;
     padding: 18px 20px;
 }
 
-.super-admin-operator-create-dialog .super-admin-panel-header h2 {
+.super-admin-tenant-create-dialog .super-admin-panel-header h2 {
     font-family: var(--font-display);
     font-size: clamp(1.55rem, 3vw, 2.1rem) !important;
     font-weight: 500 !important;
@@ -711,7 +711,7 @@ button.super-admin-table-row:hover {
     line-height: 1;
 }
 
-.super-admin-operator-create-dialog .super-admin-panel-header > div:first-child > span {
+.super-admin-tenant-create-dialog .super-admin-panel-header > div:first-child > span {
     display: block;
     font-family: var(--font-ui);
     font-size: 0.62rem !important;
@@ -804,26 +804,26 @@ button.super-admin-table-row:hover {
     margin-top: 4px;
 }
 
-.super-admin-operator-create-dialog [hidden] {
+.super-admin-tenant-create-dialog [hidden] {
     display: none !important;
 }
 
-.super-admin-operator-create-dialog .super-admin-editor-alert {
+.super-admin-tenant-create-dialog .super-admin-editor-alert {
     margin: 14px 18px 0;
 }
 
-.super-admin-operator-create-dialog .super-admin-editor-step-section,
-.super-admin-operator-create-dialog .super-admin-editor-section {
+.super-admin-tenant-create-dialog .super-admin-editor-step-section,
+.super-admin-tenant-create-dialog .super-admin-editor-section {
     margin: 0 !important;
     padding: 18px 20px !important;
 }
 
-.super-admin-operator-create-dialog .super-admin-editor-step-section + .super-admin-editor-section,
-.super-admin-operator-create-dialog .super-admin-editor-section + .super-admin-editor-section {
+.super-admin-tenant-create-dialog .super-admin-editor-step-section + .super-admin-editor-section,
+.super-admin-tenant-create-dialog .super-admin-editor-section + .super-admin-editor-section {
     border-top: 1px solid var(--border) !important;
 }
 
-.super-admin-operator-create-dialog .super-admin-section-title {
+.super-admin-tenant-create-dialog .super-admin-section-title {
     margin-bottom: 13px !important;
 }
 
@@ -841,7 +841,7 @@ button.super-admin-table-row:hover {
     gap: 8px;
 }
 
-.super-admin-operator-empty-state {
+.super-admin-tenant-empty-state {
     min-height: 430px;
 }
 
@@ -1145,13 +1145,13 @@ button.super-admin-table-row:hover {
 }
 
 @media (max-width: 620px) {
-    .super-admin-operator-create-dialog {
+    .super-admin-tenant-create-dialog {
         height: calc(100dvh - 16px) !important;
         max-height: calc(100dvh - 16px) !important;
         width: calc(100vw - 16px) !important;
     }
 
-    .super-admin-operator-create-dialog .super-admin-panel-header {
+    .super-admin-tenant-create-dialog .super-admin-panel-header {
         gap: 12px !important;
         padding: 16px !important;
     }
@@ -1166,8 +1166,8 @@ button.super-admin-table-row:hover {
         padding-right: 12px;
     }
 
-    .super-admin-operator-create-dialog .super-admin-editor-step-section,
-    .super-admin-operator-create-dialog .super-admin-editor-section {
+    .super-admin-tenant-create-dialog .super-admin-editor-step-section,
+    .super-admin-tenant-create-dialog .super-admin-editor-section {
         padding: 16px !important;
     }
 
@@ -1244,7 +1244,7 @@ button.super-admin-table-row:hover {
     }
 }
 
-/* Operator directory — readable member list */
+/* Tenant directory — readable member list */
 .super-admin-member-toolbar {
     align-items: center;
     display: flex;
@@ -1577,7 +1577,7 @@ button.super-admin-table-row:hover {
     }
 }
 
-/* Operator administration: details, access, settings, read models */
+/* Tenant administration: details, access, settings, read models */
 .super-admin-danger-button {
     align-items: center;
     background: color-mix(in srgb, var(--danger) 10%, transparent);
@@ -2408,7 +2408,7 @@ button.super-admin-table-row:hover {
     resize: vertical;
 }
 
-/* Operators page: compact list, inline metrics and grouped section menu. */
+/* Tenants page: compact list, inline metrics and grouped section menu. */
 .super-admin-metrics-inline {
     display: flex;
     flex-wrap: wrap;
@@ -2440,23 +2440,23 @@ button.super-admin-table-row:hover {
     grid-template-columns: 248px minmax(0, 1fr) !important;
 }
 
-.super-admin-operator-list .super-admin-panel-header {
+.super-admin-tenant-list .super-admin-panel-header {
     align-items: stretch !important;
     flex-direction: column !important;
 }
 
-.super-admin-operator-list .super-admin-search {
+.super-admin-tenant-list .super-admin-search {
     width: 100% !important;
 }
 
-.super-admin-operator-items {
+.super-admin-tenant-items {
     display: flex;
     flex-direction: column;
     gap: 2px;
     padding: 6px;
 }
 
-.super-admin-operator-item {
+.super-admin-tenant-item {
     align-items: center;
     background: transparent;
     border: 0;
@@ -2471,32 +2471,32 @@ button.super-admin-table-row:hover {
     width: 100%;
 }
 
-.super-admin-operator-item:hover {
+.super-admin-tenant-item:hover {
     background: color-mix(in srgb, var(--foreground) 3.5%, transparent);
 }
 
-.super-admin-operator-item.is-selected {
+.super-admin-tenant-item.is-selected {
     background: color-mix(in srgb, var(--primary) 9%, var(--surface));
 }
 
-.super-admin-operator-item-text {
+.super-admin-tenant-item-text {
     min-width: 0;
 }
 
-.super-admin-operator-item-text strong,
-.super-admin-operator-item-text small {
+.super-admin-tenant-item-text strong,
+.super-admin-tenant-item-text small {
     display: block;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.super-admin-operator-item-text strong {
+.super-admin-tenant-item-text strong {
     font-size: 0.8rem;
     font-weight: 600;
 }
 
-.super-admin-operator-item-text small {
+.super-admin-tenant-item-text small {
     color: var(--muted-foreground);
     font-family: var(--font-mono);
     font-size: 0.66rem;
@@ -2513,7 +2513,7 @@ button.super-admin-table-row:hover {
     background: var(--success);
 }
 
-.super-admin-operator-workspace .super-admin-workspace-identity h2 {
+.super-admin-tenant-workspace .super-admin-workspace-identity h2 {
     align-items: center;
     display: flex;
     gap: 8px;
@@ -2526,11 +2526,11 @@ button.super-admin-table-row:hover {
     gap: 6px;
 }
 
-.super-admin-operator-workspace .super-admin-onboarding {
+.super-admin-tenant-workspace .super-admin-onboarding {
     margin: 10px 14px 0;
 }
 
-.super-admin-operator-workspace .super-admin-onboarding.is-complete .super-admin-onboarding-head {
+.super-admin-tenant-workspace .super-admin-onboarding.is-complete .super-admin-onboarding-head {
     padding: 6px 12px;
 }
 
@@ -2607,12 +2607,12 @@ button.super-admin-table-row:hover {
         grid-template-columns: 1fr !important;
     }
 
-    .super-admin-operator-items {
+    .super-admin-tenant-items {
         flex-direction: row;
         overflow-x: auto;
     }
 
-    .super-admin-operator-item {
+    .super-admin-tenant-item {
         flex: 0 0 200px;
     }
 }
@@ -2642,7 +2642,7 @@ button.super-admin-table-row:hover {
     }
 }
 
-/* Operator sections: shared header, sticky save bar and feature switches. */
+/* Tenant sections: shared header, sticky save bar and feature switches. */
 .super-admin-section-content > * {
     padding: 14px 16px !important;
 }

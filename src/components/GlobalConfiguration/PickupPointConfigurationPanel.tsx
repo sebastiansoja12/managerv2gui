@@ -1,24 +1,24 @@
 import React from "react";
-import OperatorConfigurationService from "../../hooks/OperatorConfigurationService";
+import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import pl from "../../i18n/translate";
 import {
     defaultPickupPointConfiguration,
     FlatPickupPointConfiguration,
     flattenPickupPointConfiguration,
     nestPickupPointConfiguration,
-} from "./model/OperatorSettingsConfiguration";
-import OperatorSettingsPanel, {OperatorSettingGroup} from "./OperatorSettingsPanel";
+} from "./model/TenantSettingsConfiguration";
+import TenantSettingsPanel, {TenantSettingGroup} from "./TenantSettingsPanel";
 
 const SHIPMENT_SIZES = ["TINY", "SMALL", "MEDIUM", "AVERAGE", "BIG"];
 
 const defaultFlatConfiguration = flattenPickupPointConfiguration(defaultPickupPointConfiguration);
 
 const loadPickupPointConfiguration = async () => flattenPickupPointConfiguration(
-    (await OperatorConfigurationService.getCurrentPickupPointConfiguration()).data,
+    (await TenantConfigurationService.getCurrentPickupPointConfiguration()).data,
 );
 
 const savePickupPointConfiguration = async (configuration: FlatPickupPointConfiguration) => (
-    flattenPickupPointConfiguration((await OperatorConfigurationService.updateCurrentPickupPointConfiguration(
+    flattenPickupPointConfiguration((await TenantConfigurationService.updateCurrentPickupPointConfiguration(
         nestPickupPointConfiguration(configuration),
     )).data)
 );
@@ -37,8 +37,8 @@ export const validatePickupPointConfiguration = (configuration: FlatPickupPointC
 
 function PickupPointConfigurationPanel() {
     const labels = pl.globalConfiguration.pickupPointConfiguration;
-    const units = pl.globalConfiguration.operatorSettings.units;
-    const groups: OperatorSettingGroup[] = [
+    const units = pl.globalConfiguration.tenantSettings.units;
+    const groups: TenantSettingGroup[] = [
         {
             key: "defaultsPolicy",
             fields: [
@@ -119,7 +119,7 @@ function PickupPointConfigurationPanel() {
     ];
 
     return (
-        <OperatorSettingsPanel<FlatPickupPointConfiguration>
+        <TenantSettingsPanel<FlatPickupPointConfiguration>
             defaults={defaultFlatConfiguration}
             groups={groups}
             labels={labels}

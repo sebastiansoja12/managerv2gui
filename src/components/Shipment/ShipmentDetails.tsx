@@ -54,7 +54,7 @@ import DocumentService from "../../hooks/DocumentService";
 import ShipmentContentService from "../../hooks/ShipmentContentService";
 import AuditLogTimeline from "../AuditLog/AuditLogTimeline";
 import DepartmentService from "../../hooks/DepartmentService";
-import OperatorConfigurationService from "../../hooks/OperatorConfigurationService";
+import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import PickupPointService from "../../hooks/PickupPointService";
 import Department from "../../class/depots/Department";
 import {getBackendErrorMessage} from "../../api/errorMessage";
@@ -731,7 +731,7 @@ const ShipmentDetails: React.FC = () => {
     useEffect(() => {
         let active = true;
 
-        OperatorConfigurationService.getCurrentShipmentConfiguration()
+        TenantConfigurationService.getCurrentShipmentConfiguration()
             .then((response) => {
                 if (active) {
                     const workflowConfiguration = response.data?.workflowConfiguration;

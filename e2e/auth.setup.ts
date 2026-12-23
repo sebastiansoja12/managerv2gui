@@ -1,12 +1,12 @@
 import {expect, test as setup} from "@playwright/test";
 import {LoginPage} from "./fixtures/LoginPage";
-import {operatorAAdmin} from "./fixtures/users";
+import {tenantAAdmin} from "./fixtures/users";
 
-setup("log in as operator A admin", async ({page}) => {
+setup("log in as tenant A admin", async ({page}) => {
     const loginPage = new LoginPage(page);
     await loginPage.open();
-    await loginPage.loginAs(operatorAAdmin);
+    await loginPage.loginAs(tenantAAdmin);
 
     await expect(page).not.toHaveURL(/\/login/);
-    await page.context().storageState({path: operatorAAdmin.storageState});
+    await page.context().storageState({path: tenantAAdmin.storageState});
 });

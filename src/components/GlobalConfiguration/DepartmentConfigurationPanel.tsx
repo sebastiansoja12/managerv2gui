@@ -5,7 +5,7 @@ import {getBackendErrorMessage} from "../../api/errorMessage";
 import {useAuthState} from "../../auth/AuthState";
 import Department from "../../class/depots/Department";
 import departmentService from "../../hooks/DepartmentService";
-import {canEditOperatorConfiguration} from "../../config/roleAccess";
+import {canEditTenantConfiguration} from "../../config/roleAccess";
 import pl from "../../i18n/translate";
 import {applyDepartmentAutomations} from "./departmentAutomation";
 import {
@@ -129,8 +129,8 @@ const departmentLabel = (department: Department) => [department.departmentCode?.
 
 function DepartmentConfigurationPanel() {
     const {user} = useAuthState();
-    const operatorId = user?.operatorId?.value;
-    const current = useDepartmentConfiguration(operatorId);
+    const tenantId = user?.tenantId?.value;
+    const current = useDepartmentConfiguration(tenantId);
     const [draft, setDraft] = useState<DepartmentConfiguration>(current);
     const [departments, setDepartments] = useState<Department[]>([]);
     const [scope, setScope] = useState<string>("");
@@ -143,17 +143,17 @@ function DepartmentConfigurationPanel() {
     const labels = pl.globalConfiguration.departmentConfiguration;
     const departmentScope = scope !== "";
     const busy = saving || loadingOverride;
-    const operatorScopeAllowed = canEditOperatorConfiguration(user?.role);
-    const scopeDepartments = operatorScopeAllowed
+    const tenantScopeAllowed = canEditTenantConfiguration(user?.role);
+    const scopeDepartments = tenantScopeAllowed
         ? departments
         : departments.filter((department) => department.departmentCode?.value === user?.departmentCode);
     const ownDepartmentScope = scopeDepartments[0] ? String(scopeDepartments[0].departmentId) : "";
 
     useEffect(() => {
-        if (!operatorScopeAllowed && ownDepartmentScope && scope !== ownDepartmentScope) {
+        if (!tenantScopeAllowed && ownDepartmentScope && scope !== ownDepartmentScope) {
             setScope(ownDepartmentScope);
         }
-    }, [operatorScopeAllowed, ownDepartmentScope, scope]);
+    }, [tenantScopeAllowed, ownDepartmentScope, scope]);
 
     useEffect(() => setDraft(current), [current]);
 
@@ -469,7 +469,7 @@ function DepartmentConfigurationPanel() {
                 <h3>{labels.title}</h3>
                 <p>{labels.description}</p>
             </div>
-            <Button disabled={busy || hasErrors || (!departmentScope && !operatorScopeAllowed)} startIcon={saving ? <CircularProgress size={18} /> : <Save />}
+            <Button disabled={busy || hasErrors || (!departmentScope && !tenantScopeAllowed)} startIcon={saving ? <CircularProgress size={18} /> : <Save />}
                     variant="contained" onClick={save}>{saving ? labels.saving : pl.common.saveChanges}</Button>
         </div>
         <Alert severity="info">{labels.serverNote}</Alert>
@@ -477,11 +477,11 @@ function DepartmentConfigurationPanel() {
             <DepartmentPicker
                 floating
                 className="department-configuration-scope-select"
-                clearable={operatorScopeAllowed}
+                clearable={tenantScopeAllowed}
                 departments={scopeDepartments}
                 disabled={saving}
                 label={labels.scope.label}
-                placeholder={operatorScopeAllowed ? labels.scope.defaults : undefined}
+                placeholder={tenantScopeAllowed ? labels.scope.defaults : undefined}
                 value={scope}
                 onChange={setScope}
             />

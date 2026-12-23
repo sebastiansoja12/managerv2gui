@@ -3,7 +3,7 @@ import {useNavigate} from "react-router-dom";
 import {Alert, Button, Chip} from "components/ui";
 import {Loop} from "components/ui/icons";
 import pl from "../../i18n/translate";
-import {useOperatorCapabilities} from "../AppShell/OperatorCapabilitiesContext";
+import {useTenantCapabilities} from "../AppShell/TenantCapabilitiesContext";
 import {ReturnPackageDto} from "../Returns/model/ReturnPackage";
 import "./styles/shipment-return-summary.css";
 
@@ -14,7 +14,7 @@ type Props = {
 
 const ShipmentReturnSummary: React.FC<Props> = ({returnPackage, unavailable = false}) => {
     const navigate = useNavigate();
-    const {returnsStatus} = useOperatorCapabilities();
+    const {returnsStatus} = useTenantCapabilities();
     const translations = pl.shipments.returnSummary;
     if (unavailable) {
         return <Alert className="shipment-return-summary-unavailable" severity="warning">{translations.loadError}</Alert>;

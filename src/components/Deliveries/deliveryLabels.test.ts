@@ -15,7 +15,7 @@ describe("deliveryStepCommentText", () => {
         expect(deliveryStepCommentText({comment: null, commentCode: "REPLACED_BY_PALLET_DELIVERY"})).toBe(label);
     });
 
-    it("appends operator comment to translated code", () => {
+    it("appends tenant comment to translated code", () => {
         setLanguage("en");
 
         expect(deliveryStepCommentText({comment: "Checked", commentCode: "REPLACED_BY_PALLET_DELIVERY"}))

@@ -2,67 +2,67 @@ import React, {useEffect, useMemo, useState} from "react";
 import {Alert} from "components/ui";
 import {CheckCircle, Close, Search} from "components/ui/icons";
 import {getBackendErrorMessage} from "../../../api/errorMessage";
-import OperatorService from "../../../hooks/OperatorService";
+import TenantService from "../../../hooks/TenantService";
 import pl from "../../../i18n/translate";
-import {Feature, hasFeature, Operator, operatorToDraft} from "../../Operators/model/Operator";
-import {getFeatureLabels} from "../operators/featureLabels";
-import {getOperatorIdValue, toUpdateRequest, withFeature} from "../operators/operatorPanelUtils";
+import {Feature, hasFeature, Tenant, tenantToDraft} from "../../Tenants/model/Tenant";
+import {getFeatureLabels} from "../tenants/featureLabels";
+import {getTenantIdValue, toUpdateRequest, withFeature} from "../tenants/tenantPanelUtils";
 
 type FeatureMatrixPanelProps = {
-    operators?: Operator[];
-    onOperatorSaved?: (operator: Operator) => void;
+    tenants?: Tenant[];
+    onTenantSaved?: (tenant: Tenant) => void;
 };
 
-const cellKey = (operatorId: string, feature: Feature) => `${operatorId}:${feature}`;
+const cellKey = (tenantId: string, feature: Feature) => `${tenantId}:${feature}`;
 
-function FeatureMatrixPanel({operators: providedOperators, onOperatorSaved}: FeatureMatrixPanelProps) {
+function FeatureMatrixPanel({tenants: providedTenants, onTenantSaved}: FeatureMatrixPanelProps) {
     const texts = pl.superAdmin.featureMatrix;
     const features = getFeatureLabels();
-    const [loadedOperators, setLoadedOperators] = useState<Operator[]>([]);
-    const [loading, setLoading] = useState(!providedOperators);
+    const [loadedTenants, setLoadedTenants] = useState<Tenant[]>([]);
+    const [loading, setLoading] = useState(!providedTenants);
     const [error, setError] = useState("");
     const [query, setQuery] = useState("");
     const [savingCell, setSavingCell] = useState("");
 
     useEffect(() => {
-        if (providedOperators) {
+        if (providedTenants) {
             return;
         }
-        OperatorService.getAll()
-            .then((response) => setLoadedOperators(Array.isArray(response.data) ? response.data : []))
+        TenantService.getAll()
+            .then((response) => setLoadedTenants(Array.isArray(response.data) ? response.data : []))
             .catch((requestError) => setError(getBackendErrorMessage(requestError, texts.loadError)))
             .finally(() => setLoading(false));
-    }, [providedOperators, texts.loadError]);
+    }, [providedTenants, texts.loadError]);
 
-    const operators = providedOperators || loadedOperators;
+    const tenants = providedTenants || loadedTenants;
 
-    const visibleOperators = useMemo(() => {
+    const visibleTenants = useMemo(() => {
         const normalizedQuery = query.trim().toLowerCase();
-        return operators.filter((operator) => !normalizedQuery
-            || operator.companyName?.toLowerCase().includes(normalizedQuery)
-            || getOperatorIdValue(operator).includes(normalizedQuery));
-    }, [operators, query]);
+        return tenants.filter((tenant) => !normalizedQuery
+            || tenant.companyName?.toLowerCase().includes(normalizedQuery)
+            || getTenantIdValue(tenant).includes(normalizedQuery));
+    }, [tenants, query]);
 
     const adoption = useMemo(() => new Map(features.map((feature) => [
         feature.key,
-        operators.filter((operator) => hasFeature(operator.configuration, feature.key)).length,
-    ])), [features, operators]);
+        tenants.filter((tenant) => hasFeature(tenant.configuration, feature.key)).length,
+    ])), [features, tenants]);
 
-    const toggle = (operator: Operator, feature: Feature) => {
-        const operatorId = getOperatorIdValue(operator);
-        const draft = operatorToDraft(operator);
+    const toggle = (tenant: Tenant, feature: Feature) => {
+        const tenantId = getTenantIdValue(tenant);
+        const draft = tenantToDraft(tenant);
         const nextValue = !hasFeature(draft.configuration, feature);
-        setSavingCell(cellKey(operatorId, feature));
+        setSavingCell(cellKey(tenantId, feature));
         setError("");
-        OperatorService.update(operatorId, toUpdateRequest(withFeature(draft, feature, nextValue)))
+        TenantService.update(tenantId, toUpdateRequest(withFeature(draft, feature, nextValue)))
             .then((response) => {
-                const savedOperator = response.data;
-                if (!providedOperators) {
-                    setLoadedOperators((current) => current.map((currentOperator) => (
-                        getOperatorIdValue(currentOperator) === operatorId ? savedOperator : currentOperator
+                const savedTenant = response.data;
+                if (!providedTenants) {
+                    setLoadedTenants((current) => current.map((currentTenant) => (
+                        getTenantIdValue(currentTenant) === tenantId ? savedTenant : currentTenant
                     )));
                 }
-                onOperatorSaved?.(savedOperator);
+                onTenantSaved?.(savedTenant);
             })
             .catch((requestError) => setError(getBackendErrorMessage(requestError, texts.saveError)))
             .finally(() => setSavingCell(""));
@@ -88,35 +88,35 @@ function FeatureMatrixPanel({operators: providedOperators, onOperatorSaved}: Fea
                 <table className="super-admin-feature-matrix">
                     <thead>
                         <tr>
-                            <th scope="col">{texts.operator}</th>
+                            <th scope="col">{texts.tenant}</th>
                             {features.map((feature) => (
                                 <th key={feature.key} scope="col" title={feature.hint}>
                                     <span>{feature.label}</span>
-                                    <small>{texts.adoption.replace("{count}", String(adoption.get(feature.key) || 0)).replace("{total}", String(operators.length))}</small>
+                                    <small>{texts.adoption.replace("{count}", String(adoption.get(feature.key) || 0)).replace("{total}", String(tenants.length))}</small>
                                 </th>
                             ))}
                         </tr>
                     </thead>
                     <tbody>
-                        {visibleOperators.map((operator) => {
-                            const operatorId = getOperatorIdValue(operator);
+                        {visibleTenants.map((tenant) => {
+                            const tenantId = getTenantIdValue(tenant);
                             return (
-                                <tr key={operatorId}>
+                                <tr key={tenantId}>
                                     <th scope="row">
-                                        <strong>{operator.companyName}</strong>
-                                        <small>#{operatorId}{operator.status !== "ACTIVE" ? ` · ${pl.superAdmin.editor.inactive}` : ""}</small>
+                                        <strong>{tenant.companyName}</strong>
+                                        <small>#{tenantId}{tenant.status !== "ACTIVE" ? ` · ${pl.superAdmin.editor.inactive}` : ""}</small>
                                     </th>
                                     {features.map((feature) => {
-                                        const enabled = Boolean(hasFeature(operator.configuration, feature.key));
-                                        const saving = savingCell === cellKey(operatorId, feature.key);
+                                        const enabled = Boolean(hasFeature(tenant.configuration, feature.key));
+                                        const saving = savingCell === cellKey(tenantId, feature.key);
                                         return (
                                             <td key={feature.key}>
                                                 <button
-                                                    aria-label={`${operator.companyName}: ${feature.label}`}
+                                                    aria-label={`${tenant.companyName}: ${feature.label}`}
                                                     aria-pressed={enabled}
                                                     className={`super-admin-matrix-cell${enabled ? " is-enabled" : ""}`}
                                                     disabled={Boolean(savingCell)}
-                                                    onClick={() => toggle(operator, feature.key)}
+                                                    onClick={() => toggle(tenant, feature.key)}
                                                     title={enabled ? pl.superAdmin.workspace.enabled : pl.superAdmin.workspace.disabled}
                                                     type="button"
                                                 >
@@ -130,7 +130,7 @@ function FeatureMatrixPanel({operators: providedOperators, onOperatorSaved}: Fea
                         })}
                     </tbody>
                 </table>
-                {!loading && !visibleOperators.length ? <div className="super-admin-directory-empty">{texts.empty}</div> : null}
+                {!loading && !visibleTenants.length ? <div className="super-admin-directory-empty">{texts.empty}</div> : null}
             </div>
         </section>
     );

@@ -14,8 +14,8 @@ const logout = () => {
     return http.post<void>("/platform/auth/logout");
 };
 
-const startImpersonation = (operatorId: string | number) => {
-    return http.post<{userId: number; username: string; operatorId: number}>("/platform/auth/impersonations", {operatorId});
+const startImpersonation = (tenantId: string | number) => {
+    return http.post<{userId: number; username: string; tenantId: number}>("/platform/auth/impersonations", {tenantId});
 };
 
 const SuperAdminAuthService = {
