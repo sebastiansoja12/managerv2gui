@@ -100,6 +100,17 @@ export type DeliveryListItem = {
 
 export type CourierWorkState = "TO_DO" | "FAILED" | "COMPLETED";
 
+export type CourierWorkReassignRequest = {
+    deliveryIds: string[];
+    currentSupplierId: string | null;
+    nextSupplierId: string | null;
+    nextVehicleId: string | null;
+};
+
+export type CourierWorkReassignResult = {
+    changedDeliveryIds: string[];
+};
+
 export type CourierWorkSummary = {
     supplierId: string | null;
     toDo: number;

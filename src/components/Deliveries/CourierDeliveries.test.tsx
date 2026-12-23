@@ -17,8 +17,7 @@ jest.mock("../../hooks/DeliveryService", () => ({
     default: {
         getCourierWork: jest.fn(),
         getCourierWorkDeliveries: jest.fn(),
-        assignSupplier: jest.fn(),
-        unassignSupplier: jest.fn(),
+        reassignCourierWork: jest.fn(),
     },
 }));
 jest.mock("../../hooks/CourierService", () => ({__esModule: true, default: {getAll: jest.fn()}}));
@@ -63,7 +62,7 @@ describe("CourierDeliveries", () => {
             {supplierId: "30", toDo: 4, failed: 2, completed: 7},
         ]});
         service.getCourierWorkDeliveries.mockResolvedValue({
-            status: 200, data: {items: [delivery], page: 0, size: 25, hasNext: false}});
+            status: 200, data: {items: [delivery], page: 0, size: 100, hasNext: false}});
     });
 
     it("shows the department couriers with their work and the deliveries without a courier", async () => {
@@ -71,7 +70,7 @@ describe("CourierDeliveries", () => {
 
         expect(await screen.findByText("TRK-10")).toBeInTheDocument();
         expect(service.getCourierWork).toHaveBeenCalledWith("3");
-        expect(service.getCourierWorkDeliveries).toHaveBeenCalledWith("3", null, "TO_DO", 0, 25);
+        expect(service.getCourierWorkDeliveries).toHaveBeenCalledWith("3", null, "TO_DO", 0, 100);
         expect(courierButton(/Jan Nowak/)).toHaveTextContent(`${work.failed}: 2`);
         expect(courierButton(/Ewa Nowak/)).toHaveTextContent(`${work.toDo}: 0`);
         expect(screen.queryByText(/Adam Nowak/)).not.toBeInTheDocument();
@@ -82,41 +81,74 @@ describe("CourierDeliveries", () => {
         renderView();
         await screen.findByText("TRK-10");
         service.getCourierWorkDeliveries.mockResolvedValue({status: 200, data: {
-            items: [{...delivery, supplierId: "30", lastStepStatus: "UNAVAILABLE"}], page: 0, size: 25, hasNext: false}});
+            items: [{...delivery, supplierId: "30", lastStepStatus: "UNAVAILABLE"}], page: 0, size: 100, hasNext: false}});
 
         fireEvent.click(courierButton(/Jan Nowak/));
         fireEvent.click(await screen.findByRole("button", {name: `${work.failed} (2)`}));
 
         await waitFor(() => expect(service.getCourierWorkDeliveries)
-            .toHaveBeenLastCalledWith("3", "30", "FAILED", 0, 25));
+            .toHaveBeenLastCalledWith("3", "30", "FAILED", 0, 100));
         expect(await screen.findByText(pl.deliveries.status.UNAVAILABLE)).toBeInTheDocument();
     });
 
-    it("assigns a courier and moves the delivery without waiting for the list to refresh", async () => {
-        service.assignSupplier.mockResolvedValue({status: 200, data: {} as never});
-        renderView();
-        fireEvent.click(await screen.findByText("delivery"));
-        fireEvent.click(screen.getByRole("button", {name: pl.deliveries.details.assignCarrier}));
-        fireEvent.change(screen.getByLabelText(pl.deliveries.details.courierSelect), {target: {value: "31"}});
-        fireEvent.click(screen.getByRole("button", {name: pl.deliveries.save}));
+    const secondDelivery = {...delivery, id: "delivery-2", trackingNumber: "TRK-20"};
 
-        await waitFor(() => expect(service.assignSupplier)
-            .toHaveBeenCalledWith("delivery-1", {supplierId: "31", vehicleId: null}));
+    const chooseCourier = (supplierId: string) => {
+        fireEvent.change(screen.getByLabelText(pl.deliveries.details.courierSelect), {target: {value: supplierId}});
+        fireEvent.click(screen.getByRole("button", {name: pl.deliveries.save}));
+    };
+
+    it("moves all selected deliveries to another courier without waiting for the list to refresh", async () => {
+        service.getCourierWork.mockResolvedValue({status: 200, data: [
+            {supplierId: null, toDo: 2, failed: 0, completed: 0}]});
+        service.getCourierWorkDeliveries.mockResolvedValue({
+            status: 200, data: {items: [delivery, secondDelivery], page: 0, size: 100, hasNext: false}});
+        service.reassignCourierWork.mockResolvedValue({
+            status: 200, data: {changedDeliveryIds: ["delivery-1", "delivery-2"]}});
+        renderView();
+        await screen.findByText("TRK-20");
+        expect(screen.getByRole("button", {name: pl.deliveries.details.assignCarrier})).toBeDisabled();
+
+        fireEvent.click(screen.getByRole("checkbox", {name: work.selectAll}));
+        fireEvent.click(screen.getByRole("button", {name: pl.deliveries.details.assignCarrier}));
+        chooseCourier("31");
+
+        await waitFor(() => expect(service.reassignCourierWork).toHaveBeenCalledWith({
+            deliveryIds: ["delivery-1", "delivery-2"], currentSupplierId: null, nextSupplierId: "31",
+            nextVehicleId: null}));
         expect(await screen.findByText(work.empty)).toBeInTheDocument();
-        expect(courierButton(/Ewa Nowak/)).toHaveTextContent(`${work.toDo}: 1`);
+        expect(courierButton(/Ewa Nowak/)).toHaveTextContent(`${work.toDo}: 2`);
         expect(courierButton(new RegExp(work.withoutCourier))).toHaveTextContent(`${work.toDo}: 0`);
     });
 
-    it("keeps the delivery in place when the courier cannot be changed", async () => {
-        service.assignSupplier.mockRejectedValue(new Error("conflict"));
+    it("leaves the skipped delivery on the list and says how many were skipped", async () => {
+        service.getCourierWorkDeliveries.mockResolvedValue({
+            status: 200, data: {items: [delivery, secondDelivery], page: 0, size: 100, hasNext: false}});
+        service.reassignCourierWork.mockResolvedValue({status: 200, data: {changedDeliveryIds: ["delivery-1"]}});
         renderView();
-        fireEvent.click(await screen.findByText("delivery"));
+        await screen.findByText("TRK-20");
+
+        fireEvent.click(screen.getByRole("checkbox", {name: work.selectAll}));
         fireEvent.click(screen.getByRole("button", {name: pl.deliveries.details.assignCarrier}));
-        fireEvent.change(screen.getByLabelText(pl.deliveries.details.courierSelect), {target: {value: "31"}});
-        fireEvent.click(screen.getByRole("button", {name: pl.deliveries.save}));
+        chooseCourier("31");
+
+        expect(await screen.findByRole("status")).toBeInTheDocument();
+        await waitFor(() => expect(screen.getByRole("status"))
+            .toHaveTextContent(work.skipped.replace("{count}", "1")));
+        expect(screen.queryByText("TRK-10")).not.toBeInTheDocument();
+        expect(screen.getByText("TRK-20")).toBeInTheDocument();
+    });
+
+    it("keeps the selection when the courier cannot be changed", async () => {
+        service.reassignCourierWork.mockRejectedValue(new Error("conflict"));
+        renderView();
+        fireEvent.click(await screen.findByText("TRK-10"));
+        fireEvent.click(screen.getByRole("button", {name: pl.deliveries.details.assignCarrier}));
+        chooseCourier("31");
 
         expect(await screen.findByText(work.assignError)).toBeInTheDocument();
-        expect(screen.getAllByText("TRK-10").length).toBeGreaterThan(0);
+        expect(screen.getByText("TRK-10")).toBeInTheDocument();
+        expect(screen.getByText(work.selected.replace("{count}", "1"))).toBeInTheDocument();
     });
 
     it("explains that the account has no department", async () => {

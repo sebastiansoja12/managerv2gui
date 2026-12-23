@@ -1,6 +1,8 @@
 import {QueryParams} from "../api/ApiResult";
 import BackendClient from "../api/BackendClient";
 import {
+    CourierWorkReassignRequest,
+    CourierWorkReassignResult,
     CourierWorkState,
     CourierWorkSummary,
     Delivery,
@@ -34,14 +36,36 @@ const queryParams = (page: number, size: number, filter: DeliveryQueryFilter): Q
 const query = (page: number, size: number, filter: DeliveryQueryFilter = {}) =>
     client.get<DeliveryListPage>("/deliveries/query", {params: queryParams(page, size, filter)});
 
+type IdDto = {value: string | number};
+
+type CourierWorkSummaryResponse = Omit<CourierWorkSummary, "supplierId"> & {supplierId: IdDto | null};
+
+const toIdDto = (value: string | null): IdDto | null => value === null ? null : {value};
+
 const getCourierWork = (departmentId: number | string) =>
-    client.get<CourierWorkSummary[]>("/deliveries/courier-work", {params: {departmentId}});
+    client.get<CourierWorkSummaryResponse[]>("/deliveries/courier-work", {params: {departmentId}})
+        .then((response) => ({
+            ...response,
+            data: response.data.map((summary): CourierWorkSummary =>
+                ({...summary, supplierId: summary.supplierId && String(summary.supplierId.value)})),
+        }));
 
 const getCourierWorkDeliveries = (departmentId: number | string, supplierId: string | null, state: CourierWorkState,
                                   page: number, size: number) =>
     client.get<DeliveryListPage>("/deliveries/courier-work/deliveries", {
         params: supplierId === null ? {departmentId, state, page, size} : {departmentId, supplierId, state, page, size},
     });
+
+const reassignCourierWork = (request: CourierWorkReassignRequest) =>
+    client.put<unknown, {changedDeliveryIds: IdDto[]}>("/deliveries/courier-work/suppliers", {
+        deliveryIds: request.deliveryIds.map(toIdDto),
+        currentSupplierId: toIdDto(request.currentSupplierId),
+        nextSupplierId: toIdDto(request.nextSupplierId),
+        nextVehicleId: toIdDto(request.nextVehicleId),
+    }).then((response) => ({
+        ...response,
+        data: {changedDeliveryIds: response.data.changedDeliveryIds.map((id) => String(id.value))} as CourierWorkReassignResult,
+    }));
 
 const getByDepartment = (departmentId: number | string, offset: number, limit: number) =>
     client.get<Delivery[]>("/deliveries", {params: {offset, limit, departmentId}});
@@ -107,6 +131,7 @@ const DeliveryService = {
     query,
     getCourierWork,
     getCourierWorkDeliveries,
+    reassignCourierWork,
     getByDepartment,
     get,
     getByTrackingNumber,

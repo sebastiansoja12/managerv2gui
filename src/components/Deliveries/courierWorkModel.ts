@@ -52,7 +52,7 @@ export const buildCourierWorkRows = (summaries: CourierWorkSummary[], couriers: 
 
 // The delivery list is updated asynchronously, so a saved change is applied on screen without waiting for it.
 export const moveCourierWork = (summaries: CourierWorkSummary[], from: string | null, to: string | null,
-                                state: CourierWorkState): CourierWorkSummary[] => {
+                                state: CourierWorkState, count: number): CourierWorkSummary[] => {
     if (from === to) {
         return summaries;
     }
@@ -62,8 +62,8 @@ export const moveCourierWork = (summaries: CourierWorkSummary[], from: string | 
             ? current : [...current, emptySummary(supplierId)], summaries);
     return complete.map((summary) => {
         if (summary.supplierId === from) {
-            return {...summary, [field]: Math.max(0, summary[field] - 1)};
+            return {...summary, [field]: Math.max(0, summary[field] - count)};
         }
-        return summary.supplierId === to ? {...summary, [field]: summary[field] + 1} : summary;
+        return summary.supplierId === to ? {...summary, [field]: summary[field] + count} : summary;
     });
 };

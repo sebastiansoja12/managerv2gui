@@ -22,7 +22,7 @@ type DeliveryTableProps = {
     departments: Department[];
     sort: DeliveryListSort;
     selectedId: string | null;
-    onSort?: (field: DeliverySortField) => void;
+    onSort: (field: DeliverySortField) => void;
     onSelect: (delivery: DeliveryListItem) => void;
     onOpen: (delivery: DeliveryListItem) => void;
 };
@@ -55,7 +55,7 @@ function DeliveryTable({deliveries, departments, sort, selectedId, onSort, onSel
                         return (
                             <th key={column.label} className={column.className}
                                 aria-sort={active ? (sort.direction === "asc" ? "ascending" : "descending") : undefined}>
-                                {column.sortField && onSort ? (
+                                {column.sortField ? (
                                     <button type="button" className={active ? "dlv-sort is-active" : "dlv-sort"}
                                             onClick={() => onSort(column.sortField as DeliverySortField)}>
                                         {column.label}

@@ -1,7 +1,6 @@
 import React, {useEffect, useMemo, useState} from "react";
 import {Alert, Button, CircularProgress, Typography} from "components/ui";
-import {Person, Refresh, Visibility} from "components/ui/icons";
-import {useNavigate} from "react-router-dom";
+import {Person, Refresh} from "components/ui/icons";
 import {getBackendErrorMessage} from "../../api/errorMessage";
 import {useAuthState} from "../../auth/AuthState";
 import Department from "../../class/depots/Department";
@@ -20,13 +19,15 @@ import {
     workCount,
 } from "./courierWorkModel";
 import DeliveryCarrierDialog from "./details/dialogs/DeliveryCarrierDialog";
-import DeliveryTable from "./list/DeliveryTable";
-import {CourierWorkState, CourierWorkSummary, DeliveryListItem} from "./model/Delivery";
+import CourierWorkTable from "./list/CourierWorkTable";
+import {CourierWorkState, CourierWorkSummary, DeliveryCarrierRequest, DeliveryListItem} from "./model/Delivery";
 import "../Shipment/styles/shipments.css";
 import "./styles/deliveries.css";
 import "./styles/courier-deliveries.css";
 
-const PAGE_SIZE = 25;
+// Matches the most deliveries the system changes at once, so a whole page can be selected.
+const PAGE_SIZE = 100;
+const NEXT_PAGE_DELAY_MS = 1500;
 
 const stateLabel = (state: CourierWorkState) => ({
     TO_DO: pl.deliveries.courierWork.toDo,
@@ -36,7 +37,6 @@ const stateLabel = (state: CourierWorkState) => ({
 
 function CourierDeliveries() {
     const translations = pl.deliveries.courierWork;
-    const navigate = useNavigate();
     const {user} = useAuthState();
     const departmentCode = user?.departmentCode || "";
     const [departments, setDepartments] = useState<Department[]>([]);
@@ -49,7 +49,7 @@ function CourierDeliveries() {
     const [page, setPage] = useState(0);
     const [deliveries, setDeliveries] = useState<DeliveryListItem[]>([]);
     const [hasNextPage, setHasNextPage] = useState(false);
-    const [selectedId, setSelectedId] = useState<string | null>(null);
+    const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [reloadKey, setReloadKey] = useState(0);
     const [loading, setLoading] = useState(true);
     const [listLoading, setListLoading] = useState(false);
@@ -57,7 +57,7 @@ function CourierDeliveries() {
     const [listError, setListError] = useState<string | null>(null);
     const [notice, setNotice] = useState<string | null>(null);
     const [assignError, setAssignError] = useState<string | null>(null);
-    const [assigning, setAssigning] = useState<DeliveryListItem | null>(null);
+    const [assigning, setAssigning] = useState(false);
     const [saving, setSaving] = useState(false);
 
     useEffect(() => {
@@ -127,7 +127,7 @@ function CourierDeliveries() {
         let active = true;
         setListLoading(true);
         setListError(null);
-        setSelectedId(null);
+        setSelectedIds([]);
         DeliveryService.getCourierWorkDeliveries(departmentId, supplierId, state, page, PAGE_SIZE)
             .then((response) => {
                 if (active) {
@@ -149,37 +149,42 @@ function CourierDeliveries() {
     const rows = useMemo(() => buildCourierWorkRows(summaries, couriers, departmentCode),
         [couriers, departmentCode, summaries]);
     const selectedRow = rows.find((row) => row.supplierId === supplierId) || rows[0];
-    // The delivery status stays at the department until handover, so the last attempt is what the dispatcher needs.
-    const visibleDeliveries = useMemo(() => deliveries.map((delivery) => (
-        {...delivery, deliveryStatus: delivery.lastStepStatus || delivery.deliveryStatus})), [deliveries]);
-    const selected = visibleDeliveries.find((delivery) => delivery.id === selectedId) || null;
-    // Completed work belongs to a courier, so the group without one has nothing to show there.
-    const availableStates = courierWorkStates.filter((candidate) => supplierId !== null || candidate !== "COMPLETED");
-
     const openWork = (nextSupplierId: string | null, nextState: CourierWorkState) => {
         setSupplierId(nextSupplierId);
         setState(nextSupplierId === null && nextState === "COMPLETED" ? "TO_DO" : nextState);
         setPage(0);
         setNotice(null);
+        setAssignError(null);
     };
 
-    const openDelivery = (delivery: DeliveryListItem) =>
-        navigate(`/deliveries/${encodeURIComponent(delivery.id)}/edit`);
-
-    const saveCourier = async (delivery: DeliveryListItem, nextSupplierId: string | null, save: () => Promise<unknown>) => {
+    const saveCourier = async (request: DeliveryCarrierRequest) => {
+        setAssigning(false);
+        if (request.supplierId === supplierId) {
+            return;
+        }
         setSaving(true);
+        setNotice(null);
         setAssignError(null);
         try {
-            await save();
-            setAssigning(null);
-            setNotice(translations.assigned.replace("{id}", delivery.trackingNumber || delivery.id));
-            if (nextSupplierId !== supplierId) {
-                setSummaries((current) => moveCourierWork(current, supplierId, nextSupplierId, state));
-                setDeliveries((current) => current.filter((candidate) => candidate.id !== delivery.id));
-                setSelectedId(null);
+            const {changedDeliveryIds} = (await DeliveryService.reassignCourierWork({
+                deliveryIds: selectedIds,
+                currentSupplierId: supplierId,
+                nextSupplierId: request.supplierId,
+                nextVehicleId: request.vehicleId,
+            })).data;
+            const skipped = selectedIds.length - changedDeliveryIds.length;
+            const remaining = deliveries.filter((delivery) => !changedDeliveryIds.includes(delivery.id));
+            setNotice(translations.changed.replace("{count}", String(changedDeliveryIds.length))
+                + (skipped ? ` ${translations.skipped.replace("{count}", String(skipped))}` : ""));
+            setSummaries((current) => moveCourierWork(current, supplierId, request.supplierId, state,
+                changedDeliveryIds.length));
+            setDeliveries(remaining);
+            setSelectedIds([]);
+            if (remaining.length === 0 && hasNextPage) {
+                // The list is updated asynchronously, so the next deliveries are loaded after a short while.
+                window.setTimeout(() => setReloadKey((current) => current + 1), NEXT_PAGE_DELAY_MS);
             }
         } catch (failure) {
-            setAssigning(null);
             setAssignError(getBackendErrorMessage(failure, translations.assignError));
         } finally {
             setSaving(false);
@@ -187,7 +192,7 @@ function CourierDeliveries() {
     };
 
     return (
-        <div className="tm-page tm-page-shipment-catalog tm-page-shipment-list dlv-page">
+        <div className="tm-page tm-page-shipment-catalog tm-page-shipment-list dlv-page courier-work-page">
             <div className="tm-content">
                 <section className="tm-card tm-orders-card" aria-label={pl.navigation.courierDeliveries}>
                     <div className="tm-orders-header">
@@ -195,6 +200,9 @@ function CourierDeliveries() {
                             <Typography variant="h5">
                                 {pl.navigation.courierDeliveries}{departmentCode ? ` · ${departmentCode}` : ""}
                             </Typography>
+                        </div>
+                        <div className="courier-work-feedback" role="status">
+                            {assignError ? <span className="is-error">{assignError}</span> : notice}
                         </div>
                         <div className="tm-toolbar-actions">
                             <Button startIcon={<Refresh/>} variant="outlined" disabled={loading}
@@ -207,13 +215,7 @@ function CourierDeliveries() {
                             </Button>
                         </div>
                     </div>
-                    {error || notice || assignError ? (
-                        <div className="dlv-card-section">
-                            {error && <Alert severity="error">{error}</Alert>}
-                            {notice && <Alert severity="success">{notice}</Alert>}
-                            {assignError && <Alert severity="error">{assignError}</Alert>}
-                        </div>
-                    ) : null}
+                    {error && <div className="dlv-card-section"><Alert severity="error">{error}</Alert></div>}
                     {loading && !departmentId ? (
                         <div className="deliveries-state"><CircularProgress size={24}/>{pl.deliveries.loading}</div>
                     ) : departmentId && !error ? (
@@ -225,65 +227,59 @@ function CourierDeliveries() {
                                                 ? "courier-work-item is-active" : "courier-work-item"}
                                             aria-current={row.supplierId === supplierId ? "true" : undefined}
                                             onClick={() => openWork(row.supplierId, state)}>
-                                        <strong>{row.name || translations.withoutCourier}</strong>
-                                        {row.otherDepartment && <small>{translations.otherDepartment}</small>}
+                                        <strong title={row.name || undefined}>
+                                            {row.name || translations.withoutCourier}
+                                            {row.otherDepartment && <small> · {translations.otherDepartment}</small>}
+                                        </strong>
                                         <span className="courier-work-counts">
                                             <span>{translations.toDo}: {row.toDo}</span>
                                             <span className={row.failed ? "is-failed" : undefined}>
                                                 {translations.failed}: {row.failed}</span>
                                             {row.supplierId !== null
-                                                && <span>{translations.completed}: {row.completed}</span>}
+                                                && <span>{translations.completedShort}: {row.completed}</span>}
                                         </span>
                                     </button>
                                 ))}
                             </nav>
                             <div className="courier-work-deliveries">
-                                <div className="courier-work-states" role="group"
-                                     aria-label={selectedRow.name || translations.withoutCourier}>
-                                    {availableStates.map((candidate) => (
-                                        <button key={candidate} type="button" aria-pressed={candidate === state}
-                                                className={candidate === state ? "is-active" : undefined}
-                                                onClick={() => openWork(supplierId, candidate)}>
-                                            {stateLabel(candidate)} ({workCount(selectedRow, candidate)})
-                                        </button>
-                                    ))}
-                                </div>
-                                {listError ? (
-                                    <div className="dlv-card-section"><Alert severity="error">{listError}</Alert></div>
-                                ) : listLoading ? (
-                                    <div className="deliveries-state"><CircularProgress size={24}/>{pl.deliveries.loading}</div>
-                                ) : visibleDeliveries.length === 0 ? (
-                                    <div className="deliveries-state">{translations.empty}</div>
-                                ) : (
-                                    <div className="tm-results-layout">
-                                        <DeliveryTable deliveries={visibleDeliveries} departments={departments}
-                                                       sort={{field: "CREATED", direction: "asc"}}
-                                                       selectedId={selectedId}
-                                                       onSelect={(delivery) => setSelectedId(delivery.id)}
-                                                       onOpen={openDelivery}/>
-                                        <aside className="tm-selection-actions" aria-label={pl.deliveries.actionsTitle}>
-                                            <strong>{pl.deliveries.actionsTitle}</strong>
-                                            <span className="tm-selection-id">
-                                                {selected ? selected.trackingNumber || selected.id : pl.deliveries.selectHint}
-                                            </span>
-                                            <Button disabled={!selected} startIcon={<Visibility/>} variant="contained"
-                                                    onClick={() => selected && openDelivery(selected)}>
-                                                {pl.deliveries.edit}
-                                            </Button>
-                                            {state !== "COMPLETED" && (
-                                                <Button disabled={!selected} startIcon={<Person/>} variant="outlined"
-                                                        onClick={() => {
-                                                            setNotice(null);
-                                                            setAssignError(null);
-                                                            setAssigning(selected);
-                                                        }}>
-                                                    {supplierId === null
-                                                        ? pl.deliveries.details.assignCarrier : translations.changeCourier}
-                                                </Button>
-                                            )}
-                                        </aside>
+                                <div className="courier-work-toolbar">
+                                    <div className="courier-work-states" role="group"
+                                         aria-label={selectedRow.name || translations.withoutCourier}>
+                                        {courierWorkStates.map((candidate) => (
+                                            <button key={candidate} type="button" aria-pressed={candidate === state}
+                                                    // Completed work always belongs to a courier.
+                                                    disabled={supplierId === null && candidate === "COMPLETED"}
+                                                    className={candidate === state ? "is-active" : undefined}
+                                                    onClick={() => openWork(supplierId, candidate)}>
+                                                {stateLabel(candidate)} ({workCount(selectedRow, candidate)})
+                                            </button>
+                                        ))}
                                     </div>
-                                )}
+                                    <span className="courier-work-selected">
+                                        {translations.selected.replace("{count}", String(selectedIds.length))}
+                                    </span>
+                                    <Button startIcon={<Person/>} variant="contained"
+                                            disabled={selectedIds.length === 0 || listLoading || saving}
+                                            onClick={() => setAssigning(true)}>
+                                        {supplierId === null
+                                            ? pl.deliveries.details.assignCarrier : translations.changeCourier}
+                                    </Button>
+                                </div>
+                                <div className={listLoading || saving
+                                    ? "courier-work-results is-loading" : "courier-work-results"}
+                                     aria-busy={listLoading || saving}>
+                                    {listError ? (
+                                        <div className="dlv-card-section"><Alert severity="error">{listError}</Alert></div>
+                                    ) : deliveries.length > 0 ? (
+                                        <CourierWorkTable deliveries={deliveries} departments={departments}
+                                                          selectable={state !== "COMPLETED" && !listLoading && !saving}
+                                                          selectedIds={selectedIds} onSelect={setSelectedIds}/>
+                                    ) : (
+                                        <div className="courier-work-empty">
+                                            {listLoading ? <CircularProgress size={24}/> : translations.empty}
+                                        </div>
+                                    )}
+                                </div>
                                 <div className="tm-table-footer">
                                     <nav className="tm-pagination"
                                          aria-label={pl.deliveries.page.replace("{page}", String(page + 1))}>
@@ -300,14 +296,12 @@ function CourierDeliveries() {
                     ) : null}
                 </section>
                 {assigning && (
-                    <DeliveryCarrierDialog title={pl.deliveries.details.carrierTitle}
-                                           couriers={departmentCouriers(couriers, departmentCode)} carriers={carriers}
-                                           supplierId={supplierId} vehicleId={null} busy={saving}
-                                           onClose={() => setAssigning(null)}
-                                           onSubmit={(request) => saveCourier(assigning, request.supplierId,
-                                               () => DeliveryService.assignSupplier(assigning.id, request))}
-                                           onUnassign={() => saveCourier(assigning, null,
-                                               () => DeliveryService.unassignSupplier(assigning.id))}/>
+                    <DeliveryCarrierDialog
+                        title={translations.dialogTitle.replace("{count}", String(selectedIds.length))}
+                        couriers={departmentCouriers(couriers, departmentCode)} carriers={carriers}
+                        supplierId={supplierId} vehicleId={null} busy={saving}
+                        onClose={() => setAssigning(false)} onSubmit={saveCourier}
+                        onUnassign={() => saveCourier({supplierId: null, vehicleId: null})}/>
                 )}
             </div>
         </div>
