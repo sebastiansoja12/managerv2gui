@@ -846,6 +846,7 @@ button.super-admin-table-row:hover {
 }
 
 .super-admin-module-panel {
+    flex: 0 0 auto;
     min-height: 420px !important;
     overflow: hidden;
     padding: 0 !important;
