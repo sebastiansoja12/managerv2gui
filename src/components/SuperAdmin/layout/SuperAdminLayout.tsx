@@ -12,23 +12,23 @@ import pl from "../../../i18n/translate";
 import PlatformOwnersPanel from "../accounts/PlatformOwnersPanel";
 import PlatformAuditPanel from "../audit/PlatformAuditPanel";
 import SystemPanel from "../system/SystemPanel";
-import {Operator} from "../../Operators/model/Operator";
+import {Tenant} from "../../Tenants/model/Tenant";
 import {logoutPlatformOwner} from "../auth/PlatformOwnerSession";
 import {clearAnnouncementDismissal} from "../../Announcements/announcementStorage";
 import AnnouncementsPanel from "../announcements/AnnouncementsPanel";
 
-type SuperAdminArea = "operators" | "features" | "access" | "audit" | "announcements";
+type SuperAdminArea = "tenants" | "features" | "access" | "audit" | "announcements";
 
 type SuperAdminLayoutProps = {
     children: React.ReactNode;
     error?: string;
     onCreate: () => void;
-    operators?: Operator[];
-    onOperatorSaved?: (operator: Operator) => void;
+    tenants?: Tenant[];
+    onTenantSaved?: (tenant: Tenant) => void;
 };
 
-function SuperAdminLayout({children, error, onCreate, operators, onOperatorSaved}: SuperAdminLayoutProps) {
-    const [activeArea, setActiveArea] = React.useState<SuperAdminArea>("operators");
+function SuperAdminLayout({children, error, onCreate, tenants, onTenantSaved}: SuperAdminLayoutProps) {
+    const [activeArea, setActiveArea] = React.useState<SuperAdminArea>("tenants");
     const logout = async () => {
         clearAnnouncementDismissal();
         try {
@@ -47,9 +47,9 @@ function SuperAdminLayout({children, error, onCreate, operators, onOperatorSaved
                 </div>
 
                 <nav className="super-admin-nav" aria-label={pl.superAdmin.navigationLabel}>
-                    <button className={`super-admin-nav-item${activeArea === "operators" ? " super-admin-nav-item-active" : ""}`} onClick={() => setActiveArea("operators")} type="button">
+                    <button className={`super-admin-nav-item${activeArea === "tenants" ? " super-admin-nav-item-active" : ""}`} onClick={() => setActiveArea("tenants")} type="button">
                         <Business fontSize="small"/>
-                        <span>{pl.superAdmin.nav.operators}</span>
+                        <span>{pl.superAdmin.nav.tenants}</span>
                     </button>
                     <button className={`super-admin-nav-item${activeArea === "features" ? " super-admin-nav-item-active" : ""}`} onClick={() => setActiveArea("features")} type="button">
                         <SettingsSuggest fontSize="small"/>
@@ -84,16 +84,16 @@ function SuperAdminLayout({children, error, onCreate, operators, onOperatorSaved
                         <button className="super-admin-secondary-button" onClick={logout} type="button">
                             {pl.superAdmin.layout.logout}
                         </button>
-                        {activeArea === "operators" ? <button className="super-admin-primary-button" onClick={onCreate} type="button"><Add fontSize="small"/><span>{pl.superAdmin.layout.newOperator}</span></button> : null}
+                        {activeArea === "tenants" ? <button className="super-admin-primary-button" onClick={onCreate} type="button"><Add fontSize="small"/><span>{pl.superAdmin.layout.newTenant}</span></button> : null}
                     </div>
                 </header>
 
-                {activeArea === "operators" ? children : (
+                {activeArea === "tenants" ? children : (
                     <section className="super-admin-module-panel">
-                        {activeArea === "features" ? <SystemPanel onOperatorSaved={onOperatorSaved} operators={operators}/> : null}
+                        {activeArea === "features" ? <SystemPanel onTenantSaved={onTenantSaved} tenants={tenants}/> : null}
                         {activeArea === "access" ? <PlatformOwnersPanel/> : null}
                         {activeArea === "audit" ? <PlatformAuditPanel/> : null}
-                        {activeArea === "announcements" ? <AnnouncementsPanel operators={operators}/> : null}
+                        {activeArea === "announcements" ? <AnnouncementsPanel tenants={tenants}/> : null}
                     </section>
                 )}
             </section>

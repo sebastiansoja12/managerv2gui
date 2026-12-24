@@ -2,11 +2,11 @@ import React, {FormEvent, useCallback, useEffect, useMemo, useState} from "react
 import {Alert, Dialog, DialogActions, DialogContent, DialogTitle, Select} from "components/ui";
 import {Add, DeleteOutline, EditOutlined, Refresh, Save} from "components/ui/icons";
 import {getBackendErrorMessage} from "../../../api/errorMessage";
-import OperatorService from "../../../hooks/OperatorService";
+import TenantService from "../../../hooks/TenantService";
 import PlatformAnnouncementService from "../../../hooks/PlatformAnnouncementService";
 import pl from "../../../i18n/translate";
-import {Operator} from "../../Operators/model/Operator";
-import {getOperatorIdValue} from "../operators/operatorPanelUtils";
+import {Tenant} from "../../Tenants/model/Tenant";
+import {getTenantIdValue} from "../tenants/tenantPanelUtils";
 import {
     announcementRoles,
     announcementSeverities,
@@ -20,7 +20,7 @@ import {
 } from "./model/PlatformAnnouncement";
 
 type AnnouncementsPanelProps = {
-    operators?: Operator[];
+    tenants?: Tenant[];
 };
 
 const formatDateTime = (value?: string | null) => {
@@ -31,10 +31,10 @@ const formatDateTime = (value?: string | null) => {
     return Number.isNaN(date.getTime()) ? value : date.toLocaleString(pl.common.locale);
 };
 
-function AnnouncementsPanel({operators: providedOperators}: AnnouncementsPanelProps) {
+function AnnouncementsPanel({tenants: providedTenants}: AnnouncementsPanelProps) {
     const texts = pl.superAdmin.announcements;
     const [announcements, setAnnouncements] = useState<PlatformAnnouncement[]>([]);
-    const [loadedOperators, setLoadedOperators] = useState<Operator[]>([]);
+    const [loadedTenants, setLoadedTenants] = useState<Tenant[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [editing, setEditing] = useState<PlatformAnnouncement | null>(null);
@@ -44,11 +44,11 @@ function AnnouncementsPanel({operators: providedOperators}: AnnouncementsPanelPr
     const [dialogError, setDialogError] = useState("");
     const [deleting, setDeleting] = useState<PlatformAnnouncement | null>(null);
 
-    const operators = providedOperators || loadedOperators;
-    const operatorNames = useMemo(() => new Map(operators.map((operator) => [
-        Number(getOperatorIdValue(operator)),
-        operator.companyName,
-    ])), [operators]);
+    const tenants = providedTenants || loadedTenants;
+    const tenantNames = useMemo(() => new Map(tenants.map((tenant) => [
+        Number(getTenantIdValue(tenant)),
+        tenant.companyName,
+    ])), [tenants]);
 
     const load = useCallback(() => {
         setLoading(true);
@@ -64,13 +64,13 @@ function AnnouncementsPanel({operators: providedOperators}: AnnouncementsPanelPr
     }, [load]);
 
     useEffect(() => {
-        if (providedOperators) {
+        if (providedTenants) {
             return;
         }
-        OperatorService.getAll()
-            .then((response) => setLoadedOperators(Array.isArray(response.data) ? response.data : []))
-            .catch(() => setLoadedOperators([]));
-    }, [providedOperators]);
+        TenantService.getAll()
+            .then((response) => setLoadedTenants(Array.isArray(response.data) ? response.data : []))
+            .catch(() => setLoadedTenants([]));
+    }, [providedTenants]);
 
     const openCreate = () => {
         setEditing(null);
@@ -86,12 +86,12 @@ function AnnouncementsPanel({operators: providedOperators}: AnnouncementsPanelPr
         setDialogOpen(true);
     };
 
-    const toggleOperator = (operatorId: number) => {
+    const toggleTenant = (tenantId: number) => {
         setDraft((current) => ({
             ...current,
-            targetOperatorIds: current.targetOperatorIds.includes(operatorId)
-                ? current.targetOperatorIds.filter((id) => id !== operatorId)
-                : [...current.targetOperatorIds, operatorId],
+            targetTenantIds: current.targetTenantIds.includes(tenantId)
+                ? current.targetTenantIds.filter((id) => id !== tenantId)
+                : [...current.targetTenantIds, tenantId],
         }));
     };
 
@@ -141,13 +141,13 @@ function AnnouncementsPanel({operators: providedOperators}: AnnouncementsPanelPr
     };
 
     const audienceLabel = (announcement: PlatformAnnouncement) => {
-        const operatorLabel = announcement.targetOperatorIds.length
-            ? announcement.targetOperatorIds.map((id) => operatorNames.get(id) || `#${id}`).join(", ")
-            : texts.allOperators;
+        const tenantLabel = announcement.targetTenantIds.length
+            ? announcement.targetTenantIds.map((id) => tenantNames.get(id) || `#${id}`).join(", ")
+            : texts.allTenants;
         const roleLabel = announcement.targetRoles.length
             ? announcement.targetRoles.map((role) => pl.usersManagement.roles[role as keyof typeof pl.usersManagement.roles] || role).join(", ")
             : texts.allRoles;
-        return `${operatorLabel} · ${roleLabel}`;
+        return `${tenantLabel} · ${roleLabel}`;
     };
 
     const validityLabel = (announcement: PlatformAnnouncement) => {
@@ -248,15 +248,15 @@ function AnnouncementsPanel({operators: providedOperators}: AnnouncementsPanelPr
                         </p>
 
                         <fieldset className="super-admin-data-section">
-                            <legend>{texts.operators}</legend>
-                            <p className="super-admin-form-hint">{draft.targetOperatorIds.length ? texts.selectedOperators.replace("{count}", String(draft.targetOperatorIds.length)) : texts.allOperators}</p>
+                            <legend>{texts.tenants}</legend>
+                            <p className="super-admin-form-hint">{draft.targetTenantIds.length ? texts.selectedTenants.replace("{count}", String(draft.targetTenantIds.length)) : texts.allTenants}</p>
                             <div className="super-admin-check-grid">
-                                {operators.map((operator) => {
-                                    const operatorId = Number(getOperatorIdValue(operator));
+                                {tenants.map((tenant) => {
+                                    const tenantId = Number(getTenantIdValue(tenant));
                                     return (
-                                        <label className="super-admin-check" key={operatorId}>
-                                            <input checked={draft.targetOperatorIds.includes(operatorId)} onChange={() => toggleOperator(operatorId)} type="checkbox" />
-                                            <span>{operator.companyName} <small>#{operatorId}</small></span>
+                                        <label className="super-admin-check" key={tenantId}>
+                                            <input checked={draft.targetTenantIds.includes(tenantId)} onChange={() => toggleTenant(tenantId)} type="checkbox" />
+                                            <span>{tenant.companyName} <small>#{tenantId}</small></span>
                                         </label>
                                     );
                                 })}

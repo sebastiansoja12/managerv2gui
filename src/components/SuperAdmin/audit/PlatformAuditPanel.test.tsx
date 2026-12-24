@@ -1,12 +1,12 @@
 import React from "react";
 import {fireEvent, render, screen, waitFor} from "@testing-library/react";
-import OperatorService from "../../../hooks/OperatorService";
+import TenantService from "../../../hooks/TenantService";
 import PlatformAuditService from "../../../hooks/PlatformAuditService";
 import pl from "../../../i18n/translate";
 import PlatformAuditPanel from "./PlatformAuditPanel";
 import {PlatformAuditEntry} from "./model/PlatformAuditEntry";
 
-jest.mock("../../../hooks/OperatorService", () => ({
+jest.mock("../../../hooks/TenantService", () => ({
     __esModule: true,
     default: {
         getAll: jest.fn(),
@@ -20,7 +20,7 @@ jest.mock("../../../hooks/PlatformAuditService", () => ({
     },
 }));
 
-const getOperatorsMock = OperatorService.getAll as jest.Mock;
+const getTenantsMock = TenantService.getAll as jest.Mock;
 const getLatestMock = PlatformAuditService.getLatest as jest.Mock;
 
 const entries: PlatformAuditEntry[] = [
@@ -28,7 +28,7 @@ const entries: PlatformAuditEntry[] = [
         id: 1,
         platformOwnerId: 1,
         platformOwnerUsername: "owner",
-        operatorId: 10,
+        tenantId: 10,
         impersonation: true,
         httpMethod: "PUT",
         path: "/users/5/role",
@@ -40,7 +40,7 @@ const entries: PlatformAuditEntry[] = [
         id: 2,
         platformOwnerId: 1,
         platformOwnerUsername: "owner",
-        operatorId: null,
+        tenantId: null,
         impersonation: false,
         httpMethod: "POST",
         path: "/platform/owners",
@@ -53,11 +53,11 @@ const entries: PlatformAuditEntry[] = [
 describe("PlatformAuditPanel", () => {
     beforeEach(() => {
         jest.clearAllMocks();
-        getOperatorsMock.mockResolvedValue({data: [{operatorId: {value: 10}, companyName: "Acme"}]});
+        getTenantsMock.mockResolvedValue({data: [{tenantId: {value: 10}, companyName: "Acme"}]});
         getLatestMock.mockResolvedValue(entries);
     });
 
-    test("shows audited actions with operator name and result", async () => {
+    test("shows audited actions with tenant name and result", async () => {
         render(<PlatformAuditPanel />);
 
         expect(await screen.findByText("/users/5/role")).toBeInTheDocument();
@@ -66,11 +66,11 @@ describe("PlatformAuditPanel", () => {
         expect(screen.getByText(`${pl.superAdmin.audit.failure} · 400`)).toBeInTheDocument();
     });
 
-    test("reloads entries for selected operator", async () => {
+    test("reloads entries for selected tenant", async () => {
         render(<PlatformAuditPanel />);
         await screen.findAllByText("Acme · #10");
 
-        fireEvent.change(screen.getByLabelText(pl.superAdmin.audit.operator), {target: {value: "10"}});
+        fireEvent.change(screen.getByLabelText(pl.superAdmin.audit.tenant), {target: {value: "10"}});
 
         await waitFor(() => expect(getLatestMock).toHaveBeenLastCalledWith("10"));
     });

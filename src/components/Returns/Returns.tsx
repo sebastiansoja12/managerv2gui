@@ -159,7 +159,7 @@ function Returns({onOpenTab}: ReturnsProps) {
     const [selectedAssignee, setSelectedAssignee] = useState("");
 
     const usernamesById = useMemo(
-        () => new Map(users.map((operatorUser) => [String(operatorUser.userId?.value), operatorUser.username])),
+        () => new Map(users.map((tenantUser) => [String(tenantUser.userId?.value), tenantUser.username])),
         [users],
     );
 
@@ -182,8 +182,8 @@ function Returns({onOpenTab}: ReturnsProps) {
             returnPackage?.assignedDepartmentCode?.value,
             returnPackage?.returnedDepartmentCode?.value,
         ].filter(Boolean);
-        return users.filter((operatorUser) => !operatorUser.deleted
-            && departmentCodes.includes(operatorUser.departmentCode));
+        return users.filter((tenantUser) => !tenantUser.deleted
+            && departmentCodes.includes(tenantUser.departmentCode));
     }, [users, returnPackage]);
 
     useEffect(() => {
@@ -1036,9 +1036,9 @@ function Returns({onOpenTab}: ReturnsProps) {
                         value={selectedAssignee}
                         onChange={(event) => setSelectedAssignee(event.target.value)}
                     >
-                        {assignableUsers.map((operatorUser) => (
-                            <MenuItem key={String(operatorUser.userId.value)} value={String(operatorUser.userId.value)}>
-                                {userHandle(operatorUser.username)} · {operatorUser.firstName} {operatorUser.lastName}
+                        {assignableUsers.map((tenantUser) => (
+                            <MenuItem key={String(tenantUser.userId.value)} value={String(tenantUser.userId.value)}>
+                                {userHandle(tenantUser.username)} · {tenantUser.firstName} {tenantUser.lastName}
                             </MenuItem>
                         ))}
                     </TextField>

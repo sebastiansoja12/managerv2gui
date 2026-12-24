@@ -1,11 +1,11 @@
 import React from "react";
 import {fireEvent, render, screen} from "@testing-library/react";
-import OperatorConfigurationService from "../../hooks/OperatorConfigurationService";
+import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import pl from "../../i18n/translate";
 import CommunicationConfigurationPanel from "./CommunicationConfigurationPanel";
-import {defaultCommunicationConfiguration} from "./model/OperatorSettingsConfiguration";
+import {defaultCommunicationConfiguration} from "./model/TenantSettingsConfiguration";
 
-jest.mock("../../hooks/OperatorConfigurationService", () => ({
+jest.mock("../../hooks/TenantConfigurationService", () => ({
     __esModule: true,
     default: {
         getCurrentCommunicationConfiguration: jest.fn(),
@@ -13,9 +13,9 @@ jest.mock("../../hooks/OperatorConfigurationService", () => ({
     },
 }));
 
-const serviceMock = jest.mocked(OperatorConfigurationService);
+const serviceMock = jest.mocked(TenantConfigurationService);
 const labels = pl.globalConfiguration.communicationConfiguration;
-const validation = pl.globalConfiguration.operatorSettings.validation;
+const validation = pl.globalConfiguration.tenantSettings.validation;
 
 describe("CommunicationConfigurationPanel", () => {
     beforeEach(() => {

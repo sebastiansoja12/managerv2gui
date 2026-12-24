@@ -521,13 +521,6 @@
 .top-nav-language-switch button:hover { background: var(--nav-surface-hover); transform: scale(1.025); }
 .top-nav-language-switch .top-nav-language-active { background: var(--nav-accent); color: var(--accent-foreground); }
 
-.top-nav-theme-switch { border-bottom: 1px solid var(--nav-line); display: grid; gap: 8px; padding: 8px 9px 10px; }
-.top-nav-theme-switch > span { color: var(--nav-muted); font-size: 0.68rem; font-weight: 850; text-transform: none; }
-.top-nav-theme-switch > div { display: grid; gap: 4px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.top-nav-theme-switch button { background: var(--surface-secondary); border: 1px solid var(--nav-line); border-radius: 7px; color: var(--nav-text-soft); cursor: pointer; font: inherit; font-size: 0.67rem; font-weight: 800; min-height: 27px; padding: 0 5px; transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease; }
-.top-nav-theme-switch button:hover { border-color: rgba(var(--nav-accent-rgb), 0.56); color: var(--nav-text); transform: translateY(-1px); }
-.top-nav-theme-switch .top-nav-theme-active { background: rgba(var(--nav-accent-rgb), 0.17); border-color: rgba(var(--nav-accent-rgb), 0.56); color: var(--nav-accent); }
-
 .top-nav-dropdown-item {
     align-items: center;
     background: transparent;

@@ -14,7 +14,7 @@ import {
     Tune,
 } from "components/ui/icons";
 import {useAuthState} from "../../auth/AuthState";
-import {canEditOperatorConfiguration} from "../../config/roleAccess";
+import {canEditTenantConfiguration} from "../../config/roleAccess";
 import pl from "../../i18n/translate";
 import CommunicationConfigurationPanel from "./CommunicationConfigurationPanel";
 import CourierConfigurationPolicyPanel from "./CourierConfigurationPolicyPanel";
@@ -72,7 +72,7 @@ const departmentAdminSections: GlobalConfigurationSectionKey[] = ["departments"]
 
 function GlobalConfiguration() {
     const {user} = useAuthState();
-    const visibleSections = canEditOperatorConfiguration(user?.role) ? sections : departmentAdminSections;
+    const visibleSections = canEditTenantConfiguration(user?.role) ? sections : departmentAdminSections;
     const [selectedSection, setActiveSection] = useState<GlobalConfigurationSectionKey>(visibleSections[0]);
     const activeSection = visibleSections.includes(selectedSection) ? selectedSection : visibleSections[0];
     const activeSectionTranslation = pl.globalConfiguration.sections[activeSection];

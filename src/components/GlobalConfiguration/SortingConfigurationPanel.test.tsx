@@ -1,11 +1,11 @@
 import React from "react";
 import {fireEvent, render, screen, waitFor} from "@testing-library/react";
-import OperatorConfigurationService from "../../hooks/OperatorConfigurationService";
+import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import pl from "../../i18n/translate";
-import {defaultSortingConfiguration} from "./model/OperatorSettingsConfiguration";
+import {defaultSortingConfiguration} from "./model/TenantSettingsConfiguration";
 import SortingConfigurationPanel from "./SortingConfigurationPanel";
 
-jest.mock("../../hooks/OperatorConfigurationService", () => ({
+jest.mock("../../hooks/TenantConfigurationService", () => ({
     __esModule: true,
     default: {
         getCurrentSortingConfiguration: jest.fn(),
@@ -13,7 +13,7 @@ jest.mock("../../hooks/OperatorConfigurationService", () => ({
     },
 }));
 
-const serviceMock = jest.mocked(OperatorConfigurationService);
+const serviceMock = jest.mocked(TenantConfigurationService);
 const labels = pl.globalConfiguration.sortingConfiguration;
 
 describe("SortingConfigurationPanel", () => {
@@ -53,7 +53,7 @@ describe("SortingConfigurationPanel", () => {
         const threshold = await screen.findByDisplayValue("24");
         fireEvent.change(threshold, {target: {value: "0"}});
 
-        expect(screen.getByText(pl.globalConfiguration.operatorSettings.validation.min.replace("{min}", "1")))
+        expect(screen.getByText(pl.globalConfiguration.tenantSettings.validation.min.replace("{min}", "1")))
             .toBeInTheDocument();
         expect(screen.getByRole("button", {name: pl.common.saveChanges})).toBeDisabled();
     });

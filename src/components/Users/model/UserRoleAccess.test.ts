@@ -11,7 +11,7 @@ const user = (role: User["role"], departmentCode: string, userId = 2): User => (
     departmentCode,
     language: "pl",
     deleted: false,
-    operatorId: {value: 1},
+    tenantId: {value: 1},
     rolePermissions: [],
 });
 

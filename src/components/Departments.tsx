@@ -180,7 +180,7 @@ const Departments: React.FC<DepartmentsProps> = ({onOpenTab}) => {
     const createTranslations = pl.departments.create;
     const canViewArchivedDepartments = isAdministrator(currentUser?.role);
     const canArchiveDepartments = canManageUsers(currentUser?.role);
-    const departmentConfiguration = useDepartmentConfiguration(currentUser?.operatorId?.value);
+    const departmentConfiguration = useDepartmentConfiguration(currentUser?.tenantId?.value);
 
     const cityCount = useMemo(
         () => new Set(departments.map((department) => department.address?.city).filter(Boolean)).size,
@@ -241,7 +241,7 @@ const Departments: React.FC<DepartmentsProps> = ({onOpenTab}) => {
             || filteredDepartments[0]
             || null;
     }, [filteredDepartments, selectedDepartmentId]);
-    const selectedDepartmentConfiguration = useDepartmentConfiguration(currentUser?.operatorId?.value,
+    const selectedDepartmentConfiguration = useDepartmentConfiguration(currentUser?.tenantId?.value,
         selectedDepartment?.departmentId ?? null);
     const statusChangeReasonRequired = Boolean(
         selectedDepartmentConfiguration.lifecyclePolicy?.requireStatusChangeReason);

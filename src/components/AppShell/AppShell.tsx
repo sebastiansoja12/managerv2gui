@@ -43,7 +43,7 @@ import {
 } from "./tabState";
 import {OrganizationChatDockProvider} from "../Chat/ChatDockContext";
 import OrganizationChatDock from "../Chat/OrganizationChatDock";
-import {useOperatorCapabilities} from "./OperatorCapabilitiesContext";
+import {useTenantCapabilities} from "./TenantCapabilitiesContext";
 import UserOnboardingFlow from "../Onboarding/UserOnboardingFlow";
 
 const homeTab = (): AppTabDefinition => ({
@@ -118,7 +118,7 @@ function AppShell() {
     const userRole = authState.user?.role;
     const allowedOperationalProfiles = availableOperationalProfiles(userRole);
     const operationalProfile = resolveOperationalProfile(userRole, selectedOperationalProfile);
-    const {returnsStatus, paymentsStatus = "unavailable"} = useOperatorCapabilities();
+    const {returnsStatus, paymentsStatus = "unavailable"} = useTenantCapabilities();
 
     const activePath = normalizePath(location.pathname);
     const loginRoute = location.pathname === "/login";

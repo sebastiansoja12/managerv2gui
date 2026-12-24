@@ -4,19 +4,19 @@ export interface IdValue<T> {
     value: T;
 }
 
-export interface ReturnRequestOperator {
-    operatorId: IdValue<number>;
+export interface ReturnRequestTenant {
+    tenantId: IdValue<number>;
     name: string;
 }
 
 export interface ReturnRequestCodeRequest {
-    operatorId: IdValue<number>;
+    tenantId: IdValue<number>;
     trackingNumber: IdValue<string>;
     email: string;
 }
 
 export interface ReturnRequestConfirmation {
-    operatorId: IdValue<number>;
+    tenantId: IdValue<number>;
     trackingNumber: IdValue<string>;
     code: string;
     reasonCode: ReturnReasonCode;

@@ -2,7 +2,7 @@ import React from "react";
 import {fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import PlatformAnnouncementService from "../../../hooks/PlatformAnnouncementService";
 import pl from "../../../i18n/translate";
-import {Operator} from "../../Operators/model/Operator";
+import {Tenant} from "../../Tenants/model/Tenant";
 import AnnouncementsPanel from "./AnnouncementsPanel";
 
 jest.mock("../../../hooks/PlatformAnnouncementService", () => ({
@@ -15,7 +15,7 @@ jest.mock("../../../hooks/PlatformAnnouncementService", () => ({
     },
 }));
 
-jest.mock("../../../hooks/OperatorService", () => ({
+jest.mock("../../../hooks/TenantService", () => ({
     __esModule: true,
     default: {getAll: jest.fn()},
 }));
@@ -26,10 +26,10 @@ jest.mock("../../../api/errorMessage", () => ({
 
 const service = PlatformAnnouncementService as jest.Mocked<typeof PlatformAnnouncementService>;
 
-const operators = [
-    {operatorId: {value: 20}, companyName: "Acme"},
-    {operatorId: {value: 21}, companyName: "Beta"},
-] as unknown as Operator[];
+const tenants = [
+    {tenantId: {value: 20}, companyName: "Acme"},
+    {tenantId: {value: 21}, companyName: "Beta"},
+] as unknown as Tenant[];
 
 const texts = pl.superAdmin.announcements;
 
@@ -44,7 +44,7 @@ describe("AnnouncementsPanel", () => {
             status: "SCHEDULED",
             validFrom: null,
             validTo: null,
-            targetOperatorIds: [20],
+            targetTenantIds: [20],
             targetRoles: ["ADMIN"],
             createdBy: "owner",
         }]);
@@ -54,15 +54,15 @@ describe("AnnouncementsPanel", () => {
     });
 
     test("lists announcements with status and audience", async () => {
-        render(<AnnouncementsPanel operators={operators} />);
+        render(<AnnouncementsPanel tenants={tenants} />);
 
         expect(await screen.findByText("Planowany przestój")).toBeInTheDocument();
         expect(screen.getByText(texts.statuses.SCHEDULED)).toBeInTheDocument();
         expect(screen.getByText(/Acme · /)).toBeInTheDocument();
     });
 
-    test("creates announcement targeted to selected operator and role", async () => {
-        render(<AnnouncementsPanel operators={operators} />);
+    test("creates announcement targeted to selected tenant and role", async () => {
+        render(<AnnouncementsPanel tenants={tenants} />);
         await screen.findByText("Planowany przestój");
 
         fireEvent.click(screen.getByRole("button", {name: texts.create}));
@@ -75,7 +75,7 @@ describe("AnnouncementsPanel", () => {
         await waitFor(() => expect(service.create).toHaveBeenCalledWith(expect.objectContaining({
             message: "Aktualizacja",
             severity: "INFO",
-            targetOperatorIds: [21],
+            targetTenantIds: [21],
             targetRoles: ["SUPERADMIN"],
             validFrom: null,
             validTo: null,
@@ -84,7 +84,7 @@ describe("AnnouncementsPanel", () => {
     });
 
     test("updates existing announcement", async () => {
-        render(<AnnouncementsPanel operators={operators} />);
+        render(<AnnouncementsPanel tenants={tenants} />);
         fireEvent.click(await screen.findByRole("button", {name: texts.edit}));
         const dialog = await screen.findByRole("dialog");
 
@@ -92,13 +92,13 @@ describe("AnnouncementsPanel", () => {
 
         await waitFor(() => expect(service.update).toHaveBeenCalledWith(1, expect.objectContaining({
             title: "Przestój",
-            targetOperatorIds: [20],
+            targetTenantIds: [20],
             targetRoles: ["ADMIN"],
         })));
     });
 
     test("deletes announcement after confirmation", async () => {
-        render(<AnnouncementsPanel operators={operators} />);
+        render(<AnnouncementsPanel tenants={tenants} />);
         fireEvent.click(await screen.findByRole("button", {name: texts.deleteAction}));
 
         fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", {name: texts.deleteAction}));

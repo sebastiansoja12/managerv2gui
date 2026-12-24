@@ -1,24 +1,24 @@
 import React from "react";
-import OperatorConfigurationService from "../../hooks/OperatorConfigurationService";
+import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import pl from "../../i18n/translate";
 import {
     CommunicationConfigurationApi,
     defaultCommunicationConfiguration,
-} from "./model/OperatorSettingsConfiguration";
-import OperatorSettingsPanel, {OperatorSettingGroup} from "./OperatorSettingsPanel";
+} from "./model/TenantSettingsConfiguration";
+import TenantSettingsPanel, {TenantSettingGroup} from "./TenantSettingsPanel";
 
 const loadCommunicationConfiguration = async () => (
-    await OperatorConfigurationService.getCurrentCommunicationConfiguration()
+    await TenantConfigurationService.getCurrentCommunicationConfiguration()
 ).data;
 
 const saveCommunicationConfiguration = async (configuration: CommunicationConfigurationApi) => (
-    await OperatorConfigurationService.updateCurrentCommunicationConfiguration(configuration)
+    await TenantConfigurationService.updateCurrentCommunicationConfiguration(configuration)
 ).data;
 
 function CommunicationConfigurationPanel() {
     const labels = pl.globalConfiguration.communicationConfiguration;
-    const units = pl.globalConfiguration.operatorSettings.units;
-    const groups: OperatorSettingGroup[] = [
+    const units = pl.globalConfiguration.tenantSettings.units;
+    const groups: TenantSettingGroup[] = [
         {
             key: "email",
             fields: [
@@ -46,7 +46,7 @@ function CommunicationConfigurationPanel() {
     ];
 
     return (
-        <OperatorSettingsPanel<CommunicationConfigurationApi>
+        <TenantSettingsPanel<CommunicationConfigurationApi>
             defaults={defaultCommunicationConfiguration}
             groups={groups}
             labels={labels}

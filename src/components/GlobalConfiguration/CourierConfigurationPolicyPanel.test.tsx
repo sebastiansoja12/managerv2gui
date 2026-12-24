@@ -13,7 +13,7 @@ const mockedService = CourierConfigurationService as jest.Mocked<typeof CourierC
 const translation = pl.globalConfiguration.courierConfiguration;
 const policy = {
     enforcedSettings: {REQUIRE_PICKUP_SCAN: true},
-    operatorRequiredSettings: [],
+    tenantRequiredSettings: [],
     version: 3,
     updatedAt: null,
     updatedBy: null,
@@ -40,9 +40,9 @@ describe("CourierConfigurationPolicyPanel", () => {
         expect(screen.getByRole("button", {name: translation.actions.savePolicy})).toBeDisabled();
     });
 
-    it("locks settings required by the operator", async () => {
+    it("locks settings required by the tenant", async () => {
         mockedService.getPolicy.mockResolvedValue({
-            data: {...policy, enforcedSettings: {REQUIRE_DELIVERY_PHOTO: false}, operatorRequiredSettings: ["REQUIRE_DELIVERY_PHOTO"]},
+            data: {...policy, enforcedSettings: {REQUIRE_DELIVERY_PHOTO: false}, tenantRequiredSettings: ["REQUIRE_DELIVERY_PHOTO"]},
             status: 200,
         } as never);
         render(<CourierConfigurationPolicyPanel/>);
@@ -52,13 +52,13 @@ describe("CourierConfigurationPolicyPanel", () => {
             .getByRole("radio", {name: translation.policy.modes.ENFORCED_ON});
         expect(enforcedOn).toBeChecked();
         expect(enforcedOn).toBeDisabled();
-        expect(screen.getByText(translation.policy.operatorRequired)).toBeInTheDocument();
+        expect(screen.getByText(translation.policy.tenantRequired)).toBeInTheDocument();
     });
 
     it("shows which setting the backend rejected", async () => {
         mockedService.updatePolicy.mockRejectedValue({
             message: "Supplier configuration is invalid",
-            details: {fieldErrors: [{field: "REQUIRE_DELIVERY_PHOTO", code: "RELAXES_OPERATOR_REQUIREMENT"}]},
+            details: {fieldErrors: [{field: "REQUIRE_DELIVERY_PHOTO", code: "RELAXES_TENANT_REQUIREMENT"}]},
         });
         render(<CourierConfigurationPolicyPanel/>);
 
@@ -67,7 +67,7 @@ describe("CourierConfigurationPolicyPanel", () => {
             .getByRole("radio", {name: translation.policy.modes.ENFORCED_OFF}));
         fireEvent.click(screen.getByRole("button", {name: translation.actions.savePolicy}));
 
-        expect(await screen.findByText(translation.validation.RELAXES_OPERATOR_REQUIREMENT)).toBeInTheDocument();
+        expect(await screen.findByText(translation.validation.RELAXES_TENANT_REQUIREMENT)).toBeInTheDocument();
     });
 
     it("saves the policy after a mode is changed", async () => {

@@ -22,7 +22,7 @@ import ReturnService from "../../hooks/ReturnService";
 import ShipmentService from "../../hooks/ShipmentService";
 import pl from "../../i18n/translate";
 import {AppTabDefinition} from "../AppShell/types";
-import {useOperatorCapabilities} from "../AppShell/OperatorCapabilitiesContext";
+import {useTenantCapabilities} from "../AppShell/TenantCapabilitiesContext";
 import {DepartmentRelation} from "../Departments/model/DepartmentRelation";
 import {ReturnPackageDto} from "../Returns/model/ReturnPackage";
 import {ShipmentDto, ShipmentStatusDto} from "../Shipment/dto/ShipmentDto";
@@ -252,7 +252,7 @@ function TurnoverChart({currency, periodDays, series}: TurnoverChartProps) {
 function OperationalDashboard({onOpenTab}: OperationalDashboardProps) {
     const navigate = useNavigate();
     const {user} = useAuthState();
-    const {returnsStatus} = useOperatorCapabilities();
+    const {returnsStatus} = useTenantCapabilities();
     const returnsAvailable = returnsStatus === "available";
     const [lookupValue, setLookupValue] = useState("");
     const [periodDays, setPeriodDays] = useState<DashboardPeriodDays>(7);

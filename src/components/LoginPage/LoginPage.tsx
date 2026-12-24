@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
 import { Alert, Box, Button, Container, TextField, Typography } from "components/ui";
+import {Edit, Inventory2, LocationOn} from "components/ui/icons";
 import AuthService from '../../hooks/AuthService';
+import ThemeSwitcher from "./ThemeSwitcher";
 import {LoginRequest} from "./model/LoginRequest";
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {authenticateCurrentUser} from "../../auth/AuthSession";
 import pl from "../../i18n/translate";
 import {AxiosError} from "axios";
 import {isRateLimitResponse} from "../RateLimit/rateLimitStore";
 
+const CLIENT_LINK_CLASS = "flex items-center justify-center gap-2 rounded-xl border border-border px-3 py-2.5 text-sm font-semibold text-foreground no-underline transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 const Login: React.FC = () => {
     const [username, setUsername] = useState<string>('');
@@ -36,6 +39,7 @@ const Login: React.FC = () => {
 
     return (
         <main className="login-page grid min-h-screen place-items-center bg-background px-4 py-10">
+            <ThemeSwitcher/>
             <Container maxWidth="xs" className="max-w-md px-0">
                 <section className="login-card rounded-3xl border border-border bg-card p-6 text-left shadow-floating sm:p-8">
                     <div className="login-heading mb-7 text-center">
@@ -80,6 +84,12 @@ const Login: React.FC = () => {
                         {pl.login.submit}
                     </Button>
                 </Box>
+                    <nav aria-labelledby="login-client-section" className="mt-7 grid gap-3 border-t border-border pt-6">
+                        <p id="login-client-section" className="m-0 text-center text-sm text-muted-foreground">{pl.login.clientSection}</p>
+                        <Link data-ui="button" data-variant="outlined" className={CLIENT_LINK_CLASS} to="/track"><LocationOn/>{pl.shipmentTracking.page.title}</Link>
+                        <Link data-ui="button" data-variant="outlined" className={CLIENT_LINK_CLASS} to="/shipment-edit"><Edit/>{pl.shipmentEdit.page.title}</Link>
+                        <Link data-ui="button" data-variant="outlined" className={CLIENT_LINK_CLASS} to="/return-request"><Inventory2/>{pl.returnRequest.page.title}</Link>
+                    </nav>
                 </section>
             </Container>
         </main>

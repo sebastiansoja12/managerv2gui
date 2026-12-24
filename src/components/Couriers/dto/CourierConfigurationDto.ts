@@ -45,8 +45,8 @@ export type CourierConfigurationViolationCode =
     | "SUBSTITUTE_SELF"
     | "SUBSTITUTE_UNAVAILABLE"
     | "ENFORCED_BY_POLICY"
-    | "RELAXES_OPERATOR_REQUIREMENT"
-    | "EXCEEDS_OPERATOR_LIMIT";
+    | "RELAXES_TENANT_REQUIREMENT"
+    | "EXCEEDS_TENANT_LIMIT";
 
 export interface CourierSettingDefinitionDto {
     setting: CourierSetting;
@@ -109,7 +109,7 @@ export interface SubstituteCourierDto {
 
 export interface CourierConfigurationPolicyDto {
     enforcedSettings: Partial<Record<CourierSetting, boolean>>;
-    operatorRequiredSettings: CourierSetting[];
+    tenantRequiredSettings: CourierSetting[];
     version: number | null;
     updatedAt: string | null;
     updatedBy: number | null;

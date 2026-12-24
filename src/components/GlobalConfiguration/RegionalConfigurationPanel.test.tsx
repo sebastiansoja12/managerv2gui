@@ -1,11 +1,11 @@
 import React from "react";
 import {fireEvent, render, screen, waitFor} from "@testing-library/react";
-import OperatorConfigurationService from "../../hooks/OperatorConfigurationService";
+import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import pl from "../../i18n/translate";
-import {defaultRegionalConfiguration} from "./model/OperatorSettingsConfiguration";
+import {defaultRegionalConfiguration} from "./model/TenantSettingsConfiguration";
 import RegionalConfigurationPanel from "./RegionalConfigurationPanel";
 
-jest.mock("../../hooks/OperatorConfigurationService", () => ({
+jest.mock("../../hooks/TenantConfigurationService", () => ({
     __esModule: true,
     default: {
         getCurrentRegionalConfiguration: jest.fn(),
@@ -13,7 +13,7 @@ jest.mock("../../hooks/OperatorConfigurationService", () => ({
     },
 }));
 
-const serviceMock = jest.mocked(OperatorConfigurationService);
+const serviceMock = jest.mocked(TenantConfigurationService);
 const labels = pl.globalConfiguration.regionalConfiguration;
 
 describe("RegionalConfigurationPanel", () => {
@@ -45,7 +45,7 @@ describe("RegionalConfigurationPanel", () => {
             workingDayStart: "07:00",
             saturdayWorkingDay: true,
         }));
-        expect(await screen.findByText(pl.globalConfiguration.operatorSettings.saved)).toBeInTheDocument();
+        expect(await screen.findByText(pl.globalConfiguration.tenantSettings.saved)).toBeInTheDocument();
         expect(start).toBeInTheDocument();
     });
 

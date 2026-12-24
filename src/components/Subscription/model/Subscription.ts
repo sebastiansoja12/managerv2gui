@@ -4,8 +4,8 @@ export type SubscriptionPlan = typeof SUBSCRIPTION_PLANS[number];
 
 export type SubscriptionStatus = "NOT_STARTED" | "ACTIVE" | "EXPIRED";
 
-export type OperatorSubscription = {
-    operatorId: {value: number | string};
+export type TenantSubscription = {
+    tenantId: {value: number | string};
     plan: SubscriptionPlan;
     startDate: string;
     endDate: string;

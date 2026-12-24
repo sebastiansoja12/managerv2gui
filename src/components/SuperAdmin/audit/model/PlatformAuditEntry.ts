@@ -2,7 +2,7 @@ export type PlatformAuditEntry = {
     id: number;
     platformOwnerId: number;
     platformOwnerUsername: string;
-    operatorId?: number | null;
+    tenantId?: number | null;
     impersonatedUserId?: number | null;
     impersonation: boolean;
     httpMethod: string;

@@ -2,7 +2,7 @@ export type ImpersonationConsentStatus = "PENDING" | "APPROVED" | "REJECTED" | "
 
 export type ImpersonationConsent = {
     id: number | string;
-    operatorId: number | string;
+    tenantId: number | string;
     platformOwnerId: number | string;
     platformOwnerUsername?: string | null;
     reason?: string | null;

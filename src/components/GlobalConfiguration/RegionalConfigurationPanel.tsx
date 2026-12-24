@@ -1,8 +1,8 @@
 import React from "react";
-import OperatorConfigurationService from "../../hooks/OperatorConfigurationService";
+import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import pl from "../../i18n/translate";
-import {defaultRegionalConfiguration, RegionalConfigurationApi} from "./model/OperatorSettingsConfiguration";
-import OperatorSettingsPanel, {OperatorSettingGroup} from "./OperatorSettingsPanel";
+import {defaultRegionalConfiguration, RegionalConfigurationApi} from "./model/TenantSettingsConfiguration";
+import TenantSettingsPanel, {TenantSettingGroup} from "./TenantSettingsPanel";
 
 const TIME_ZONES = [
     "Europe/Warsaw",
@@ -17,11 +17,11 @@ const TIME_ZONES = [
 ];
 
 const loadRegionalConfiguration = async () => (
-    await OperatorConfigurationService.getCurrentRegionalConfiguration()
+    await TenantConfigurationService.getCurrentRegionalConfiguration()
 ).data;
 
 const saveRegionalConfiguration = async (configuration: RegionalConfigurationApi) => (
-    await OperatorConfigurationService.updateCurrentRegionalConfiguration(configuration)
+    await TenantConfigurationService.updateCurrentRegionalConfiguration(configuration)
 ).data;
 
 export const validateRegionalConfiguration = (configuration: RegionalConfigurationApi) => (
@@ -32,7 +32,7 @@ export const validateRegionalConfiguration = (configuration: RegionalConfigurati
 
 function RegionalConfigurationPanel() {
     const labels = pl.globalConfiguration.regionalConfiguration;
-    const groups: OperatorSettingGroup[] = [
+    const groups: TenantSettingGroup[] = [
         {
             key: "locale",
             fields: [
@@ -55,7 +55,7 @@ function RegionalConfigurationPanel() {
     ];
 
     return (
-        <OperatorSettingsPanel<RegionalConfigurationApi>
+        <TenantSettingsPanel<RegionalConfigurationApi>
             defaults={defaultRegionalConfiguration}
             groups={groups}
             labels={labels}

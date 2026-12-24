@@ -43,7 +43,7 @@ export type User = {
     departmentCode: string;
     language: string;
     deleted: boolean;
-    operatorId: Identifier;
+    tenantId: Identifier;
     rolePermissions: Array<{role: string}>;
     createdAt?: string;
     updatedAt?: string;

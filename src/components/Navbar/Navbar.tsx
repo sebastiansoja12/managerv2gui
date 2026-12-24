@@ -49,8 +49,7 @@ import ImpersonationConsentNotifications from "../Impersonation/ImpersonationCon
 import pl from "../../i18n/translate";
 import {Language, translations} from "../../i18n";
 import {clearStoredTabs} from "../AppShell/tabStorage";
-import {AppTheme, useAppTheme} from "../../theme/ThemeProvider";
-import {arePickupPointsDisabled, useOperatorCapabilities} from "../AppShell/OperatorCapabilitiesContext";
+import {arePickupPointsDisabled, useTenantCapabilities} from "../AppShell/TenantCapabilitiesContext";
 import PalletCreateDialog from "../Pallets/PalletCreateDialog";
 import HomeModuleTiles from "../Home/HomeModuleTiles";
 import {emitOnboardingEvent} from "../Onboarding/onboardingEvents";
@@ -191,8 +190,7 @@ function Navbar({
     const islandRef = React.useRef<HTMLDivElement>(null);
     const expansionRef = React.useRef<HTMLDivElement>(null);
     const {user} = useAuthState();
-    const {returnsStatus, paymentsStatus = "unavailable", features} = useOperatorCapabilities();
-    const {theme, setTheme} = useAppTheme();
+    const {returnsStatus, paymentsStatus = "unavailable", features} = useTenantCapabilities();
 
     const environment = getAppEnvironment();
     const actingOnBehalf = Boolean(user?.homeDepartmentCode && user.homeDepartmentCode !== user.departmentCode);
@@ -625,47 +623,6 @@ function Navbar({
 
     const renderProfilePanel = () => (
         <section aria-label={pl.navigation.profile} className="top-nav-profile-panel">
-            <div className="top-nav-theme-switch">
-                <span>Motyw aplikacji</span>
-                <div role="group" aria-label="Wybierz motyw aplikacji">
-                    {([
-                        ["system", pl.common.themes.system],
-                        ["logistics-light", pl.common.themes.logisticsLight],
-                        ["pearl", pl.common.themes.pearl],
-                        ["sand", pl.common.themes.sand],
-                        ["nocturne", pl.common.themes.nocturne],
-                        ["dusk", pl.common.themes.dusk],
-                        ["high-contrast", pl.common.themes.highContrast],
-                        ["operations-dark", pl.common.themes.operationsDark],
-                        ["warehouse", pl.common.themes.warehouse],
-                        ["night-shift", pl.common.themes.nightShift],
-                        ["neon-dark", pl.common.themes.neonDark],
-                        ["cyberpunk", pl.common.themes.cyberpunk],
-                        ["terminal-green", pl.common.themes.terminalGreen],
-                        ["arctic-dark", pl.common.themes.arcticDark],
-                        ["graphite-red", pl.common.themes.graphiteRed],
-                        ["electric-blue", pl.common.themes.electricBlue],
-                        ["ultraviolet", pl.common.themes.ultraviolet],
-                        ["graphite-deep", pl.common.themes.graphiteDeep],
-                        ["acid-lime", pl.common.themes.acidLime],
-                        ["deep-ocean", pl.common.themes.deepOcean],
-                        ["aubergine", pl.common.themes.aubergine],
-                        ["midnight-blue", pl.common.themes.midnightBlue],
-                        ["carbon", pl.common.themes.carbon],
-                        ["courier-blue", pl.common.themes.courierBlue],
-                    ] as Array<[AppTheme, string]>).map(([value, label]) => (
-                        <button
-                            aria-pressed={theme === value}
-                            className={theme === value ? "top-nav-theme-active" : ""}
-                            key={value}
-                            onClick={() => setTheme(value)}
-                            type="button"
-                        >
-                            {label}
-                        </button>
-                    ))}
-                </div>
-            </div>
             <div className="top-nav-language-switch">
                 <span>{pl.common.language}</span>
                 <div>

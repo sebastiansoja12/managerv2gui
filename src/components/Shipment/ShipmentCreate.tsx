@@ -33,8 +33,8 @@ import pl from "../../i18n/translate";
 import {PickupPointSummary} from "../PickupPoints/model/PickupPoint";
 import ShipmentDeliveryPointMapDialog from "./ShipmentDeliveryPointMapDialog";
 import ShipmentPostalCodeField from "./ShipmentPostalCodeField";
-import {isFeatureDisabled, useOperatorCapabilities} from "../AppShell/OperatorCapabilitiesContext";
-import {Feature} from "../Operators/model/Operator";
+import {isFeatureDisabled, useTenantCapabilities} from "../AppShell/TenantCapabilitiesContext";
+import {Feature} from "../Tenants/model/Tenant";
 import {emitOnboardingEvent} from "../Onboarding/onboardingEvents";
 import "./styles/shipments.css";
 
@@ -124,7 +124,7 @@ const ShipmentCreate: React.FC = () => {
     const [contentDescription, setContentDescription] = useState<string>(similarShipment?.contentDescription || "");
     const [customerReference, setCustomerReference] = useState<string>(similarShipment?.customerReference || "");
     const [buyerTaxId, setBuyerTaxId] = useState<string>("");
-    const {paymentsStatus, features} = useOperatorCapabilities();
+    const {paymentsStatus, features} = useTenantCapabilities();
     const featureEnabled = (feature: Feature | undefined) => !feature || !isFeatureDisabled(features, feature);
     const availablePickupMethods = pickupMethods.filter((method) => method === "COURIER" || featureEnabled(methodFeatures[method]));
     const availableDeliveryMethods = deliveryMethods.filter((method) => featureEnabled(methodFeatures[method]));

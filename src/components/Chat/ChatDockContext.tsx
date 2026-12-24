@@ -34,7 +34,7 @@ export function OrganizationChatDockProvider({children, service = OrganizationCh
 }) {
     const {user, status} = useAuthState();
     const identity = status === "authenticated" && user
-        ? `${user.operatorId?.value}:${user.userId.value}` : "";
+        ? `${user.tenantId?.value}:${user.userId.value}` : "";
     const onlineUserIds = useChatPresence(service, identity);
     const [openChats, setOpenChats] = useState<OpenOrganizationChat[]>([]);
     const [summaries, setSummaries] = useState<Record<string, ChatSummary>>({});

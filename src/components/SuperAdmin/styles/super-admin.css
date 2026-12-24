@@ -329,7 +329,7 @@ button.super-admin-table-row {
     box-shadow: inset 3px 0 var(--brand-accent);
 }
 
-.super-admin-operator-cell,
+.super-admin-tenant-cell,
 .super-admin-chip-group {
     align-items: center;
     display: flex;
@@ -351,15 +351,15 @@ button.super-admin-table-row {
     width: 38px;
 }
 
-.super-admin-operator-cell strong,
-.super-admin-operator-cell small {
+.super-admin-tenant-cell strong,
+.super-admin-tenant-cell small {
     display: block;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.super-admin-operator-cell small {
+.super-admin-tenant-cell small {
     color: #99a1af;
     font-size: 0.78rem;
     margin-top: 4px;
@@ -862,7 +862,7 @@ button.super-admin-table-row {
     box-shadow: inset 3px 0 var(--primary);
 }
 
-.super-admin-operator-cell small,
+.super-admin-tenant-cell small,
 .super-admin-panel-header span,
 .super-admin-metric-card small {
     color: var(--muted-foreground);
@@ -906,8 +906,8 @@ button.super-admin-table-row {
     color: var(--primary);
 }
 
-/* Selected operator workspace. */
-.super-admin-operator-workspace {
+/* Selected tenant workspace. */
+.super-admin-tenant-workspace {
     display: flex;
     flex-direction: column;
     gap: 18px;

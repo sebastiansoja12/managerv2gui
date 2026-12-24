@@ -6,7 +6,7 @@ export type UserIdDto = {
     value: number;
 };
 
-export type OperatorIdDto = {
+export type TenantIdDto = {
     value: number;
 };
 
@@ -24,7 +24,7 @@ export type CurrentUserDto = {
     apiKey?: string | null;
     rolePermissions: RolePermissionApi[];
     deleted: boolean;
-    operatorId?: OperatorIdDto | null;
+    tenantId?: TenantIdDto | null;
     createdAt: string;
     updatedAt: string;
 };

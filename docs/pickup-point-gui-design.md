@@ -69,7 +69,7 @@ Jedna strona z czytelnymi grupami pól, zgodna z gęstymi ekranami operacyjnymi 
 | Dane punktu | Kod, nazwa, typ: punkt obsługiwany/automat. Kod tylko przy tworzeniu. |
 | Usługi | „Przyjmuje nadania”, „Wydaje przesyłki odbiorcom”; minimum jedna usługa. |
 | Adres i położenie | Kraj, kod pocztowy, miasto, ulica, budynek i lokal; współrzędne wyznacza backend przez PathFinder. |
-| Obsługa logistyczna | Oddział z katalogu bieżącego operatora; aktywny wymagany do aktywacji punktu. |
+| Obsługa logistyczna | Oddział z katalogu bieżącego tenanta; aktywny wymagany do aktywacji punktu. |
 | Dostępność | Strefa czasowa, 24/7 lub siedem dni tygodnia, przedziały, wyjątki dla dat. |
 | Kontakt i dostęp | Telefon, e-mail, instrukcja dotarcia. |
 | Ograniczenia usług | Obsługiwane standardowe rozmiary, zgoda na dangerous goods domyślnie wyłączona. |
@@ -88,7 +88,7 @@ zmiana adresu powoduje ponowne geokodowanie po stronie backendu. W `CLOSED` cał
 do odczytu.
 
 Walidacja przy polach: wymagane wartości, długości, kod, kompletność par,
-przedziały godzin i minimum jednej usługi. Backend pozostaje autorytatywny dla unikalności, operatora,
+przedziały godzin i minimum jednej usługi. Backend pozostaje autorytatywny dla unikalności, tenanta,
 statusu oddziału i przejść stanu. Błąd nie czyści wprowadzonych danych.
 
 Przy HTTP 409 konfliktu wersji: „Punkt został zmieniony przez inną osobę. Wczytaj aktualne dane”.

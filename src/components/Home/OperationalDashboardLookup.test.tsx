@@ -2,7 +2,7 @@ import React from "react";
 import {fireEvent, render, screen} from "@testing-library/react";
 import {MemoryRouter} from "react-router-dom";
 import pl from "../../i18n/translate";
-import {OperatorCapabilitiesContext} from "../AppShell/OperatorCapabilitiesContext";
+import {TenantCapabilitiesContext} from "../AppShell/TenantCapabilitiesContext";
 import OperationalDashboard from "./OperationalDashboard";
 
 test("opens shipment details from the operational dashboard by tracking number", async () => {
@@ -25,13 +25,13 @@ test("opens shipment details from the operational dashboard by tracking number",
     });
 });
 
-test("hides return dashboard sections when the operator cannot use returns", () => {
+test("hides return dashboard sections when the tenant cannot use returns", () => {
     render(
-        <OperatorCapabilitiesContext.Provider value={{returnsStatus: "unavailable"}}>
+        <TenantCapabilitiesContext.Provider value={{returnsStatus: "unavailable"}}>
             <MemoryRouter>
                 <OperationalDashboard />
             </MemoryRouter>
-        </OperatorCapabilitiesContext.Provider>,
+        </TenantCapabilitiesContext.Provider>,
     );
 
     expect(screen.queryByText(pl.home.dashboard.metrics.returns)).not.toBeInTheDocument();

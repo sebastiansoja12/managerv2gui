@@ -4,10 +4,10 @@ import {MemoryRouter, Route, Routes} from "react-router-dom";
 import ShipmentService from "../../hooks/ShipmentService";
 import DeliveryService from "../../hooks/DeliveryService";
 import DepartmentService from "../../hooks/DepartmentService";
-import OperatorConfigurationService from "../../hooks/OperatorConfigurationService";
+import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import PickupPointService from "../../hooks/PickupPointService";
 import ShipmentContentService from "../../hooks/ShipmentContentService";
-import {OperatorCapabilitiesContext} from "../AppShell/OperatorCapabilitiesContext";
+import {TenantCapabilitiesContext} from "../AppShell/TenantCapabilitiesContext";
 import pl from "../../i18n/translate";
 import ShipmentDetails from "./ShipmentDetails";
 
@@ -24,7 +24,7 @@ jest.mock("../../hooks/DeliveryService", () => ({__esModule: true, default: {
 jest.mock("../../hooks/DepartmentService", () => ({__esModule: true, default: {
     getAll: jest.fn().mockResolvedValue({data: []}),
 }}));
-jest.mock("../../hooks/OperatorConfigurationService", () => ({__esModule: true, default: {
+jest.mock("../../hooks/TenantConfigurationService", () => ({__esModule: true, default: {
     getCurrentShipmentConfiguration: jest.fn().mockResolvedValue({data: {}}),
 }}));
 jest.mock("../../hooks/PickupPointService", () => ({__esModule: true, default: {
@@ -80,14 +80,14 @@ const delivery = {
 };
 
 const renderDetails = (byTracking: boolean) => render(
-    <OperatorCapabilitiesContext.Provider value={{returnsStatus: "available"}}>
+    <TenantCapabilitiesContext.Provider value={{returnsStatus: "available"}}>
         <MemoryRouter initialEntries={["/shipments/tracking/MGR-10/edit"]}>
             <Routes>
                 <Route path="/shipments/tracking/:trackingNumber/edit" element={<ShipmentDetails />} />
                 <Route path="/returns/:returnId" element={<div>Return details destination</div>} />
             </Routes>
         </MemoryRouter>
-    </OperatorCapabilitiesContext.Provider>,
+    </TenantCapabilitiesContext.Provider>,
 );
 
 describe("ShipmentDetails return data from Manager", () => {
@@ -95,7 +95,7 @@ describe("ShipmentDetails return data from Manager", () => {
         jest.clearAllMocks();
         (DeliveryService.getByTrackingNumber as jest.Mock).mockRejectedValue({status: 404});
         (DepartmentService.getAll as jest.Mock).mockResolvedValue({data: []});
-        (OperatorConfigurationService.getCurrentShipmentConfiguration as jest.Mock).mockResolvedValue({data: {}});
+        (TenantConfigurationService.getCurrentShipmentConfiguration as jest.Mock).mockResolvedValue({data: {}});
         (PickupPointService.getById as jest.Mock).mockResolvedValue({data: {code: "KS_1"}});
         (ShipmentContentService.listNotes as jest.Mock).mockResolvedValue({data: []});
         (ShipmentContentService.listDocuments as jest.Mock).mockResolvedValue({data: []});

@@ -6,7 +6,7 @@ import {CurrentUserDto} from "../../auth/UserProfileDto";
 import DeliveryNetworkService from "../../hooks/DeliveryNetworkService";
 import DepartmentService from "../../hooks/DepartmentService";
 import ShipmentService from "../../hooks/ShipmentService";
-import {OperatorCapabilitiesContext} from "../AppShell/OperatorCapabilitiesContext";
+import {TenantCapabilitiesContext} from "../AppShell/TenantCapabilitiesContext";
 import OperationalDashboard from "./OperationalDashboard";
 
 jest.mock("../../hooks/ShipmentService", () => ({
@@ -44,11 +44,11 @@ describe("operational dashboard data", () => {
     it("loads department shipments of the dashboard period once", async () => {
         render(
             <React.StrictMode>
-                <OperatorCapabilitiesContext.Provider value={{returnsStatus: "unavailable"}}>
+                <TenantCapabilitiesContext.Provider value={{returnsStatus: "unavailable"}}>
                     <MemoryRouter>
                         <OperationalDashboard/>
                     </MemoryRouter>
-                </OperatorCapabilitiesContext.Provider>
+                </TenantCapabilitiesContext.Provider>
             </React.StrictMode>,
         );
 
@@ -62,13 +62,13 @@ describe("operational dashboard data", () => {
         expect(DeliveryNetworkService.getCurrentNetwork).toHaveBeenCalledTimes(1);
     });
 
-    it("waits until operator capabilities are known", () => {
+    it("waits until tenant capabilities are known", () => {
         render(
-            <OperatorCapabilitiesContext.Provider value={{returnsStatus: "loading"}}>
+            <TenantCapabilitiesContext.Provider value={{returnsStatus: "loading"}}>
                 <MemoryRouter>
                     <OperationalDashboard/>
                 </MemoryRouter>
-            </OperatorCapabilitiesContext.Provider>,
+            </TenantCapabilitiesContext.Provider>,
         );
 
         expect(ShipmentService.search).not.toHaveBeenCalled();

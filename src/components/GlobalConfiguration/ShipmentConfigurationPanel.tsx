@@ -16,7 +16,7 @@ import {
 import {CheckCircle, InfoOutlined, Save, Settings} from "components/ui/icons";
 import {getBackendErrorMessage} from "../../api/errorMessage";
 import {useAuthState} from "../../auth/AuthState";
-import OperatorConfigurationService from "../../hooks/OperatorConfigurationService";
+import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import pl from "../../i18n/translate";
 import {
     CashOnDeliveryPaymentMethodApi,
@@ -738,10 +738,10 @@ type ShipmentConfigurationPanelProps = {
     persistLocally?: boolean;
 };
 
-const currentOperatorSource: ShipmentConfigurationSource = {
-    load: async () => (await OperatorConfigurationService.getCurrentShipmentConfiguration()).data,
+const currentTenantSource: ShipmentConfigurationSource = {
+    load: async () => (await TenantConfigurationService.getCurrentShipmentConfiguration()).data,
     save: async (section, configuration) => (
-        await OperatorConfigurationService.updateCurrentShipmentConfigurationSection(section, configuration[section])
+        await TenantConfigurationService.updateCurrentShipmentConfigurationSection(section, configuration[section])
     ).data,
 };
 
@@ -757,7 +757,7 @@ const rememberConfiguration = (persistLocally: boolean, configuration: ShipmentC
 };
 
 export function ShipmentConfigurationPanel({
-    source = currentOperatorSource,
+    source = currentTenantSource,
     departmentCode: departmentCodeOverride,
     persistLocally = true,
 }: ShipmentConfigurationPanelProps = {}) {
@@ -1141,12 +1141,12 @@ export function ShipmentConfigurationPanel({
                             {value: "both", label: shipmentConfiguration.cashOnDeliveryPaymentMethodOptions.both},
                         ])}
                         {renderInputSetting("requireInsuranceAboveValue", shipmentConfiguration.fields.requireInsuranceAboveValue.label, shipmentConfiguration.fields.requireInsuranceAboveValue.hint, {min: "0", step: "0.01", type: "number", unit: shipmentConfiguration.units.currency})}
-                        {renderInputSetting("paymentDeadlineHours", pl.billing.operatorBilling.paymentDeadlineHours.label, pl.billing.operatorBilling.paymentDeadlineHours.hint, {min: "1", step: "1", type: "number", unit: shipmentConfiguration.units.hours})}
-                        {renderInputSetting("billingStreet", pl.billing.operatorBilling.billingStreet.label, pl.billing.operatorBilling.billingStreet.hint)}
-                        {renderInputSetting("billingPostalCode", pl.billing.operatorBilling.billingPostalCode.label, pl.billing.operatorBilling.billingPostalCode.hint)}
-                        {renderInputSetting("billingCity", pl.billing.operatorBilling.billingCity.label, pl.billing.operatorBilling.billingCity.hint)}
-                        {renderInputSetting("billingCountryCode", pl.billing.operatorBilling.billingCountryCode.label, pl.billing.operatorBilling.billingCountryCode.hint)}
-                        {renderInputSetting("bankAccount", pl.billing.operatorBilling.bankAccount.label, pl.billing.operatorBilling.bankAccount.hint)}
+                        {renderInputSetting("paymentDeadlineHours", pl.billing.tenantBilling.paymentDeadlineHours.label, pl.billing.tenantBilling.paymentDeadlineHours.hint, {min: "1", step: "1", type: "number", unit: shipmentConfiguration.units.hours})}
+                        {renderInputSetting("billingStreet", pl.billing.tenantBilling.billingStreet.label, pl.billing.tenantBilling.billingStreet.hint)}
+                        {renderInputSetting("billingPostalCode", pl.billing.tenantBilling.billingPostalCode.label, pl.billing.tenantBilling.billingPostalCode.hint)}
+                        {renderInputSetting("billingCity", pl.billing.tenantBilling.billingCity.label, pl.billing.tenantBilling.billingCity.hint)}
+                        {renderInputSetting("billingCountryCode", pl.billing.tenantBilling.billingCountryCode.label, pl.billing.tenantBilling.billingCountryCode.hint)}
+                        {renderInputSetting("bankAccount", pl.billing.tenantBilling.bankAccount.label, pl.billing.tenantBilling.bankAccount.hint)}
                     </div>
                 </section>
 

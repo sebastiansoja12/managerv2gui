@@ -1,6 +1,6 @@
 import {
     canEditDepartmentConfiguration,
-    canEditOperatorConfiguration,
+    canEditTenantConfiguration,
     canManageBilling,
     canManageCourierConfiguration,
     isPathAllowedForRole,
@@ -10,19 +10,19 @@ describe("roleAccess", () => {
     it.each(["USER", "MANAGER", "SUPPLIER", undefined])("hides configuration from %s", (role) => {
         expect(isPathAllowedForRole("/global-configuration", role)).toBe(false);
         expect(canManageCourierConfiguration(role)).toBe(false);
-        expect(canEditOperatorConfiguration(role)).toBe(false);
+        expect(canEditTenantConfiguration(role)).toBe(false);
     });
 
     it("lets a department admin change only department scoped configuration", () => {
         expect(isPathAllowedForRole("/global-configuration", "ADMIN")).toBe(true);
         expect(canEditDepartmentConfiguration("ADMIN")).toBe(true);
         expect(canManageCourierConfiguration("ADMIN")).toBe(true);
-        expect(canEditOperatorConfiguration("ADMIN")).toBe(false);
+        expect(canEditTenantConfiguration("ADMIN")).toBe(false);
     });
 
     it("lets a superadmin change the whole configuration", () => {
         expect(isPathAllowedForRole("/global-configuration", "SUPERADMIN")).toBe(true);
-        expect(canEditOperatorConfiguration("SUPERADMIN")).toBe(true);
+        expect(canEditTenantConfiguration("SUPERADMIN")).toBe(true);
     });
 
     it.each(["MANAGER", "ADMIN", "SUPERADMIN"])("lets %s manage billing customers and refunds", (role) => {

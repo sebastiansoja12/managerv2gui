@@ -10,7 +10,7 @@ export type PlatformAnnouncement = {
     status: PlatformAnnouncementStatus;
     validFrom?: string | null;
     validTo?: string | null;
-    targetOperatorIds: number[];
+    targetTenantIds: number[];
     targetRoles: string[];
     createdBy?: string | null;
     createdAt?: string;
@@ -23,7 +23,7 @@ export type PlatformAnnouncementRequest = {
     severity: PlatformAnnouncementSeverity;
     validFrom: string | null;
     validTo: string | null;
-    targetOperatorIds: number[];
+    targetTenantIds: number[];
     targetRoles: string[];
 };
 
@@ -33,7 +33,7 @@ export type PlatformAnnouncementDraft = {
     severity: PlatformAnnouncementSeverity;
     validFrom: string;
     validTo: string;
-    targetOperatorIds: number[];
+    targetTenantIds: number[];
     targetRoles: string[];
 };
 
@@ -47,7 +47,7 @@ export const emptyAnnouncementDraft = (): PlatformAnnouncementDraft => ({
     severity: "INFO",
     validFrom: "",
     validTo: "",
-    targetOperatorIds: [],
+    targetTenantIds: [],
     targetRoles: [],
 });
 
@@ -78,7 +78,7 @@ export const announcementToDraft = (announcement: PlatformAnnouncement): Platfor
     severity: announcement.severity,
     validFrom: toDateTimeLocal(announcement.validFrom),
     validTo: toDateTimeLocal(announcement.validTo),
-    targetOperatorIds: [...(announcement.targetOperatorIds || [])],
+    targetTenantIds: [...(announcement.targetTenantIds || [])],
     targetRoles: [...(announcement.targetRoles || [])],
 });
 
@@ -88,7 +88,7 @@ export const draftToRequest = (draft: PlatformAnnouncementDraft): PlatformAnnoun
     severity: draft.severity,
     validFrom: fromDateTimeLocal(draft.validFrom),
     validTo: fromDateTimeLocal(draft.validTo),
-    targetOperatorIds: draft.targetOperatorIds,
+    targetTenantIds: draft.targetTenantIds,
     targetRoles: draft.targetRoles,
 });
 

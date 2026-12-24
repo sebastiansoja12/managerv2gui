@@ -7,7 +7,7 @@ export interface ShipmentIdDto {
     value: string;
 }
 
-export interface OperatorIdDto {
+export interface TenantIdDto {
     value: number;
 }
 
@@ -73,7 +73,7 @@ export interface ShipmentConfigurationApi {
 
 export interface ShipmentDto {
     shipmentId: ShipmentIdDto;
-    operatorId?: OperatorIdDto | null;
+    tenantId?: TenantIdDto | null;
     sender: PersonApi;
     recipient: PersonApi;
     dimensions?: DimensionsApi | null;

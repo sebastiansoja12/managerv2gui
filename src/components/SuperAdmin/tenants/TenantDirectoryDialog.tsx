@@ -1,0 +1,188 @@
+import React, {FormEvent, useEffect, useState} from "react";
+import {Alert, Dialog, DialogActions, DialogContent, DialogTitle, Select} from "components/ui";
+import {Close, Save} from "components/ui/icons";
+import {getBackendErrorMessage} from "../../../api/errorMessage";
+import Department from "../../../class/depots/Department";
+import TenantDirectoryService, {
+    CreateTenantCourierRequest,
+    CreateTenantDepartmentRequest,
+} from "../../../hooks/TenantDirectoryService";
+import pl from "../../../i18n/translate";
+import DepartmentPicker from "../../Departments/DepartmentPicker";
+
+type DirectoryDialogMode = "department" | "courier";
+
+type TenantDirectoryDialogProps = {
+    mode: DirectoryDialogMode | null;
+    tenantId: string;
+    tenantName: string;
+    departments: Department[];
+    onClose: () => void;
+    onCreated: () => void;
+};
+
+const emptyDepartment: CreateTenantDepartmentRequest = {
+    departmentCode: "",
+    city: "",
+    street: "",
+    postalCode: "",
+    countryCode: "PL",
+    taxId: "",
+    telephoneNumber: "",
+    openingHours: "08:00-16:00",
+    email: "",
+    departmentType: "BRANCH",
+};
+
+const emptyCourier: CreateTenantCourierRequest = {
+    supplierCode: "",
+    firstName: "",
+    lastName: "",
+    telephoneNumber: "",
+    departmentCode: "",
+};
+
+const departmentTextFields = [
+    ["departmentCode", pl.departments.create.fields.code, "text"],
+    ["city", pl.departments.create.fields.city, "text"],
+    ["street", pl.departments.create.fields.street, "text"],
+    ["postalCode", pl.departments.create.fields.postalCode, "text"],
+    ["countryCode", pl.departments.create.fields.countryCode, "text"],
+    ["taxId", pl.departments.create.fields.taxId, "text"],
+    ["telephoneNumber", pl.departments.create.fields.telephoneNumber, "tel"],
+    ["openingHours", pl.departments.create.fields.openingHours, "text"],
+    ["email", pl.departments.create.fields.email, "email"],
+] as const;
+
+const courierTextFields = [
+    ["firstName", pl.couriers.fields.firstName, "text"],
+    ["lastName", pl.couriers.fields.lastName, "text"],
+    ["telephoneNumber", pl.couriers.fields.telephoneNumber, "tel"],
+] as const;
+
+const departmentCodeValue = (department: Department) => department.departmentCode?.value || "";
+
+function TenantDirectoryDialog({mode, tenantId, tenantName, departments, onClose, onCreated}: TenantDirectoryDialogProps) {
+    const [department, setDepartment] = useState(emptyDepartment);
+    const [courier, setCourier] = useState(emptyCourier);
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+        if (mode) {
+            setDepartment(emptyDepartment);
+            setCourier({...emptyCourier, departmentCode: departments[0] ? departmentCodeValue(departments[0]) : ""});
+            setError("");
+        }
+    }, [mode, departments]);
+
+    const submit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (!mode) {
+            return;
+        }
+
+        setSaving(true);
+        setError("");
+        const request = mode === "department"
+            ? TenantDirectoryService.createDepartment(tenantId, department)
+            : TenantDirectoryService.createCourier(tenantId, courier);
+
+        request.then(() => {
+            onCreated();
+            onClose();
+        }).catch((requestError) => setError(getBackendErrorMessage(requestError, pl.superAdmin.workspace.createError)))
+            .finally(() => setSaving(false));
+    };
+
+    const courierWithoutDepartment = mode === "courier" && !departments.length;
+
+    return (
+        <Dialog className="super-admin-dialog" fullWidth maxWidth="sm" open={Boolean(mode)} onClose={saving ? undefined : onClose}>
+            <form className="super-admin-directory-dialog" onSubmit={submit}>
+                <DialogTitle>
+                    {mode === "department" ? pl.superAdmin.workspace.createDepartment : pl.superAdmin.workspace.createCourier}
+                </DialogTitle>
+                <DialogContent>
+                    <p className="super-admin-directory-context">{tenantName} · #{tenantId}</p>
+                    {error ? <Alert severity="error">{error}</Alert> : null}
+                    {courierWithoutDepartment ? <Alert severity="warning">{pl.superAdmin.workspace.departmentEmpty}</Alert> : null}
+                    {mode === "department" ? (
+                        <div className="super-admin-form-grid">
+                            {departmentTextFields.map(([key, label, type], index) => (
+                                <label key={key} className={key === "street" ? "super-admin-field-wide" : undefined}>
+                                    <span>{label}</span>
+                                    <input
+                                        autoFocus={index === 0}
+                                        required
+                                        type={type}
+                                        value={department[key]}
+                                        onChange={(event) => setDepartment((current) => ({...current, [key]: event.target.value}))}
+                                    />
+                                </label>
+                            ))}
+                            <label>
+                                <span>{pl.departments.create.fields.departmentType}</span>
+                                <Select
+                                    aria-label={pl.departments.create.fields.departmentType}
+                                    value={department.departmentType}
+                                    onChange={(event) => setDepartment((current) => ({...current, departmentType: event.target.value}))}
+                                >
+                                    {Object.entries(pl.departments.type).map(([type, label]) => (
+                                        <option key={type} value={type}>{label}</option>
+                                    ))}
+                                </Select>
+                            </label>
+                        </div>
+                    ) : null}
+                    {mode === "courier" ? (
+                        <div className="super-admin-form-grid">
+                            <label>
+                                <span>{pl.couriers.create.fields.supplierCode}</span>
+                                <input
+                                    placeholder={pl.superAdmin.workspace.supplierCodeOptional}
+                                    value={courier.supplierCode}
+                                    onChange={(event) => setCourier((current) => ({...current, supplierCode: event.target.value}))}
+                                />
+                            </label>
+                            {courierTextFields.map(([key, label, type], index) => (
+                                <label key={key}>
+                                    <span>{label}</span>
+                                    <input
+                                        autoFocus={index === 0}
+                                        required
+                                        type={type}
+                                        value={courier[key]}
+                                        onChange={(event) => setCourier((current) => ({...current, [key]: event.target.value}))}
+                                    />
+                                </label>
+                            ))}
+                            <DepartmentPicker
+                                floating
+                                clearable={false}
+                                departments={departments}
+                                disabled={!departments.length}
+                                label={pl.couriers.fields.department}
+                                value={courier.departmentCode}
+                                valueBy="code"
+                                onChange={(departmentCode) => setCourier((current) => ({...current, departmentCode}))}
+                            />
+                        </div>
+                    ) : null}
+                </DialogContent>
+                <DialogActions>
+                    <button className="super-admin-secondary-button" disabled={saving} onClick={onClose} type="button">
+                        <Close fontSize="small" />
+                        <span>{pl.superAdmin.workspace.cancel}</span>
+                    </button>
+                    <button className="super-admin-primary-button" disabled={saving || courierWithoutDepartment} type="submit">
+                        <Save fontSize="small" />
+                        <span>{saving ? pl.superAdmin.workspace.saving : pl.superAdmin.workspace.create}</span>
+                    </button>
+                </DialogActions>
+            </form>
+        </Dialog>
+    );
+}
+
+export default TenantDirectoryDialog;

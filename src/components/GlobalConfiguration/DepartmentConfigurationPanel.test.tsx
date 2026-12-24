@@ -1,20 +1,20 @@
 import React from "react";
 import {act, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import departmentService from "../../hooks/DepartmentService";
-import OperatorConfigurationService from "../../hooks/OperatorConfigurationService";
+import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import pl from "../../i18n/translate";
 import DepartmentConfigurationPanel from "./DepartmentConfigurationPanel";
 import {applyDepartmentAutomations} from "./departmentAutomation";
 import {defaultDepartmentPolicies} from "./model/DepartmentConfiguration";
 
 jest.mock("../../auth/AuthState", () => ({
-    useAuthState: () => ({user: {operatorId: {value: 7}, role: "SUPERADMIN"}}),
+    useAuthState: () => ({user: {tenantId: {value: 7}, role: "SUPERADMIN"}}),
 }));
 jest.mock("../../hooks/DepartmentService", () => ({
     __esModule: true,
     default: {getAll: jest.fn()},
 }));
-jest.mock("../../hooks/OperatorConfigurationService", () => ({
+jest.mock("../../hooks/TenantConfigurationService", () => ({
     __esModule: true,
     default: {
         getCurrentDepartmentConfiguration: jest.fn(),
@@ -25,7 +25,7 @@ jest.mock("../../hooks/OperatorConfigurationService", () => ({
 }));
 jest.mock("./departmentAutomation", () => ({applyDepartmentAutomations: jest.fn()}));
 
-const configurationService = OperatorConfigurationService as jest.Mocked<typeof OperatorConfigurationService>;
+const configurationService = TenantConfigurationService as jest.Mocked<typeof TenantConfigurationService>;
 
 describe("DepartmentConfigurationPanel", () => {
     beforeEach(() => {
@@ -40,7 +40,7 @@ describe("DepartmentConfigurationPanel", () => {
         (applyDepartmentAutomations as jest.Mock).mockResolvedValue({assignedAreas: 0});
     });
 
-    it("saves all four department rules in the operator configuration", async () => {
+    it("saves all four department rules in the tenant configuration", async () => {
         render(<DepartmentConfigurationPanel />);
         await waitFor(() => expect(configurationService.getCurrentDepartmentConfiguration).toHaveBeenCalled());
         const settings = pl.globalConfiguration.departmentConfiguration.settings;

@@ -37,7 +37,7 @@ function ImpersonationBanner() {
         try {
             await logoutAuthSession();
         } finally {
-            window.location.assign("/super-admin/operators");
+            window.location.assign("/super-admin/tenants");
         }
     };
 

@@ -43,7 +43,7 @@ describe("ImpersonationBanner", () => {
         expect(container).toBeEmptyDOMElement();
     });
 
-    test("shows platform owner who impersonates the operator", async () => {
+    test("shows platform owner who impersonates the tenant", async () => {
         getCurrentMock.mockResolvedValue({platformOwnerId: 3, platformOwnerUsername: "owner"});
 
         render(<ImpersonationBanner />);
@@ -52,14 +52,14 @@ describe("ImpersonationBanner", () => {
         expect(screen.getByText(/@owner/)).toBeInTheDocument();
     });
 
-    test("ends session and returns to operator panel", async () => {
+    test("ends session and returns to tenant panel", async () => {
         getCurrentMock.mockResolvedValue({platformOwnerId: 3, platformOwnerUsername: "owner"});
         logoutMock.mockResolvedValue(undefined);
         render(<ImpersonationBanner />);
 
         fireEvent.click(await screen.findByRole("button", {name: pl.superAdmin.impersonation.end}));
 
-        await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith("/super-admin/operators"));
+        await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith("/super-admin/tenants"));
         expect(logoutMock).toHaveBeenCalled();
     });
 

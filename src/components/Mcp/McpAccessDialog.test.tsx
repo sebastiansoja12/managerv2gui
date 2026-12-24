@@ -11,7 +11,7 @@ jest.mock("../../api/errorMessage", () => ({
 
 const user: User = {
     userId: {value: 5}, username: "assistant-user", firstName: "Jan", lastName: "Nowak", email: "user@example.com",
-    role: "USER", departmentCode: "KT1", language: "pl", deleted: false, operatorId: {value: 1}, rolePermissions: [],
+    role: "USER", departmentCode: "KT1", language: "pl", deleted: false, tenantId: {value: 1}, rolePermissions: [],
 };
 
 beforeEach(() => {

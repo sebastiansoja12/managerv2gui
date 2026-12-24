@@ -4,11 +4,11 @@ import pl from "../../i18n/translate";
 import {ClientReturnCreated} from "./dto/ReturnRequest";
 
 interface ReturnRequestLabelProps {
-    operatorName: string;
+    tenantName: string;
     created: ClientReturnCreated;
 }
 
-function ReturnRequestLabel({operatorName, created}: ReturnRequestLabelProps) {
+function ReturnRequestLabel({tenantName, created}: ReturnRequestLabelProps) {
     const barcode = useRef<SVGSVGElement>(null);
     const translations = pl.returnRequest.label;
     const returnTrackingNumber = created.returnTrackingNumber.value;
@@ -22,7 +22,7 @@ function ReturnRequestLabel({operatorName, created}: ReturnRequestLabelProps) {
     return (
         <section aria-label={translations.title} className="return-request-label">
             <header>
-                <strong>{operatorName}</strong>
+                <strong>{tenantName}</strong>
                 <span>{translations.title}</span>
             </header>
             <svg ref={barcode} role="img" aria-label={returnTrackingNumber}/>

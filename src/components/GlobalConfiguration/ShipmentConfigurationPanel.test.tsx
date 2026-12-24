@@ -1,13 +1,13 @@
 import React from "react";
 import {fireEvent, render, screen, waitFor} from "@testing-library/react";
 import pl from "../../i18n/translate";
-import OperatorConfigurationService from "../../hooks/OperatorConfigurationService";
+import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import ShipmentConfigurationPanel from "./ShipmentConfigurationPanel";
 import {ShipmentConfigurationApi} from "./model/ShipmentConfiguration";
 
 const SHIPMENT_CONFIGURATION_STORAGE_KEY = "manager.globalConfiguration.shipments";
 
-jest.mock("../../hooks/OperatorConfigurationService", () => ({
+jest.mock("../../hooks/TenantConfigurationService", () => ({
     __esModule: true,
     default: {
         getCurrentShipmentConfiguration: jest.fn(),
@@ -103,17 +103,17 @@ const shipmentConfigurationApi: ShipmentConfigurationApi = {
     },
 };
 
-const operatorConfigurationServiceMock = jest.mocked(OperatorConfigurationService);
+const tenantConfigurationServiceMock = jest.mocked(TenantConfigurationService);
 
 describe("ShipmentConfigurationPanel", () => {
     beforeEach(() => {
         window.localStorage.clear();
         jest.clearAllMocks();
-        operatorConfigurationServiceMock.getCurrentShipmentConfiguration.mockResolvedValue({
+        tenantConfigurationServiceMock.getCurrentShipmentConfiguration.mockResolvedValue({
             data: shipmentConfigurationApi,
             status: 200,
         });
-        operatorConfigurationServiceMock.updateCurrentShipmentConfigurationSection.mockImplementation(
+        tenantConfigurationServiceMock.updateCurrentShipmentConfigurationSection.mockImplementation(
             async (section, sectionConfiguration) => ({
                 data: {...shipmentConfigurationApi, [section]: sectionConfiguration},
                 status: 200,
@@ -160,7 +160,7 @@ describe("ShipmentConfigurationPanel", () => {
         fireEvent.click(validationSaveButton);
 
         await waitFor(() => {
-            expect(operatorConfigurationServiceMock.updateCurrentShipmentConfigurationSection).toHaveBeenCalledWith(
+            expect(tenantConfigurationServiceMock.updateCurrentShipmentConfigurationSection).toHaveBeenCalledWith(
                 "validationConfiguration",
                 {
                     validateAddressData: false,
@@ -169,8 +169,8 @@ describe("ShipmentConfigurationPanel", () => {
                 },
             );
         });
-        expect(operatorConfigurationServiceMock.updateCurrentShipmentConfigurationSection).toHaveBeenCalledTimes(1);
-        expect(operatorConfigurationServiceMock.updateCurrentShipmentConfiguration).not.toHaveBeenCalled();
+        expect(tenantConfigurationServiceMock.updateCurrentShipmentConfigurationSection).toHaveBeenCalledTimes(1);
+        expect(tenantConfigurationServiceMock.updateCurrentShipmentConfiguration).not.toHaveBeenCalled();
         expect(await screen.findByText(pl.globalConfiguration.shipmentConfiguration.messages.saved))
             .toBeInTheDocument();
         const storedConfiguration = JSON.parse(
@@ -243,7 +243,7 @@ describe("ShipmentConfigurationPanel", () => {
         fireEvent.click(saveGroupButton(pl.globalConfiguration.shipmentConfiguration.categories.workflow));
 
         await waitFor(() => {
-            expect(operatorConfigurationServiceMock.updateCurrentShipmentConfigurationSection).toHaveBeenCalledWith(
+            expect(tenantConfigurationServiceMock.updateCurrentShipmentConfigurationSection).toHaveBeenCalledWith(
                 "trackingNumberRule",
                 expect.objectContaining({
                     prefixMode: "DEPARTMENT_CODE",
@@ -276,7 +276,7 @@ describe("ShipmentConfigurationPanel", () => {
         fireEvent.click(saveGroupButton(pl.globalConfiguration.shipmentConfiguration.categories.workflow));
 
         await waitFor(() => {
-            expect(operatorConfigurationServiceMock.updateCurrentShipmentConfigurationSection).toHaveBeenCalledWith(
+            expect(tenantConfigurationServiceMock.updateCurrentShipmentConfigurationSection).toHaveBeenCalledWith(
                 "trackingNumberRule",
                 expect.objectContaining({
                     prefixMode: "NONE",

@@ -28,7 +28,7 @@ export default defineConfig({
             name: "authenticated",
             testMatch: "tests/authenticated/**/*.spec.ts",
             dependencies: ["setup"],
-            use: {...devices["Desktop Chrome"], storageState: ".auth/operator-a-admin.json"},
+            use: {...devices["Desktop Chrome"], storageState: ".auth/tenant-a-admin.json"},
         },
     ],
 });

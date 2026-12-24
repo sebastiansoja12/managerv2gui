@@ -29,9 +29,9 @@ function OrganizationChat({service = OrganizationChatService}: OrganizationChatP
     const [error, setError] = useState("");
     const currentDepartmentCode = currentUser?.departmentCode || "";
     const currentUserId = currentUser?.userId?.value === undefined ? "" : String(currentUser.userId.value);
-    const currentOrganizationId = currentUser?.operatorId?.value === undefined
+    const currentOrganizationId = currentUser?.tenantId?.value === undefined
         ? ""
-        : String(currentUser.operatorId.value);
+        : String(currentUser.tenantId.value);
     const openChatIds = useMemo(() => new Set(openChats.map((chat) => chat.user.id)), [openChats]);
 
     useEffect(() => {

@@ -16,15 +16,15 @@ describe("getBackendErrorMessage", () => {
     beforeEach(() => setLanguage("pl"));
 
     it("translates the problem code of an axios error", () => {
-        const error = axiosError({properties: {code: "OPERATOR_NOT_FOUND"}, detail: "Operator 5 does not exist"});
+        const error = axiosError({properties: {code: "TENANT_NOT_FOUND"}, detail: "Tenant 5 does not exist"});
 
-        expect(getBackendErrorMessage(error, "fallback")).toBe(pl.problems.OPERATOR_NOT_FOUND);
+        expect(getBackendErrorMessage(error, "fallback")).toBe(pl.problems.TENANT_NOT_FOUND);
     });
 
     it("translates the problem code of an api error response", () => {
-        const error = {message: "x", details: {properties: {code: "OPERATOR_NOT_FOUND"}}};
+        const error = {message: "x", details: {properties: {code: "TENANT_NOT_FOUND"}}};
 
-        expect(getBackendErrorMessage(error, "fallback")).toBe(pl.problems.OPERATOR_NOT_FOUND);
+        expect(getBackendErrorMessage(error, "fallback")).toBe(pl.problems.TENANT_NOT_FOUND);
     });
 
     it("shows the detail when the code is unknown", () => {

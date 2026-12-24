@@ -3,7 +3,7 @@ import {fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {MemoryRouter, Route, Routes} from "react-router-dom";
 import DeliveryService from "../../hooks/DeliveryService";
 import DepartmentService from "../../hooks/DepartmentService";
-import OperatorConfigurationService from "../../hooks/OperatorConfigurationService";
+import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import ShipmentContentService from "../../hooks/ShipmentContentService";
 import ShipmentService from "../../hooks/ShipmentService";
 import pl from "../../i18n/translate";
@@ -22,7 +22,7 @@ jest.mock("../../hooks/DeliveryService", () => ({__esModule: true, default: {
 jest.mock("../../hooks/DepartmentService", () => ({__esModule: true, default: {
     getAll: jest.fn(),
 }}));
-jest.mock("../../hooks/OperatorConfigurationService", () => ({__esModule: true, default: {
+jest.mock("../../hooks/TenantConfigurationService", () => ({__esModule: true, default: {
     getCurrentShipmentConfiguration: jest.fn(),
 }}));
 jest.mock("../../hooks/ShipmentContentService", () => ({__esModule: true, default: {
@@ -53,7 +53,7 @@ describe("Shipment details content", () => {
         (ShipmentService.getControlCenterByTrackingNumber as jest.Mock).mockResolvedValue({data: {shipment, routeLog: null, returnPackage: null}});
         (DeliveryService.getByTrackingNumber as jest.Mock).mockRejectedValue({status: 404});
         (DepartmentService.getAll as jest.Mock).mockResolvedValue({data: []});
-        (OperatorConfigurationService.getCurrentShipmentConfiguration as jest.Mock).mockResolvedValue({data: {}});
+        (TenantConfigurationService.getCurrentShipmentConfiguration as jest.Mock).mockResolvedValue({data: {}});
         (ShipmentContentService.listNotes as jest.Mock).mockResolvedValue({data: []});
         (ShipmentContentService.listDocuments as jest.Mock).mockResolvedValue({data: []});
     });

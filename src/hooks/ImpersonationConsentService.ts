@@ -25,13 +25,13 @@ const revoke = (consentId: number | string) => (
     http.post<ImpersonationConsent>(`/impersonation-consents/${consentId}/revoke`).then((response) => response.data)
 );
 
-const request = (operatorId: number | string, reason: string) => (
-    superAdminHttp.post<ImpersonationConsent>(`/operators/${operatorId}/impersonation-consents`, {reason: reason.trim() || null})
+const request = (tenantId: number | string, reason: string) => (
+    superAdminHttp.post<ImpersonationConsent>(`/tenants/${tenantId}/impersonation-consents`, {reason: reason.trim() || null})
         .then((response) => response.data)
 );
 
-const getLatest = (operatorId: number | string) => (
-    superAdminHttp.get<ImpersonationConsent | "">(`/operators/${operatorId}/impersonation-consents/latest`)
+const getLatest = (tenantId: number | string) => (
+    superAdminHttp.get<ImpersonationConsent | "">(`/tenants/${tenantId}/impersonation-consents/latest`)
         .then((response) => (response.status === 200 && response.data ? response.data : null))
 );
 

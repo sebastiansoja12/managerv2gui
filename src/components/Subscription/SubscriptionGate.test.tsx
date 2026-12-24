@@ -22,9 +22,9 @@ jest.mock("../../auth/AuthSession", () => ({
 
 const getCurrent = SubscriptionService.getCurrent as jest.Mock;
 
-const operatorUser = {
+const tenantUser = {
     userId: {value: 7},
-    operatorId: {value: 20},
+    tenantId: {value: 20},
     username: "admin",
 } as unknown as CurrentUserDto;
 
@@ -33,7 +33,7 @@ describe("SubscriptionGate", () => {
         jest.clearAllMocks();
         act(() => {
             clearInactiveSubscription();
-            setAuthenticated(operatorUser);
+            setAuthenticated(tenantUser);
         });
     });
 

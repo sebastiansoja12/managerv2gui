@@ -16,7 +16,7 @@ describe("problems translations", () => {
 
     it("resolves labels in the current language", () => {
         setLanguage("en");
-        expect(problemLabel("OPERATOR_NOT_FOUND")).toBe(translations.en.problems.OPERATOR_NOT_FOUND);
+        expect(problemLabel("TENANT_NOT_FOUND")).toBe(translations.en.problems.TENANT_NOT_FOUND);
     });
 
     it("puts the backend detail into labels that carry it", () => {

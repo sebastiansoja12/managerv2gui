@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import OperatorConfigurationService from "../../../hooks/OperatorConfigurationService";
+import TenantConfigurationService from "../../../hooks/TenantConfigurationService";
 
 export type DeliveryAreaMode = "COUNTRY_PARTITION" | "RADIUS";
 
@@ -182,8 +182,8 @@ const normalizeDepartmentConfiguration = (saved?: Partial<DepartmentConfiguratio
 
 export const readDepartmentConfiguration = async (departmentId?: number | string): Promise<DepartmentConfiguration> => (
     normalizeDepartmentConfiguration((departmentId === undefined || departmentId === null
-        ? await OperatorConfigurationService.getCurrentDepartmentConfiguration()
-        : await OperatorConfigurationService.getDepartmentConfiguration(departmentId)).data)
+        ? await TenantConfigurationService.getCurrentDepartmentConfiguration()
+        : await TenantConfigurationService.getDepartmentConfiguration(departmentId)).data)
 );
 
 const normalizeDepartmentConfigurationOverride = (
@@ -202,25 +202,25 @@ export const readDepartmentConfigurationOverride = async (
     departmentId: number | string,
 ): Promise<DepartmentConfigurationOverride> => (
     normalizeDepartmentConfigurationOverride(
-        (await OperatorConfigurationService.getDepartmentConfigurationOverride(departmentId)).data)
+        (await TenantConfigurationService.getDepartmentConfigurationOverride(departmentId)).data)
 );
 
 export const writeDepartmentConfigurationOverride = async (
     departmentId: number | string,
     override: DepartmentConfigurationOverride,
 ) => {
-    const saved = (await OperatorConfigurationService.updateDepartmentConfigurationOverride(departmentId, override)).data;
+    const saved = (await TenantConfigurationService.updateDepartmentConfigurationOverride(departmentId, override)).data;
     window.dispatchEvent(new Event(eventName));
     return normalizeDepartmentConfigurationOverride(saved);
 };
 
 export const writeDepartmentConfiguration = async (configuration: DepartmentConfiguration) => {
-    const saved = (await OperatorConfigurationService.updateCurrentDepartmentConfiguration(configuration)).data;
+    const saved = (await TenantConfigurationService.updateCurrentDepartmentConfiguration(configuration)).data;
     window.dispatchEvent(new Event(eventName));
     return saved;
 };
 
-export const useDepartmentConfiguration = (operatorId?: number, departmentId?: number | string | null) => {
+export const useDepartmentConfiguration = (tenantId?: number, departmentId?: number | string | null) => {
     const [configuration, setConfiguration] = useState<DepartmentConfiguration>(defaultDepartmentConfiguration);
     useEffect(() => {
         let active = true;
@@ -239,6 +239,6 @@ export const useDepartmentConfiguration = (operatorId?: number, departmentId?: n
             active = false;
             window.removeEventListener(eventName, refresh);
         };
-    }, [departmentId, operatorId]);
+    }, [departmentId, tenantId]);
     return configuration;
 };

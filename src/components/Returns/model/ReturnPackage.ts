@@ -36,7 +36,7 @@ export interface ReturnPackageDto {
     assignedToUsername?: StringValue | null;
     processedByUsername?: StringValue | null;
     reasonCode: StringValue;
-    operatorId?: StringValue | null;
+    tenantId?: StringValue | null;
     createdAt: string;
     updatedAt: string;
 }
