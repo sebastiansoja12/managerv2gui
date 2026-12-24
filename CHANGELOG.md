@@ -2,6 +2,8 @@
 
 ### Added
 - Public return request page where the client enters the tracking number, confirms the e-mailed code and prints a return label with a barcode.
+- Public shipment tracking page (`/track/:trackingNumber`) with the current stage and a status description for the client.
+- Client section on the login page with links to the shipment tracking, data change and return request pages.
 - Return assignment with an assignee picker and redesigned return details with status guidance, progress and links to the shipments.
 - Payments, invoices, manual invoice drafts, price list and customer billing views available only with tenant payments.
 - System variables and integration dead letters tabs in the platform system panel.

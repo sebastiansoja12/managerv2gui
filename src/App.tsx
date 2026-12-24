@@ -7,6 +7,7 @@ import RateLimitNotice from "./components/RateLimit/RateLimitNotice";
 import {TenantCapabilitiesProvider} from "./components/AppShell/TenantCapabilitiesContext";
 import SetPasswordApplication from "./components/SetPassword/SetPasswordApplication";
 import ShipmentEditApplication from "./components/ShipmentEdit/ShipmentEditApplication";
+import ShipmentTrackingApplication from "./components/ShipmentTracking/ShipmentTrackingApplication";
 import ReturnRequestApplication from "./components/ReturnRequest/ReturnRequestApplication";
 import SubscriptionGate from "./components/Subscription/SubscriptionGate";
 import SuperAdminApplication from "./components/SuperAdmin/SuperAdminApplication";
@@ -22,6 +23,8 @@ function App() {
                         <BrowserRouter>
                             <Routes>
                                 <Route path="/super-admin/*" element={<SuperAdminApplication/>}/>
+                                <Route path="/track" element={<MaintenanceGate><SubscriptionGate><ShipmentTrackingApplication/></SubscriptionGate></MaintenanceGate>}/>
+                                <Route path="/track/:trackingNumber" element={<MaintenanceGate><SubscriptionGate><ShipmentTrackingApplication/></SubscriptionGate></MaintenanceGate>}/>
                                 <Route path="/shipment-edit" element={<MaintenanceGate><SubscriptionGate><ShipmentEditApplication/></SubscriptionGate></MaintenanceGate>}/>
                                 <Route path="/shipment-edit/:trackingNumber" element={<MaintenanceGate><SubscriptionGate><ShipmentEditApplication/></SubscriptionGate></MaintenanceGate>}/>
                                 <Route path="/return-request" element={<MaintenanceGate><ReturnRequestApplication/></MaintenanceGate>}/>
