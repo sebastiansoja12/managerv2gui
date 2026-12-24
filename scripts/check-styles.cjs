@@ -42,7 +42,7 @@ const themes = new Map();
 const base = {};
 const palette = postcss.parse(fs.readFileSync(path.join(root, 'src/index.css'), 'utf8'));
 palette.walkRules(rule => {
-    const name = rule.selector.match(/^:root(?:,\s*:root)?\[data-theme="([^"]+)"\]$/)?.[1];
+    const name = rule.selector.match(/^:root(?:,\s*:root)?\[data-theme="([^"]+)"\],\s*\[data-theme-preview="\1"\]$/)?.[1];
     if (!name) return;
     const tokens = {...base};
     rule.walkDecls(decl => { if (decl.prop.startsWith('--')) tokens[decl.prop] = decl.value; });

@@ -171,6 +171,7 @@ export const en: typeof pl = {
         submit: "Sign in",
         error: "Could not sign in. Check your username and password.",
         tooManyAttempts: "Too many sign-in attempts. Wait a moment and try again.",
+        changeTheme: "Change theme",
     },
     rateLimit: {
         title: "Too many requests",
@@ -6537,7 +6538,7 @@ export const en: typeof pl = {
                 },
                 userMenu: {
                     title: "Your account",
-                    description: "In the user menu you change the language, theme and profile details. You can also restart this tutorial from here.",
+                    description: "In the user menu you change the language and profile details. You can also restart this tutorial from here.",
                 },
                 createShipment: {
                     title: "Create your first shipment",

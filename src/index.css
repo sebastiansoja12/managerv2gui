@@ -3,7 +3,8 @@
 @tailwind utilities;
 
 :root,
-:root[data-theme="logistics-light"] {
+:root[data-theme="logistics-light"],
+[data-theme-preview="logistics-light"] {
   --background: #f4f7fb;
   --foreground: #162235;
   --surface: #eef3f9;
@@ -38,7 +39,8 @@
   --shadow-floating: 0 18px 42px rgba(27, 45, 71, 0.16);
 }
 
-:root[data-theme="operations-dark"] {
+:root[data-theme="operations-dark"],
+[data-theme-preview="operations-dark"] {
   /* Friendly mint: the replacement for the old dark operations theme. */
   --background: #f3f8f4;
   --foreground: #1d3029;
@@ -74,7 +76,8 @@
   --shadow-floating: 0 18px 42px rgba(38, 86, 61, 0.16);
 }
 
-:root[data-theme="warehouse"] {
+:root[data-theme="warehouse"],
+[data-theme-preview="warehouse"] {
   --background: #1f252c;
   --foreground: #f2f0eb;
   --surface: #292f36;
@@ -109,7 +112,8 @@
   --shadow-floating: 0 18px 42px rgba(0, 0, 0, 0.4);
 }
 
-:root[data-theme="night-shift"] {
+:root[data-theme="night-shift"],
+[data-theme-preview="night-shift"] {
   --background: #151b1c;
   --foreground: #edf7f4;
   --surface: #1d2526;
@@ -144,7 +148,8 @@
   --shadow-floating: 0 20px 46px rgba(0, 0, 0, 0.46);
 }
 
-:root[data-theme="neon-dark"] {
+:root[data-theme="neon-dark"],
+[data-theme-preview="neon-dark"] {
   --background: #08110f;
   --foreground: #ecfff9;
   --surface: #0d1c18;
@@ -179,7 +184,8 @@
   --shadow-floating: 0 22px 52px rgba(0, 0, 0, 0.52);
 }
 
-:root[data-theme="cyberpunk"] {
+:root[data-theme="cyberpunk"],
+[data-theme-preview="cyberpunk"] {
   --background: #130b1f;
   --foreground: #fff5fb;
   --surface: #1f1230;
@@ -214,7 +220,8 @@
   --shadow-floating: 0 22px 54px rgba(0, 0, 0, 0.54);
 }
 
-:root[data-theme="terminal-green"] {
+:root[data-theme="terminal-green"],
+[data-theme-preview="terminal-green"] {
   --background: #07110a;
   --foreground: #eaffee;
   --surface: #0d1a10;
@@ -249,7 +256,8 @@
   --shadow-floating: 0 22px 52px rgba(0, 0, 0, 0.5);
 }
 
-:root[data-theme="arctic-dark"] {
+:root[data-theme="arctic-dark"],
+[data-theme-preview="arctic-dark"] {
   --background: #0b1420;
   --foreground: #edf7ff;
   --surface: #111d2b;
@@ -284,7 +292,8 @@
   --shadow-floating: 0 22px 52px rgba(0, 0, 0, 0.48);
 }
 
-:root[data-theme="graphite-red"] {
+:root[data-theme="graphite-red"],
+[data-theme-preview="graphite-red"] {
   --background: #171819;
   --foreground: #f7f2f2;
   --surface: #222426;
@@ -319,7 +328,8 @@
   --shadow-floating: 0 22px 52px rgba(0, 0, 0, 0.48);
 }
 
-:root[data-theme="electric-blue"] {
+:root[data-theme="electric-blue"],
+[data-theme-preview="electric-blue"] {
   --background: #050b14;
   --foreground: #eef8ff;
   --surface: #0a1422;
@@ -354,7 +364,8 @@
   --shadow-floating: 0 22px 56px rgba(0, 0, 0, 0.58);
 }
 
-:root[data-theme="ultraviolet"] {
+:root[data-theme="ultraviolet"],
+[data-theme-preview="ultraviolet"] {
   --background: #0d0718;
   --foreground: #fbf4ff;
   --surface: #160d25;
@@ -389,7 +400,8 @@
   --shadow-floating: 0 24px 58px rgba(0, 0, 0, 0.6);
 }
 
-:root[data-theme="graphite-deep"] {
+:root[data-theme="graphite-deep"],
+[data-theme-preview="graphite-deep"] {
   --background: #101112;
   --foreground: #f7f2f2;
   --surface: #191b1d;
@@ -424,7 +436,8 @@
   --shadow-floating: 0 22px 54px rgba(0, 0, 0, 0.56);
 }
 
-:root[data-theme="acid-lime"] {
+:root[data-theme="acid-lime"],
+[data-theme-preview="acid-lime"] {
   --background: #080d06;
   --foreground: #f5ffef;
   --surface: #10180d;
@@ -459,7 +472,8 @@
   --shadow-floating: 0 22px 56px rgba(0, 0, 0, 0.58);
 }
 
-:root[data-theme="deep-ocean"] {
+:root[data-theme="deep-ocean"],
+[data-theme-preview="deep-ocean"] {
   --background: #07171f;
   --foreground: #effbff;
   --surface: #0d2430;
@@ -494,7 +508,8 @@
   --shadow-floating: 0 22px 52px rgba(0, 0, 0, 0.5);
 }
 
-:root[data-theme="aubergine"] {
+:root[data-theme="aubergine"],
+[data-theme-preview="aubergine"] {
   --background: #1a1020;
   --foreground: #fbf3ff;
   --surface: #25172d;
@@ -529,7 +544,8 @@
   --shadow-floating: 0 22px 52px rgba(0, 0, 0, 0.5);
 }
 
-:root[data-theme="midnight-blue"] {
+:root[data-theme="midnight-blue"],
+[data-theme-preview="midnight-blue"] {
   --background: #0a1020;
   --foreground: #f0f5ff;
   --surface: #10182b;
@@ -564,7 +580,8 @@
   --shadow-floating: 0 22px 52px rgba(0, 0, 0, 0.5);
 }
 
-:root[data-theme="carbon"] {
+:root[data-theme="carbon"],
+[data-theme-preview="carbon"] {
   --background: #111315;
   --foreground: #f2f5f5;
   --surface: #1a1d20;
@@ -599,7 +616,8 @@
   --shadow-floating: 0 22px 52px rgba(0, 0, 0, 0.48);
 }
 
-:root[data-theme="courier-blue"] {
+:root[data-theme="courier-blue"],
+[data-theme-preview="courier-blue"] {
   --background: #edf5fb;
   --foreground: #10233a;
   --surface: #e1edf7;
@@ -634,7 +652,8 @@
   --shadow-floating: 0 18px 42px rgba(9, 62, 104, 0.17);
 }
 
-:root[data-theme="nocturne"] {
+:root[data-theme="nocturne"],
+[data-theme-preview="nocturne"] {
   /* Modern dark: deep blue-slate surfaces with a calm indigo primary. */
   --background: #0e1118;
   --foreground: #e6e9f2;
@@ -670,7 +689,8 @@
   --shadow-floating: 0 24px 56px rgba(0, 0, 0, 0.55);
 }
 
-:root[data-theme="pearl"] {
+:root[data-theme="pearl"],
+[data-theme-preview="pearl"] {
   /* Modern soft light: muted grey-blue canvas, off-white cards, no glare. */
   --background: #e6e9ef;
   --foreground: #1c2230;
@@ -706,7 +726,8 @@
   --shadow-floating: 0 18px 44px rgba(28, 34, 48, 0.16);
 }
 
-:root[data-theme="dusk"] {
+:root[data-theme="dusk"],
+[data-theme-preview="dusk"] {
   /* Dim: a middle ground between dark and light for evening shifts. */
   --background: #2a2f3a;
   --foreground: #eceef3;
@@ -742,7 +763,8 @@
   --shadow-floating: 0 20px 46px rgba(0, 0, 0, 0.36);
 }
 
-:root[data-theme="high-contrast"] {
+:root[data-theme="high-contrast"],
+[data-theme-preview="high-contrast"] {
   /* Accessibility: pure black canvas, white text, saturated status colours. */
   --background: #000000;
   --foreground: #ffffff;
@@ -778,7 +800,8 @@
   --shadow-floating: 0 0 0 2px #ffffff;
 }
 
-:root[data-theme="sand"] {
+:root[data-theme="sand"],
+[data-theme-preview="sand"] {
   /* Warm paper: cream canvas, graphite ink and a terracotta accent. */
   --background: #f1ece3;
   --foreground: #2a2620;

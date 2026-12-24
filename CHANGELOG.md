@@ -14,6 +14,7 @@
 - Playwright E2E suite with login, protected route redirect and authenticated shell tests.
 
 ### Changed
+- Moved the theme choice from the user profile menu to the top right corner of the login page, with a colour preview of every theme.
 - Renamed operator to tenant for the company using the system in screens, texts, routes (`/super-admin/tenants`) and the API contract; operator now means only the person using a device.
 - Cancelled and empty pallets are views of the pallet list, and the warehouse menu no longer repeats shipment screens.
 - User id 0 is shown as the system in returns, processes, deliveries, shipment details and the audit log.

@@ -170,6 +170,7 @@ export const de: typeof pl = {
         submit: "Anmelden",
         error: "Anmeldung fehlgeschlagen. Prüfe Login und Passwort.",
         tooManyAttempts: "Zu viele Anmeldeversuche. Warte einen Moment und versuche es erneut.",
+        changeTheme: "Design ändern",
     },
     rateLimit: {
         title: "Zu viele Anfragen",
@@ -6547,7 +6548,7 @@ export const de: typeof pl = {
                 },
                 userMenu: {
                     title: "Ihr Konto",
-                    description: "Im Benutzermenü ändern Sie Sprache, Design und Profildaten. Von hier aus starten Sie dieses Tutorial erneut.",
+                    description: "Im Benutzermenü ändern Sie Sprache und Profildaten. Von hier aus starten Sie dieses Tutorial erneut.",
                 },
                 createShipment: {
                     title: "Erste Sendung erstellen",

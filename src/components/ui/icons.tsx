@@ -12,7 +12,7 @@ import {
     FiStar, FiTable, FiTag, FiToggleLeft, FiToggleRight, FiTool, FiTrendingUp, FiTruck,
     FiUnlock, FiUpload, FiUser, FiUserPlus, FiUsers, FiX, FiXCircle, FiZap, FiTablet, FiVolume2, FiVolumeX,
 } from "react-icons/fi";
-import {LuPin, LuPinOff} from "react-icons/lu";
+import {LuPalette, LuPin, LuPinOff} from "react-icons/lu";
 
 type LegacyIconProps = {
     className?: string;
@@ -113,6 +113,7 @@ export const PeopleAlt = makeIcon(FiUsers);
 export const Person = makeIcon(FiUser);
 export const PersonAdd = makeIcon(FiUserPlus);
 export const PersonAddAlt = makeIcon(FiUserPlus);
+export const Palette = makeIcon(LuPalette);
 export const PersonPinCircle = makeIcon(FiUser);
 export const MailOutline = makeIcon(FiMail);
 export const Phone = makeIcon(FiPhone);

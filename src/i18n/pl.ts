@@ -169,6 +169,7 @@ export const pl = {
         submit: "Zaloguj",
         error: "Nie udało się zalogować. Sprawdź login i hasło.",
         tooManyAttempts: "Zbyt wiele prób logowania. Odczekaj chwilę i spróbuj ponownie.",
+        changeTheme: "Zmień motyw",
     },
     rateLimit: {
         title: "Za dużo żądań",
@@ -6552,7 +6553,7 @@ export const pl = {
                 },
                 userMenu: {
                     title: "Twoje konto",
-                    description: "W menu użytkownika zmienisz język, motyw i dane profilu. Stąd też uruchomisz ponownie ten samouczek.",
+                    description: "W menu użytkownika zmienisz język i dane profilu. Stąd też uruchomisz ponownie ten samouczek.",
                 },
                 createShipment: {
                     title: "Utwórz pierwszą przesyłkę",

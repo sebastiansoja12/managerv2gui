@@ -71,7 +71,7 @@ const systemTheme = (): Exclude<AppTheme, "system"> => prefersDarkMode()
     ? "warehouse"
     : "logistics-light";
 
-const resolveTheme = (theme: AppTheme): Exclude<AppTheme, "system"> => theme === "system" ? systemTheme() : theme;
+export const resolveTheme = (theme: AppTheme): Exclude<AppTheme, "system"> => theme === "system" ? systemTheme() : theme;
 
 const readInitialTheme = (): AppTheme => {
     try {

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, Box, Button, Container, TextField, Typography } from "components/ui";
 import AuthService from '../../hooks/AuthService';
+import ThemeSwitcher from "./ThemeSwitcher";
 import {LoginRequest} from "./model/LoginRequest";
 import { useNavigate } from 'react-router-dom';
 import {authenticateCurrentUser} from "../../auth/AuthSession";
@@ -36,6 +37,7 @@ const Login: React.FC = () => {
 
     return (
         <main className="login-page grid min-h-screen place-items-center bg-background px-4 py-10">
+            <ThemeSwitcher/>
             <Container maxWidth="xs" className="max-w-md px-0">
                 <section className="login-card rounded-3xl border border-border bg-card p-6 text-left shadow-floating sm:p-8">
                     <div className="login-heading mb-7 text-center">

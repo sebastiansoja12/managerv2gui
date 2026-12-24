@@ -155,27 +155,23 @@
 .top-nav-options-context,
 .top-nav-profile-switch,
 .top-nav-language-switch > div,
-.top-nav-theme-switch button,
 .top-nav-option,
 .top-nav-dropdown-item {
     border-radius: 7px;
 }
 
 .top-nav-options-title,
-.top-nav-theme-switch > span,
 .top-nav-language-switch > span,
 .top-nav-env {
     font-family: var(--font-mono);
     letter-spacing: 0.075em;
 }
 
-.top-nav-theme-switch button,
 .top-nav-language-switch button,
 .top-nav-profile-switch button {
     font-weight: 500;
 }
 
-.top-nav-theme-switch .top-nav-theme-active,
 .top-nav-language-switch .top-nav-language-active,
 .top-nav-profile-switch .top-nav-profile-switch-active {
     background: color-mix(in srgb, var(--primary) 13%, var(--surface));
