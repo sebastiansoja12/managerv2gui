@@ -3399,6 +3399,10 @@ export const de: typeof pl = {
                     label: "Annahmeschluss für Abholungen",
                     hint: "Später erstellte Aufträge werden für den nächsten Arbeitstag geplant.",
                 },
+                allowCollectAnotherCourierShipment: {
+                    label: "Abholung von Sendungen anderer Kuriere erlauben",
+                    hint: "Wenn diese Option aktiviert ist, kann der Kurier alle Sendungen abholen.",
+                },
                 notifyRecipientOnCreated: {
                     label: "Empfänger bei Erstellung informieren",
                     hint: "Sendet nach dem erfolgreichen Speichern einer neuen Sendung eine Nachricht.",
@@ -3653,6 +3657,10 @@ export const de: typeof pl = {
                 ALLOW_SHIPMENT_UNASSIGNMENT: {
                     label: "Entfernen von Sendungen aus der Liste erlauben",
                     description: "Löst die Sendung vom Kurier — sie wird nicht aus dem System gelöscht.",
+                },
+                ALLOW_COLLECT_SHIPMENT_OF_ANOTHER_COURIER: {
+                    label: "Abholung von Sendungen anderer Kuriere erlauben",
+                    description: "Der Kurier kann eine Sendung abholen, die einem anderen Kurier zugewiesen ist.",
                 },
                 REQUIRE_PROOF_OF_DELIVERY: {
                     label: "Zustellnachweis (POD) erforderlich",

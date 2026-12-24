@@ -3404,6 +3404,10 @@ export const pl = {
                     label: "Godzina graniczna odbioru",
                     hint: "Zlecenia utworzone później są planowane na kolejny dzień roboczy.",
                 },
+                allowCollectAnotherCourierShipment: {
+                    label: "Zezwalaj na odbiór przesyłek innego kuriera",
+                    hint: "Po włączeniu tej opcji kurier będzie mógł odbierać wszystkie przesyłki.",
+                },
                 notifyRecipientOnCreated: {
                     label: "Powiadom odbiorcę o utworzeniu",
                     hint: "Wysyła informację po poprawnym zapisaniu nowej przesyłki.",
@@ -3658,6 +3662,10 @@ export const pl = {
                 ALLOW_SHIPMENT_UNASSIGNMENT: {
                     label: "Zezwalaj na usuwanie przesyłek z listy",
                     description: "Odpina przesyłkę od kuriera — nie usuwa jej z systemu.",
+                },
+                ALLOW_COLLECT_SHIPMENT_OF_ANOTHER_COURIER: {
+                    label: "Zezwalaj na odbiór przesyłek innego kuriera",
+                    description: "Kurier może odebrać przesyłkę przypisaną do innego kuriera.",
                 },
                 REQUIRE_PROOF_OF_DELIVERY: {
                     label: "Wymagaj potwierdzenia doręczenia (POD)",

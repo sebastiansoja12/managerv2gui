@@ -62,6 +62,7 @@ type ShipmentConfigurationDraft = {
     trackingNumberUppercase: boolean;
     cancellationWindowMinutes: string;
     pickupCutoffTime: string;
+    allowCollectAnotherCourierShipment: boolean;
     notifyRecipientOnCreated: boolean;
     notifyRecipientOnDispatched: boolean;
     notifyRecipientOnDelivered: boolean;
@@ -312,6 +313,7 @@ const defaultShipmentConfiguration: ShipmentConfigurationDraft = {
     anonymizeRecipientDataAfterDays: "365",
     archiveClosedShipmentsAfterDays: "90",
     deliveryPhotoRetentionDays: "180",
+    allowCollectAnotherCourierShipment: false
 };
 
 const labelFormatFromApi: Record<ShipmentLabelFormatApi, string> = {
@@ -580,6 +582,8 @@ const mapApiToDraft = (
         ),
         pickupCutoffTime: configuration.workflowConfiguration?.pickupCutoffTime
             || defaultShipmentConfiguration.pickupCutoffTime,
+        allowCollectAnotherCourierShipment: configuration.workflowConfiguration?.allowCollectAnotherCourierShipment ||
+            defaultShipmentConfiguration.allowCollectAnotherCourierShipment,
         notifyRecipientOnCreated: Boolean(configuration.notificationConfiguration?.notifyRecipientOnCreated),
         notifyRecipientOnDispatched: Boolean(configuration.notificationConfiguration?.notifyRecipientOnDispatched),
         notifyRecipientOnDelivered: Boolean(configuration.notificationConfiguration?.notifyRecipientOnDelivered),
@@ -660,6 +664,7 @@ const mapDraftToApi = (
             defaultShipmentConfiguration.cancellationWindowMinutes,
         ),
         pickupCutoffTime: configuration.pickupCutoffTime,
+        allowCollectAnotherCourierShipment: configuration.allowCollectAnotherCourierShipment,
     },
     trackingNumberRule: {
         prefixMode: trackingPrefixModeToApi[configuration.trackingNumberPrefixMode],
@@ -1084,6 +1089,7 @@ export function ShipmentConfigurationPanel({
                         </div>
                         {renderInputSetting("cancellationWindowMinutes", shipmentConfiguration.fields.cancellationWindowMinutes.label, shipmentConfiguration.fields.cancellationWindowMinutes.hint, {min: "0", step: "5", type: "number", unit: "min"})}
                         {renderInputSetting("pickupCutoffTime", shipmentConfiguration.fields.pickupCutoffTime.label, shipmentConfiguration.fields.pickupCutoffTime.hint, {type: "time"})}
+                        {renderBooleanSetting("allowCollectAnotherCourierShipment", shipmentConfiguration.fields.allowCollectAnotherCourierShipment.label, shipmentConfiguration.fields.allowCollectAnotherCourierShipment.hint)}
                     </div>
                 </section>
 

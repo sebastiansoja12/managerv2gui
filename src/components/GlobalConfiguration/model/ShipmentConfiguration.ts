@@ -47,6 +47,7 @@ export type ShipmentWorkflowConfigurationApi = {
     generateTrackingNumber: boolean;
     cancellationWindowMinutes: number;
     pickupCutoffTime: string;
+    allowCollectAnotherCourierShipment: boolean;
 };
 
 export type TrackingNumberRuleApi = {

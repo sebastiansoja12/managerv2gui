@@ -133,6 +133,7 @@ export const courierSettingsByGroup: Record<CourierSettingGroup, CourierSetting[
         "ALLOW_MANUAL_SHIPMENT_ADDITION",
         "ALLOW_SHIPMENT_TRANSFER",
         "ALLOW_SHIPMENT_UNASSIGNMENT",
+        "ALLOW_COLLECT_SHIPMENT_OF_ANOTHER_COURIER",
     ],
     DELIVERIES: [
         "REQUIRE_PROOF_OF_DELIVERY",

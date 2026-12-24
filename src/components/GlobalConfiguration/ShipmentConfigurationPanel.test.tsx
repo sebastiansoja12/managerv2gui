@@ -49,6 +49,7 @@ const shipmentConfigurationApi: ShipmentConfigurationApi = {
         generateTrackingNumber: false,
         cancellationWindowMinutes: 30,
         pickupCutoffTime: "16:00",
+        allowCollectAnotherCourierShipment: false
     },
     trackingNumberRule: {
         prefixMode: "CUSTOM",
