@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+    FactCheckOutlined,
     AccountBalance,
     AccountTree,
     Add,
@@ -281,6 +282,7 @@ function Navbar({
                 {label: pl.navigation.devicePairing, path: '/device-pairing', icon: DevicesOther},
                 {label: pl.navigation.mySettings, path: '/my-settings', icon: Settings},
                 {label: pl.navigation.analytics, path: '/analytics', icon: Analytics},
+                {label: pl.navigation.auditLog, path: '/audit-log', icon: FactCheckOutlined},
             ],
         },
         {

@@ -134,6 +134,47 @@
     justify-self: start;
 }
 
+.audit-log-filters {
+    align-items: end;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(3, minmax(160px, 1fr)) auto;
+}
+
+.audit-log-filter-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.audit-log-table td {
+    vertical-align: top;
+}
+
+.audit-log-nowrap {
+    white-space: nowrap;
+}
+
+.audit-log-resource {
+    max-width: 220px;
+    min-width: 140px;
+    overflow-wrap: anywhere;
+}
+
+.audit-log-table td:last-child:not(.pallet-empty) {
+    min-width: 280px;
+    width: 50%;
+}
+
+.audit-log-table .audit-log-change {
+    grid-template-columns: minmax(100px, 160px) minmax(0, 1fr);
+}
+
+@media (max-width: 960px) {
+    .audit-log-filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 @media (max-width: 600px) {
     .audit-log-inset {
         padding: 12px;

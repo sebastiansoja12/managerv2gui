@@ -10,7 +10,14 @@ export const auditLogActionLabel = (resourceType: AuditLogResourceType, action: 
     return resourceActions?.[action] || pl.auditLog.actions.UNKNOWN;
 };
 
-export const auditLogFieldLabel = (field: string) => {
+export const auditLogResourceLabel = (entry: Pick<AuditLogEntryDto, "resourceType" | "resourceId">) => (
+    `${pl.auditLog.resourceTypes[entry.resourceType] || entry.resourceType} #${entry.resourceId}`
+);
+
+export const auditLogFieldLabel = (field: string, resourceType?: AuditLogResourceType) => {
+    if (resourceType === "PAYMENT" && field === "method") {
+        return pl.auditLog.fields.paymentMethod;
+    }
     const fields = pl.auditLog.fields as Record<string, string>;
     if (fields[field]) {
         return fields[field];
@@ -30,8 +37,22 @@ export const auditLogActorLabel = (entry: Pick<AuditLogEntryDto, "system" | "use
     return entry.username || (entry.userId !== null ? String(entry.userId) : pl.common.dash);
 };
 
+const billingValueDictionaries: Partial<Record<AuditLogResourceType, Record<string, Record<string, string>>>> = {
+    PAYMENT: {
+        status: pl.billing.paymentStatuses,
+        channel: pl.billing.channels,
+        method: pl.billing.methods,
+    },
+    INVOICE: {type: pl.billing.invoiceTypes},
+    BILLING_CUSTOMER: {status: pl.billing.customerStatuses},
+};
+
 const valueDictionary = (resourceType: AuditLogResourceType, field: string): Record<string, string> | undefined => {
     const fieldName = field.split(".").pop() || field;
+    const billingDictionary = billingValueDictionaries[resourceType]?.[fieldName];
+    if (billingDictionary) {
+        return billingDictionary;
+    }
     switch (fieldName) {
         case "shipmentStatus":
             return pl.shipments.status;
@@ -59,7 +80,8 @@ const valueDictionary = (resourceType: AuditLogResourceType, field: string): Rec
 };
 
 export const auditLogValueLabel = (resourceType: AuditLogResourceType, field: string, value: string | null) => {
-    if (value === null || value === "") {
+    // The backend writes a missing payment method as the text "null".
+    if (value === null || value === "" || value === "null") {
         return null;
     }
     if (value === "true" || value === "false") {

@@ -1,6 +1,7 @@
 ## [2027.1] - 2027-01-01
 
 ### Added
+- Audit log screen with changes across the company, filters by type, user and shipment number, and links to shipments, pallets and deliveries.
 - Public return request page where the client enters the tracking number, confirms the e-mailed code and prints a return label with a barcode.
 - Public shipment tracking page (`/track/:trackingNumber`) with the current stage and a status description for the client.
 - Client section on the login page with links to the shipment tracking, data change and return request pages.
