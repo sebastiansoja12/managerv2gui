@@ -5,6 +5,7 @@ import {useNavigate, useParams} from "react-router-dom";
 import ShipmentService from "../../hooks/ShipmentService";
 import {ApiErrorResponse} from "../../api/ApiResult";
 import RouteLogRecord from "../RouteLog/model/RouteLogRecord";
+import {processTypeLabel} from "../RouteLog/processTypeLabel";
 import {ShipmentDto, ShipmentStatusDto} from "./dto/ShipmentDto";
 import pl from "../../i18n/translate";
 import {valueObjectValue} from "../../utils/valueObject";
@@ -182,7 +183,7 @@ const ShipmentHistoryDetails: React.FC = () => {
                                                 <div className="shipment-history-event-index">{index + 1}</div>
                                                 <div>
                                                     <div className="shipment-history-event-top">
-                                                        <strong>{detail.processType || pl.shipments.routeHistory.defaultOperation}</strong>
+                                                        <strong>{processTypeLabel(detail.processType)}</strong>
                                                         <span>{formatDateTime(detail.timestamp)}</span>
                                                     </div>
                                                     <span className={`shipment-history-status tm-status tm-status-${String(statusKey).toLowerCase()}`}>

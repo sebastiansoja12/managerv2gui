@@ -3915,6 +3915,22 @@ export const pl = {
         },
     },
     routeLogs: {
+        processTypes: {
+            CREATED: "Utworzona",
+            RETURN: "Zwrot",
+            ROUTE: "W trasie",
+            REJECT: "Odrzucona",
+            REROUTE: "Zmodyfikowana",
+            REDIRECT: "Przekierowana",
+            MISS: "Niedoręczona",
+            CANCELED: "Anulowana",
+            COLLECT: "Odebrana przez kuriera",
+            PALLET_SCAN: "Skan palety",
+            PALLET_UNLOAD: "Rozładunek palety",
+            HANDOVER: "Przekazana odbiorcy",
+            ACCEPT: "Przyjęta",
+            OUT_FOR_DELIVERY: "Wydana do doręczenia",
+        },
         timeline: {
             showAll: "Pokaż wszystkie ({count})",
             showLess: "Pokaż mniej",

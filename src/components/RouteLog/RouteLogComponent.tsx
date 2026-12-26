@@ -15,6 +15,7 @@ import {
 } from "components/ui";
 import { KeyboardArrowDown, KeyboardArrowUp } from "components/ui/icons";
 import RouteLogRecord from './model/RouteLogRecord';
+import {processTypeLabel} from "./processTypeLabel";
 import pl from "../../i18n/translate";
 import {valueObjectValue} from "../../utils/valueObject";
 
@@ -64,7 +65,7 @@ const Row: React.FC<{ record: RouteLogRecord }> = ({ record }) => {
                                         <TableCell>{detail.parcelStatus || detail.shipmentStatus}</TableCell>
                                         <TableCell>{detail.description}</TableCell>
                                         <TableCell>{detail.timestamp}</TableCell>
-                                        <TableCell>{detail.processType}</TableCell>
+                                        <TableCell>{processTypeLabel(detail.processType)}</TableCell>
                                         <TableCell>{detail.request}</TableCell>
                                     </TableRow>
                                 ))}

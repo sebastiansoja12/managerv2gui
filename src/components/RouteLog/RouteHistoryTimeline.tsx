@@ -5,6 +5,7 @@ import pl from "../../i18n/translate";
 import {valueObjectValue} from "../../utils/valueObject";
 import {ShipmentStatusDto} from "../Shipment/dto/ShipmentDto";
 import {shipmentEventDescription} from "../Shipment/shipmentEventDescription";
+import {processTypeLabel} from "./processTypeLabel";
 import {RouteHistoryDetail, RouteHistoryEntry, sortRouteHistoryEntries} from "./routeHistory";
 import "./styles/route-history.css";
 
@@ -67,7 +68,7 @@ function RouteHistoryTimeline({entries, loading = false, initialLimit = 8}: Rout
                             <div className="route-history-dot" />
                             <div className="route-history-body">
                                 <div className="route-history-top">
-                                    <strong>{detail.processType || pl.shipments.routeHistory.defaultOperation}</strong>
+                                    <strong>{processTypeLabel(detail.processType)}</strong>
                                     <span>{formatTimestamp(detail.timestamp)}</span>
                                 </div>
                                 <div className="route-history-tags">

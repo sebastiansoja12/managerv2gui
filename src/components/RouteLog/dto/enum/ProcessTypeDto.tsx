@@ -5,6 +5,14 @@ enum ProcessTypeDto {
     REJECT = "REJECT",
     REROUTE = "REROUTE",
     REDIRECT = "REDIRECT",
+    MISS = "MISS",
+    CANCELED = "CANCELED",
+    COLLECT = "COLLECT",
+    PALLET_SCAN = "PALLET_SCAN",
+    PALLET_UNLOAD = "PALLET_UNLOAD",
+    HANDOVER = "HANDOVER",
+    ACCEPT = "ACCEPT",
+    OUT_FOR_DELIVERY = "OUT_FOR_DELIVERY",
 }
 
 export default ProcessTypeDto;
