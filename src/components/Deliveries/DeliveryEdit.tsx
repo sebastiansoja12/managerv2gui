@@ -18,6 +18,7 @@ import DeliveryHistoryPanel from "./details/DeliveryHistoryPanel";
 import DeliveryLifecycleProgress from "./details/DeliveryLifecycleProgress";
 import {DeliveryDialogState, DeliveryStepAction, isDeliveryActive} from "./details/deliveryDetails";
 import DeliveryCarrierTile from "./details/tiles/DeliveryCarrierTile";
+import DeliveryCollectionTile from "./details/tiles/DeliveryCollectionTile";
 import DeliveryConditionsTile from "./details/tiles/DeliveryConditionsTile";
 import DeliveryMapTile from "./details/tiles/DeliveryMapTile";
 import DeliveryProofTile from "./details/tiles/DeliveryProofTile";
@@ -220,6 +221,7 @@ function DeliveryEdit() {
                                     <DeliveryStatusTile delivery={delivery} editDisabled={locked} onOpen={setDialog}/>
                                     <DeliveryConditionsTile delivery={delivery} editDisabled={locked}
                                                             onEdit={() => setDialog({kind: "conditions"})}/>
+                                    <DeliveryCollectionTile delivery={delivery} couriers={couriers} carriers={carriers}/>
                                     <DeliveryCarrierTile delivery={delivery} couriers={couriers} carriers={carriers}
                                                          editDisabled={locked} onEdit={() => setDialog({kind: "carrier"})}/>
                                     <DeliveryProofTile delivery={delivery} signature={context.signature}/>

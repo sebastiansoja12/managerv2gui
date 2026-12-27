@@ -52,6 +52,7 @@ export type Delivery = {
     deliveredAt: string | null;
     attemptLimit: number;
     steps: DeliveryStep[];
+    collectedBy?: DeliveryCollection | null;
 };
 
 export type DeliveryRelation = {
