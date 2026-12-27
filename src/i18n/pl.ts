@@ -390,6 +390,7 @@ export const pl = {
         saveError: "Nie udało się zapisać dostawy.",
         methodRequired: "Wybierz metodę dostawy.",
         supplierLabel: "Kurier / dostawca",
+        collectedByLabel: "Odebrał",
         vehicleLabel: "Pojazd",
         lifecycleLabel: "Stan",
         methodLabel: "Metoda",
@@ -3406,7 +3407,7 @@ export const pl = {
                 },
                 allowCollectAnotherCourierShipment: {
                     label: "Zezwalaj na odbiór przesyłek innego kuriera",
-                    hint: "Po włączeniu tej opcji kurier będzie mógł odbierać wszystkie przesyłki.",
+                    hint: "Kurier może odebrać przesyłkę innego kuriera, jeśli ten zezwala na to w swoich ustawieniach.",
                 },
                 notifyRecipientOnCreated: {
                     label: "Powiadom odbiorcę o utworzeniu",
@@ -3663,9 +3664,9 @@ export const pl = {
                     label: "Zezwalaj na usuwanie przesyłek z listy",
                     description: "Odpina przesyłkę od kuriera — nie usuwa jej z systemu.",
                 },
-                ALLOW_COLLECT_SHIPMENT_OF_ANOTHER_COURIER: {
-                    label: "Zezwalaj na odbiór przesyłek innego kuriera",
-                    description: "Kurier może odebrać przesyłkę przypisaną do innego kuriera.",
+                ALLOW_COLLECTION_BY_ANOTHER_COURIER: {
+                    label: "Zezwalaj innemu kurierowi na odbiór przesyłek tego kuriera",
+                    description: "Inny kurier może odebrać przesyłkę przypisaną do tego kuriera, jeśli firma na to zezwala. Przypisanie się nie zmienia.",
                 },
                 REQUIRE_PROOF_OF_DELIVERY: {
                     label: "Wymagaj potwierdzenia doręczenia (POD)",

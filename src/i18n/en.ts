@@ -393,6 +393,7 @@ export const en: typeof pl = {
         saveError: "Could not save the delivery.",
         methodRequired: "Select a delivery method.",
         supplierLabel: "Courier / supplier",
+        collectedByLabel: "Collected by",
         vehicleLabel: "Vehicle",
         lifecycleLabel: "State",
         methodLabel: "Method",
@@ -3404,7 +3405,7 @@ export const en: typeof pl = {
                 },
                 allowCollectAnotherCourierShipment: {
                     label: "Allow pickup of shipments from other couriers",
-                    hint: "When enabled, the courier will be able to collect all shipments.",
+                    hint: "A courier can collect another courier's shipment if that courier allows it in their settings.",
                 },
                 notifyRecipientOnCreated: {
                     label: "Notify recipient when created",
@@ -3661,9 +3662,9 @@ export const en: typeof pl = {
                     label: "Allow removing shipments from the list",
                     description: "Unassigns the shipment from the courier — it is not deleted from the system.",
                 },
-                ALLOW_COLLECT_SHIPMENT_OF_ANOTHER_COURIER: {
-                    label: "Allow pickup of shipments from other couriers",
-                    description: "The courier can collect a shipment assigned to another courier.",
+                ALLOW_COLLECTION_BY_ANOTHER_COURIER: {
+                    label: "Allow another courier to collect this courier's shipments",
+                    description: "Another courier can collect a shipment assigned to this courier if the company allows it. The assignment does not change.",
                 },
                 REQUIRE_PROOF_OF_DELIVERY: {
                     label: "Require proof of delivery (POD)",

@@ -58,6 +58,7 @@ function DeliveryChangeHistory({history, departments, couriers, pickupPoints}: D
         {label: pl.shipments.summary.deliveryPickupPoint,
             value: (entry) => pickupPointLabel(pickupPoints, entry.deliveryPickupPointId)},
         {label: pl.deliveries.supplierLabel, value: (entry) => courierLabel(couriers, entry.supplierId)},
+        {label: pl.deliveries.collectedByLabel, value: (entry) => courierLabel(couriers, entry.collectedBy?.supplierId)},
         {label: pl.deliveries.vehicleLabel, value: (entry) => entry.vehicleId || pl.common.dash},
         {label: pl.deliveries.details.signatureRequiredLabel,
             value: (entry) => entry.signatureRequired ? pl.deliveries.details.yes : pl.deliveries.details.no},

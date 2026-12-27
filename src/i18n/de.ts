@@ -391,6 +391,7 @@ export const de: typeof pl = {
         saveError: "Die Zustellung konnte nicht gespeichert werden.",
         methodRequired: "Wählen Sie eine Zustellmethode.",
         supplierLabel: "Kurier / Lieferant",
+        collectedByLabel: "Abgeholt von",
         vehicleLabel: "Fahrzeug",
         lifecycleLabel: "Zustand",
         methodLabel: "Methode",
@@ -3401,7 +3402,7 @@ export const de: typeof pl = {
                 },
                 allowCollectAnotherCourierShipment: {
                     label: "Abholung von Sendungen anderer Kuriere erlauben",
-                    hint: "Wenn diese Option aktiviert ist, kann der Kurier alle Sendungen abholen.",
+                    hint: "Ein Kurier kann die Sendung eines anderen Kuriers abholen, wenn dieser es in seinen Einstellungen erlaubt.",
                 },
                 notifyRecipientOnCreated: {
                     label: "Empfänger bei Erstellung informieren",
@@ -3658,9 +3659,9 @@ export const de: typeof pl = {
                     label: "Entfernen von Sendungen aus der Liste erlauben",
                     description: "Löst die Sendung vom Kurier — sie wird nicht aus dem System gelöscht.",
                 },
-                ALLOW_COLLECT_SHIPMENT_OF_ANOTHER_COURIER: {
-                    label: "Abholung von Sendungen anderer Kuriere erlauben",
-                    description: "Der Kurier kann eine Sendung abholen, die einem anderen Kurier zugewiesen ist.",
+                ALLOW_COLLECTION_BY_ANOTHER_COURIER: {
+                    label: "Anderem Kurier die Abholung der Sendungen dieses Kuriers erlauben",
+                    description: "Ein anderer Kurier kann eine diesem Kurier zugewiesene Sendung abholen, wenn das Unternehmen es erlaubt. Die Zuweisung ändert sich nicht.",
                 },
                 REQUIRE_PROOF_OF_DELIVERY: {
                     label: "Zustellnachweis (POD) erforderlich",

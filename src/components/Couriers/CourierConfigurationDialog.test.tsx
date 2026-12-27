@@ -79,12 +79,12 @@ describe("CourierConfigurationDialog", () => {
         expect(settingCheckbox("ALLOW_SHIPMENT_TRANSFER")).not.toBeDisabled();
     });
 
-    it("shows the permission to collect shipments of another courier", async () => {
+    it("shows the consent to let another courier collect the shipments", async () => {
         mockedService.get.mockResolvedValue({
             data: configuration({definitions: [{
-                setting: "ALLOW_COLLECT_SHIPMENT_OF_ANOTHER_COURIER",
+                setting: "ALLOW_COLLECTION_BY_ANOTHER_COURIER",
                 group: "SHIPMENTS",
-                category: "OPERATIONAL_PERMISSION",
+                category: "PREFERENCE",
                 defaultValue: false,
             }]}),
             status: 200,
@@ -92,7 +92,7 @@ describe("CourierConfigurationDialog", () => {
 
         renderDialog();
 
-        const permission = await screen.findByLabelText("Zezwalaj na odbiór przesyłek innego kuriera");
+        const permission = await screen.findByLabelText("Zezwalaj innemu kurierowi na odbiór przesyłek tego kuriera");
         expect(permission).not.toBeChecked();
         fireEvent.click(permission);
         expect(permission).toBeChecked();

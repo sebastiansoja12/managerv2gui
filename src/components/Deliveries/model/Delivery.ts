@@ -59,6 +59,8 @@ export type DeliveryRelation = {
     delivery: Delivery;
 };
 
+export type DeliveryCollection = {supplierId: string; vehicleId: string | null; collectedAt: string};
+
 export type DeliveryHistoryEntry = {
     eventType: "CREATED" | "MODIFIED" | "ATTEMPT_RECORDED" | "COMPLETED" | "CANCELED";
     occurredAt: string;
@@ -77,6 +79,7 @@ export type DeliveryHistoryEntry = {
     instructions: string | null;
     plannedAt: string | null;
     stepCount: number;
+    collectedBy?: DeliveryCollection | null;
 };
 
 export type DeliveryListItem = {
