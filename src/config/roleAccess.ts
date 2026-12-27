@@ -14,9 +14,12 @@ export const canManageBilling = (role?: string | null) => (
     ["MANAGER", "ADMIN", "SUPERADMIN"].includes(normalizedRole(role))
 );
 
+export const canReadAuditLog = canManageBilling;
+
 const roleRestrictedPaths: Record<string, (role?: string | null) => boolean> = {
     "/global-configuration": canEditDepartmentConfiguration,
     "/billing/customers": canManageBilling,
+    "/audit-log": canReadAuditLog,
 };
 
 export const isPathAllowedForRole = (path: string, role?: string | null) => (

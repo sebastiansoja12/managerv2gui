@@ -52,6 +52,7 @@ import {isPathAllowedForProfile, OperationalProfile} from "../../config/operatio
 import {isPathAllowedForRole} from "../../config/roleAccess";
 import {useAuthState} from "../../auth/AuthState";
 import pl from "../../i18n/translate";
+import AuditLogPage from "../AuditLog/AuditLogPage";
 import {AppTabDefinition} from "./types";
 import {arePickupPointsDisabled, useTenantCapabilities} from "./TenantCapabilitiesContext";
 
@@ -104,6 +105,7 @@ function AppRoutes({onOpenTab, operationalProfile = "warehouse", location}: AppR
             <Route path="shipments/tracking/:trackingNumber/edit" element={guarded("/shipments/tracking/:trackingNumber/edit", <ShipmentDetails/>)}/>
             <Route path="shipments/tracking/:trackingNumber/history" element={guarded("/shipments/tracking/:trackingNumber/history", <ShipmentHistoryDetails/>)}/>
             <Route path="analytics" element={guarded("/analytics", <AnalyticsDashboard/>)}/>
+            <Route path="audit-log" element={guarded("/audit-log", <AuditLogPage onOpenTab={onOpenTab}/>)}/>
             <Route path="processes" element={guarded("/processes", <Processes/>)}/>
             <Route path="processes/:processId" element={guarded("/processes/1", <ProcessDetails/>)}/>
             <Route path="returns" element={guardedReturns(<Returns onOpenTab={onOpenTab}/>)}/>

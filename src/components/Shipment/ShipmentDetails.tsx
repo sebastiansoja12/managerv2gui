@@ -59,6 +59,7 @@ import PickupPointService from "../../hooks/PickupPointService";
 import Department from "../../class/depots/Department";
 import {getBackendErrorMessage} from "../../api/errorMessage";
 import RouteLogRecord from "../RouteLog/model/RouteLogRecord";
+import {processTypeLabel} from "../RouteLog/processTypeLabel";
 import {
     DeliveryMethodDto,
     PersonApi,
@@ -997,7 +998,7 @@ const ShipmentDetails: React.FC = () => {
                             <div className="shipment-cc-timeline-dot" />
                             <div>
                                 <div className="shipment-cc-timeline-top">
-                                    <strong>{detail.processType || pl.shipments.routeHistory.defaultOperation}</strong>
+                                    <strong>{processTypeLabel(detail.processType)}</strong>
                                     <span>{formatDateTime(detail.timestamp)}</span>
                                 </div>
                                 <Chip className={`tm-status tm-status-${String(statusKey).toLowerCase()}`} label={detailStatusLabel(statusKey)} size="small" />
@@ -1056,7 +1057,7 @@ const ShipmentDetails: React.FC = () => {
                             {details.map((detail) => (
                                 <tr key={`${detail.id}-${detail.processType}-${detail.timestamp}`}>
                                     <td><i className={`shipment-workspace-status-dot tm-status-${String(detailStatus(detail)).toLowerCase()}`} />{formatDateTime(detail.timestamp)}</td>
-                                    <td><strong>{detail.processType || pl.shipments.routeHistory.defaultOperation}</strong></td>
+                                    <td><strong>{processTypeLabel(detail.processType)}</strong></td>
                                     <td>{detailDepartment(detail)}</td>
                                     <td>{detailUser(detail)}</td>
                                     <td>{detailTerminal(detail)}</td>

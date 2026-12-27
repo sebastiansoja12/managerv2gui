@@ -1,4 +1,22 @@
-export type AuditLogResourceType = "SHIPMENT" | "PICKUP_POINT" | "PALLET" | "DELIVERY_NETWORK" | "DELIVERY";
+export const AUDIT_LOG_RESOURCE_TYPES = [
+    "SHIPMENT",
+    "DELIVERY",
+    "PALLET",
+    "PICKUP_POINT",
+    "DELIVERY_NETWORK",
+    "PAYMENT",
+    "INVOICE",
+    "PRICE_LIST",
+    "BILLING_CUSTOMER",
+] as const;
+
+export type AuditLogResourceType = typeof AUDIT_LOG_RESOURCE_TYPES[number];
+
+export interface AuditLogFilters {
+    resourceType: AuditLogResourceType | "";
+    resourceId: string;
+    userId: string;
+}
 
 export interface AuditLogChangeDto {
     field: string;

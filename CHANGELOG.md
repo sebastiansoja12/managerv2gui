@@ -1,6 +1,7 @@
 ## [2027.1] - 2027-01-01
 
 ### Added
+- Audit log screen with changes across the company, filters by type, user and shipment number, and links to shipments, pallets and deliveries.
 - Public return request page where the client enters the tracking number, confirms the e-mailed code and prints a return label with a barcode.
 - Public shipment tracking page (`/track/:trackingNumber`) with the current stage and a status description for the client.
 - Client section on the login page with links to the shipment tracking, data change and return request pages.
@@ -16,6 +17,7 @@
 - Playwright E2E suite with login, protected route redirect and authenticated shell tests.
 
 ### Changed
+- Process types in the shipment history and process details are shown as translated labels instead of system codes.
 - Moved the theme choice from the user profile menu to the top right corner of the login page, with a colour preview of every theme.
 - Renamed operator to tenant for the company using the system in screens, texts, routes (`/super-admin/tenants`) and the API contract; operator now means only the person using a device.
 - Cancelled and empty pallets are views of the pallet list, and the warehouse menu no longer repeats shipment screens.

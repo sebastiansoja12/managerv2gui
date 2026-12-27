@@ -19,6 +19,7 @@ import {CommunicationLogDto, ProcessLogDto} from "./dto/ProcessLogDto";
 import {valueObjectValue} from "../../utils/valueObject";
 import "./styles/processes.css";
 import {isSystemUser} from "../../utils/systemUser";
+import {processTypeLabel} from "../RouteLog/processTypeLabel";
 
 type PayloadDialog = {
     title: string;
@@ -171,7 +172,7 @@ const ProcessDetails: React.FC = () => {
                                         {communications.map((communication, index) => {
                                             const department = valueObjectValue(communication.departmentCode);
                                             const device = communication.deviceId || processLog.deviceInformation?.deviceId;
-                                            const subtitle = [communication.exchangeType, communication.processType, communication.createdAt ? formatDateTime(communication.createdAt) : null]
+                                            const subtitle = [communication.exchangeType, communication.processType ? processTypeLabel(communication.processType) : null, communication.createdAt ? formatDateTime(communication.createdAt) : null]
                                                 .filter(Boolean)
                                                 .join(" · ");
 

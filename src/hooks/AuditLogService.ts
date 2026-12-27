@@ -1,5 +1,5 @@
 import BackendClient from "../api/BackendClient";
-import {AuditLogEntryPageDto, AuditLogResourceType} from "../components/AuditLog/model/AuditLogEntry";
+import {AuditLogEntryPageDto, AuditLogFilters, AuditLogResourceType} from "../components/AuditLog/model/AuditLogEntry";
 import http from "../http-common";
 
 const client = new BackendClient(http);
@@ -11,6 +11,18 @@ const findByResource = (resourceType: AuditLogResourceType, resourceId: string, 
     )
 );
 
-const AuditLogService = {findByResource};
+const search = (filters: AuditLogFilters, page = 0, size = 20) => (
+    client.get<AuditLogEntryPageDto>("/audit-log", {
+        params: {
+            resourceType: filters.resourceType || undefined,
+            resourceId: filters.resourceId || undefined,
+            userId: filters.userId || undefined,
+            page,
+            size,
+        },
+    })
+);
+
+const AuditLogService = {findByResource, search};
 
 export default AuditLogService;

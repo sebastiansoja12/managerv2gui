@@ -35,6 +35,10 @@ const getByTrackingNumber = (trackingNumber: string) => {
     return client.get<ShipmentDto>(trackingPath(trackingNumber));
 };
 
+const getById = (shipmentId: string) => {
+    return client.get<ShipmentDto>(`/shipments/${encodeURIComponent(shipmentId)}`);
+};
+
 const getControlCenterByTrackingNumber = (trackingNumber: string) => {
     return client.get<ShipmentDetailsDto>(`${trackingPath(trackingNumber)}/control-center`);
 };
@@ -78,6 +82,7 @@ const ShipmentService = {
     create,
     search,
     getByTrackingNumber,
+    getById,
     getControlCenterByTrackingNumber,
     update,
     cancel,

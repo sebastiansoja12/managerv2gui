@@ -36,6 +36,11 @@ describe("roleAccess", () => {
         expect(isPathAllowedForRole("/billing", role)).toBe(true);
     });
 
+    it.each([["MANAGER", true], ["ADMIN", true], ["SUPERADMIN", true], ["USER", false], ["WAREHOUSE", false], ["SUPPLIER", false], [undefined, false]])(
+        "sets audit log access for %s to %s", (role, allowed) => {
+            expect(isPathAllowedForRole("/audit-log", role as string | undefined)).toBe(allowed);
+        });
+
     it("does not restrict other paths", () => {
         expect(isPathAllowedForRole("/couriers", "USER")).toBe(true);
     });

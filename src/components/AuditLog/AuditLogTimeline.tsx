@@ -4,11 +4,10 @@ import {FactCheckOutlined} from "components/ui/icons";
 import {getBackendErrorMessage} from "../../api/errorMessage";
 import AuditLogService from "../../hooks/AuditLogService";
 import pl from "../../i18n/translate";
+import AuditLogChanges from "./AuditLogChanges";
 import {
     auditLogActionLabel,
     auditLogActorLabel,
-    auditLogFieldLabel,
-    auditLogValueLabel,
     formatAuditLogDate,
 } from "./auditLogLabels";
 import {AuditLogEntryDto, AuditLogResourceType} from "./model/AuditLogEntry";
@@ -133,28 +132,7 @@ function AuditLogTimeline({
                                     <span key={`${value}-${index}`}>{value}</span>
                                 ))}
                             </div>
-                            {entry.changes.length ? (
-                                <dl className="audit-log-changes" aria-label={pl.auditLog.changes}>
-                                    {entry.changes.map((change, index) => {
-                                        const previousValue = auditLogValueLabel(entry.resourceType, change.field, change.previousValue);
-                                        const currentValue = auditLogValueLabel(entry.resourceType, change.field, change.currentValue);
-                                        return (
-                                            <div className="audit-log-change" key={`${change.field}-${index}`}>
-                                                <dt>{auditLogFieldLabel(change.field)}</dt>
-                                                <dd>
-                                                    {previousValue !== null ? (
-                                                        <>
-                                                            <del aria-label={pl.auditLog.previousValue}>{previousValue}</del>
-                                                            <span aria-hidden="true" className="audit-log-arrow">→</span>
-                                                        </>
-                                                    ) : null}
-                                                    <ins aria-label={pl.auditLog.currentValue}>{currentValue ?? pl.auditLog.removed}</ins>
-                                                </dd>
-                                            </div>
-                                        );
-                                    })}
-                                </dl>
-                            ) : null}
+                            <AuditLogChanges entry={entry} />
                         </div>
                     </li>
                 ))}
