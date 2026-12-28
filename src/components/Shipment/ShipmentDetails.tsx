@@ -297,6 +297,7 @@ const ShipmentDetails: React.FC = () => {
     const [departments, setDepartments] = useState<Department[]>([]);
     const [routeLog, setRouteLog] = useState<RouteLogRecord | null>(null);
     const [status, setStatus] = useState<ShipmentStatusDto>("CREATED");
+    const [deliveringSupplierCode, setDeliveringSupplierCode] = useState("");
     const [configuredDraftStatus, setConfiguredDraftStatus] = useState<ShipmentStatusDto>("CREATED");
     const [cancellationWindowMinutes, setCancellationWindowMinutes] = useState<number>(30);
     const [currentTime, setCurrentTime] = useState<number>(() => Date.now());
@@ -787,6 +788,7 @@ const ShipmentDetails: React.FC = () => {
         setStatus(availableShipmentStatuses.includes(shipment.shipmentStatus)
             ? shipment.shipmentStatus
             : availableShipmentStatuses[0] || configuredDraftStatus);
+        setDeliveringSupplierCode("");
         setStatusDialogOpen(true);
     };
 
@@ -800,10 +802,18 @@ const ShipmentDetails: React.FC = () => {
         if (!shipment || !shipmentStatusMutable) {
             return;
         }
+        if (status === "ACCEPTED" && !deliveringSupplierCode.trim()) {
+            setNotice({severity: "error", message: pl.shipments.statusDialog.deliveringCourierCodeRequired});
+            return;
+        }
 
         setSavingStatus(true);
         try {
-            await ShipmentService.updateStatus(shipment.trackingNumber.value, status);
+            await ShipmentService.updateStatus(
+                shipment.trackingNumber.value,
+                status,
+                status === "ACCEPTED" ? deliveringSupplierCode.trim() : undefined,
+            );
 
             const response = await ShipmentService.getControlCenterByTrackingNumber(shipment.trackingNumber.value);
             applyShipment(response.data.shipment);
@@ -1781,11 +1791,23 @@ const ShipmentDetails: React.FC = () => {
                             ))}
                         </select>
                     </label>
+                    {status === "ACCEPTED" && (
+                        <label className="shipment-status-dialog-field">
+                            <span>{pl.shipments.statusDialog.deliveringCourierCode}</span>
+                            <input
+                                autoComplete="off"
+                                disabled={savingStatus}
+                                required
+                                value={deliveringSupplierCode}
+                                onChange={(event) => setDeliveringSupplierCode(event.target.value)}
+                            />
+                        </label>
+                    )}
                 </DialogContent>
                 <DialogActions className="shipment-status-dialog-actions">
                     <Button disabled={savingStatus} onClick={closeStatusDialog} variant="outlined">{pl.common.cancel}</Button>
                     <Button
-                        disabled={!shipmentStatusMutable || savingStatus}
+                        disabled={!shipmentStatusMutable || savingStatus || (status === "ACCEPTED" && !deliveringSupplierCode.trim())}
                         startIcon={savingStatus ? <CircularProgress size={18} /> : <Save />}
                         variant="contained"
                         onClick={saveShipmentStatus}

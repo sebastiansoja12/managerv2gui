@@ -50,6 +50,7 @@ const resolveSavedState = (collectResponse: CollectResponse): FeedbackState => {
 function ShipmentScanner() {
     const inputRef = useRef<HTMLInputElement>(null);
     const [inputValue, setInputValue] = useState("");
+    const [deliveringSupplierCode, setDeliveringSupplierCode] = useState("");
     const [feedback, setFeedback] = useState<Feedback | null>(null);
     const [pendingShipments, setPendingShipments] = useState<PendingShipment[]>([]);
     const [currentUser, setCurrentUser] = useState<CurrentUserDto | null>(null);
@@ -178,6 +179,9 @@ function ShipmentScanner() {
         if (!deviceReady) {
             return translations.validation.sessionRequired;
         }
+        if (!deliveringSupplierCode.trim()) {
+            return translations.validation.deliveringSupplierCodeRequired;
+        }
         return null;
     };
 
@@ -204,6 +208,7 @@ function ShipmentScanner() {
                     deviceUserType: "SUPPLIER",
                     deviceType: device.deviceType || "SCANNER",
                 },
+                deliveringSupplierCode: deliveringSupplierCode.trim(),
                 trackingNumbers: [...pendingShipments].reverse().map((shipment) => shipment.trackingNumber),
             });
             setCollectResponse(response);
@@ -280,6 +285,19 @@ function ShipmentScanner() {
             </div>
 
             <form className="shipment-scanner-tablet-form" onSubmit={addShipment}>
+                <input
+                    aria-label={translations.scanCard.deliveringSupplierCodeLabel}
+                    autoComplete="off"
+                    disabled={saving}
+                    onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                            event.preventDefault();
+                        }
+                    }}
+                    placeholder={translations.scanCard.deliveringSupplierCodePlaceholder}
+                    value={deliveringSupplierCode}
+                    onChange={(event) => setDeliveringSupplierCode(event.target.value)}
+                />
                 <input
                     aria-label={translations.scanCard.inputLabel}
                     autoComplete="off"
@@ -362,6 +380,20 @@ function ShipmentScanner() {
                                 size="small"
                                 value={inputValue}
                                 onChange={(event: React.ChangeEvent<HTMLInputElement>) => setInputValue(event.target.value)}
+                            />
+                            <TextField
+                                autoComplete="off"
+                                disabled={saving}
+                                onKeyDown={(event: React.KeyboardEvent<HTMLInputElement>) => {
+                                    if (event.key === "Enter") {
+                                        event.preventDefault();
+                                    }
+                                }}
+                                label={translations.scanCard.deliveringSupplierCodeLabel}
+                                placeholder={translations.scanCard.deliveringSupplierCodePlaceholder}
+                                size="small"
+                                value={deliveringSupplierCode}
+                                onChange={(event: React.ChangeEvent<HTMLInputElement>) => setDeliveringSupplierCode(event.target.value)}
                             />
                             <Button disabled={saving} startIcon={<Add />} type="submit" variant="outlined">
                                 {translations.scanCard.submit}

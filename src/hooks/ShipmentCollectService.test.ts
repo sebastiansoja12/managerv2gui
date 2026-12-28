@@ -24,6 +24,7 @@ const collectRequest: CollectRequest = {
         deviceUserType: "SUPPLIER",
         deviceType: "SCANNER",
     },
+    deliveringSupplierCode: "COURIER-7",
     trackingNumbers: ["TRK-001", "A&B<1>"],
 };
 
@@ -71,6 +72,7 @@ describe("ShipmentCollectService", () => {
 
         expect(collect.getElementsByTagNameNS(namespace, "PairKey")[0].textContent).toBe("pair-key");
         expect(collect.getElementsByTagNameNS(namespace, "DeviceType")[0].textContent).toBe("SCANNER");
+        expect(collect.getElementsByTagNameNS(namespace, "SupplierCode")[0].textContent).toBe("COURIER-7");
         expect(trackingNumbers).toEqual(["TRK-001", "A&B<1>"]);
     });
 

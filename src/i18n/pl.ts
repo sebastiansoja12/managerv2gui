@@ -4193,6 +4193,8 @@ export const pl = {
         scanCard: {
             title: "Skanowanie",
             description: "Użyj skanera lub wpisz numer trackingowy ręcznie i naciśnij Enter.",
+            deliveringSupplierCodeLabel: "Kod kuriera dostarczającego przesyłki",
+            deliveringSupplierCodePlaceholder: "Wpisz kod kuriera",
             placeholder: "Zeskanuj lub wpisz numer trackingowy",
             inputLabel: "Numer trackingowy",
             submit: "Dodaj",
@@ -4252,6 +4254,7 @@ export const pl = {
             unknownError: "Brak szczegółów błędu",
         },
         validation: {
+            deliveringSupplierCodeRequired: "Wpisz kod kuriera dostarczającego przesyłki",
             deviceRequired: "Aktywuj przeglądarkę jako urządzenie",
             sessionRequired: "Poczekaj na rozpoczęcie sesji operatora",
             emptyList: "Lista przesyłek jest pusta",
@@ -5297,6 +5300,8 @@ export const pl = {
         },
         statusDialog: {
             title: "Zmiana statusu przesyłki",
+            deliveringCourierCode: "Kod kuriera dostarczającego",
+            deliveringCourierCodeRequired: "Podaj kod kuriera dostarczającego przesyłkę.",
         },
         messages: {
             operationFailed: "Operacja nie powiodła się",

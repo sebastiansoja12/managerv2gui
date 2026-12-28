@@ -36,7 +36,7 @@ export const buildCollectRequestEnvelope = (request: CollectRequest) => {
         + xmlElement("DeviceUserType", device.deviceUserType)
         + xmlElement("DeviceType", device.deviceType)
         + `</DeviceInformation>`
-        + `<AcceptDetails>${collectDetails}</AcceptDetails>`
+        + `<AcceptDetails>${xmlElement("SupplierCode", request.deliveringSupplierCode)}${collectDetails}</AcceptDetails>`
         + `</AcceptRequest>`
         + `</soapenv:Body>`
         + `</soapenv:Envelope>`;

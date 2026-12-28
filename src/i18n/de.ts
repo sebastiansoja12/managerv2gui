@@ -4188,6 +4188,8 @@ export const de: typeof pl = {
         scanCard: {
             title: "Scannen",
             description: "Verwenden Sie einen Scanner oder geben Sie die Sendungsnummer manuell ein und drücken Sie Enter.",
+            deliveringSupplierCodeLabel: "Code des liefernden Kuriers",
+            deliveringSupplierCodePlaceholder: "Kuriercode eingeben",
             placeholder: "Sendungsnummer scannen oder eingeben",
             inputLabel: "Sendungsnummer",
             submit: "Hinzufügen",
@@ -4247,6 +4249,7 @@ export const de: typeof pl = {
             unknownError: "Keine Fehlerdetails",
         },
         validation: {
+            deliveringSupplierCodeRequired: "Geben Sie den Code des Kuriers ein, der die Sendungen geliefert hat",
             deviceRequired: "Browser als Gerät aktivieren",
             sessionRequired: "Warte auf den Start der Bedienersitzung",
             emptyList: "Die Sendungsliste ist leer",
@@ -5292,6 +5295,8 @@ export const de: typeof pl = {
         },
         statusDialog: {
             title: "Sendungsstatus ändern",
+            deliveringCourierCode: "Code des liefernden Kuriers",
+            deliveringCourierCodeRequired: "Geben Sie den Code des Kuriers ein, der die Sendung geliefert hat.",
         },
         messages: {
             operationFailed: "Vorgang fehlgeschlagen",

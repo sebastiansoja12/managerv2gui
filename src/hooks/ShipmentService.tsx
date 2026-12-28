@@ -59,9 +59,13 @@ const deliverShipment = (data: ShipmentDeliveryRequestApiDto) => {
     return client.put<ShipmentDeliveryRequestApiDto, ShipmentResponseInformation>("/shipments/deliveries", data);
 };
 
-const updateStatus = (trackingNumber: string, shipmentStatus: ShipmentStatusRequestApi["shipmentStatus"]) => {
-    return client.put<Pick<ShipmentStatusRequestApi, "shipmentStatus">, ShipmentResponseInformation>(
-        `${trackingPath(trackingNumber)}/status`, {shipmentStatus});
+const updateStatus = (
+    trackingNumber: string,
+    shipmentStatus: ShipmentStatusRequestApi["shipmentStatus"],
+    deliveringSupplierCode?: string,
+) => {
+    return client.put<Pick<ShipmentStatusRequestApi, "shipmentStatus"> & {deliveringSupplierCode?: string}, ShipmentResponseInformation>(
+        `${trackingPath(trackingNumber)}/status`, {shipmentStatus, ...(deliveringSupplierCode ? {deliveringSupplierCode} : {})});
 };
 
 const updatePerson = (trackingNumber: string, personType: PersonType, data: PersonApi) => {

@@ -10,6 +10,7 @@ export type CollectDeviceInformation = {
 
 export type CollectRequest = {
     deviceInformation: CollectDeviceInformation;
+    deliveringSupplierCode: string;
     trackingNumbers: string[];
 };
 

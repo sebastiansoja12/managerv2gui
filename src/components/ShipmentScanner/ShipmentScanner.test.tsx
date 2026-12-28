@@ -112,6 +112,18 @@ describe("ShipmentScanner", () => {
         expect(mockedCollectService.collect).not.toHaveBeenCalled();
     });
 
+    it("requires the courier code before saving an intake", async () => {
+        storeActivatedBrowser();
+        renderScanner();
+        await screen.findByText(translations.page.readyStatus);
+        scanTrackingNumber("TRK-001");
+
+        fireEvent.click(screen.getByRole("button", {name: translations.pending.save.replace("{count}", "1")}));
+
+        expect(screen.getByText(translations.validation.deliveringSupplierCodeRequired)).toBeInTheDocument();
+        expect(mockedCollectService.collect).not.toHaveBeenCalled();
+    });
+
     it("activates the browser on the current account with one click", async () => {
         mockedDeviceService.issuePairingCode.mockResolvedValue({
             data: {activationCode: "WXYZ-2345", expiresAt: "2027-04-21T10:00:00Z"},
@@ -161,6 +173,7 @@ describe("ShipmentScanner", () => {
         });
         renderScanner();
         await screen.findByText(translations.page.readyStatus);
+        fireEvent.change(screen.getByLabelText(translations.scanCard.deliveringSupplierCodeLabel), {target: {value: "COURIER-7"}});
         scanTrackingNumber("TRK-001");
         scanTrackingNumber("TRK-002");
 
@@ -169,6 +182,7 @@ describe("ShipmentScanner", () => {
         await screen.findByText(translations.feedback.partial);
         expect(mockedCollectService.collect).toHaveBeenCalledWith(expect.objectContaining({
             trackingNumbers: ["TRK-001", "TRK-002"],
+            deliveringSupplierCode: "COURIER-7",
             deviceInformation: expect.objectContaining({deviceId: "SC:1", pairKey: "pair-key", deviceType: "SCANNER"}),
         }));
         expect(screen.getByText("Shipment was not found")).toBeInTheDocument();
@@ -192,6 +206,7 @@ describe("ShipmentScanner", () => {
         mockedCollectService.collect.mockRejectedValue(new (jest.requireMock("../../hooks/ShipmentCollectService").CollectFaultError)("Invalid device pair key"));
         renderScanner();
         await screen.findByText(translations.page.readyStatus);
+        fireEvent.change(screen.getByLabelText(translations.scanCard.deliveringSupplierCodeLabel), {target: {value: "COURIER-7"}});
         scanTrackingNumber("TRK-001");
 
         fireEvent.click(screen.getByRole("button", {name: translations.pending.save.replace("{count}", "1")}));

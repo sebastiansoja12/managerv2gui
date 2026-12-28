@@ -4191,6 +4191,8 @@ export const en: typeof pl = {
         scanCard: {
             title: "Scanning",
             description: "Use a scanner or type the tracking number manually and press Enter.",
+            deliveringSupplierCodeLabel: "Delivering courier code",
+            deliveringSupplierCodePlaceholder: "Enter courier code",
             placeholder: "Scan or enter tracking number",
             inputLabel: "Tracking number",
             submit: "Add",
@@ -4250,6 +4252,7 @@ export const en: typeof pl = {
             unknownError: "No error details",
         },
         validation: {
+            deliveringSupplierCodeRequired: "Enter the code of the courier who delivered the shipments",
             deviceRequired: "Activate the browser as a device",
             sessionRequired: "Wait for the operator session to start",
             emptyList: "The shipment list is empty",
@@ -5296,6 +5299,8 @@ export const en: typeof pl = {
         },
         statusDialog: {
             title: "Change shipment status",
+            deliveringCourierCode: "Delivering courier code",
+            deliveringCourierCodeRequired: "Enter the code of the courier who delivered the shipment.",
         },
         messages: {
             operationFailed: "Operation failed",
