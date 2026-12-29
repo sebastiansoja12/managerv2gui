@@ -21,9 +21,25 @@ describe("DeliveryOverviewService", () => {
 
         expect(mockRequest).toHaveBeenCalledWith(expect.objectContaining({
             url: "/deliveries/query",
-            params: {page: 0, size: 25, sort: "CREATED", direction: "desc", statuses: "CREATED,IN_PROGRESS",
+            params: {page: 0, size: 25, sort: "CREATED", direction: "DESC", statuses: "CREATED,IN_PROGRESS",
                 hideCanceled: true},
         }));
+    });
+
+    it("reads identifiers as strings", async () => {
+        mockRequest.mockResolvedValue({status: 200, data: {
+            id: {value: "d-1"}, target: {type: "SHIPMENT", id: "10"}, status: "IN_PROGRESS", currentDepartmentId: null,
+            carrier: {supplierId: {value: "8848895274846433832"}, vehicleId: {value: 21}},
+            steps: [{stepNumber: 1, userId: {value: 5}, location: {type: "SENDER", departmentId: {value: 1}}}],
+        }});
+
+        const {data} = await DeliveryOverviewService.get("d-1");
+
+        expect(data).toEqual({
+            id: "d-1", target: {type: "SHIPMENT", id: "10"}, status: "IN_PROGRESS", currentDepartmentId: null,
+            carrier: {supplierId: "8848895274846433832", vehicleId: "21"},
+            steps: [{stepNumber: 1, userId: "5", location: {type: "SENDER", departmentId: "1"}}],
+        });
     });
 
     it("refuses deliveries of the previous model", async () => {
