@@ -7142,6 +7142,7 @@ export const de: typeof pl = {
         CONSENT_PENDING: "Die Anfrage zur Impersonation wartet auf die Entscheidung des Tenants.",
         CONSENT_REJECTED: "Der Tenant hat die Impersonationsanfrage abgelehnt.",
         CONSENT_REVOKED: "Der Tenant hat die Zustimmung zur Impersonation widerrufen.",
+        DELIVERY_ALREADY_EXISTS: "Für diese Sendung oder Palette gibt es bereits eine Zustellung.",
         DELIVERY_MODIFICATION: "Die Zustellung kann nicht geändert werden. {detail}",
         DELIVERY_NOT_FOUND: "Die Zustellung existiert nicht.",
         DELIVERY_PATH_NOT_FOUND: "Im Zustellnetz gibt es keine Route zwischen den Niederlassungen.",

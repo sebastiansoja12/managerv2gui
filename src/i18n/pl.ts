@@ -7147,6 +7147,7 @@ export const pl = {
         CONSENT_PENDING: "Prośba o zgodę na impersonację czeka na decyzję tenanta.",
         CONSENT_REJECTED: "Tenant odrzucił prośbę o impersonację.",
         CONSENT_REVOKED: "Tenant cofnął zgodę na impersonację.",
+        DELIVERY_ALREADY_EXISTS: "Ta przesyłka lub paleta ma już dostawę.",
         DELIVERY_MODIFICATION: "Nie można zmienić dostawy. {detail}",
         DELIVERY_NOT_FOUND: "Dostawa nie istnieje.",
         DELIVERY_PATH_NOT_FOUND: "Brak trasy między oddziałami w sieci dostaw.",

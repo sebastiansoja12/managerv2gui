@@ -7132,6 +7132,7 @@ export const en: typeof pl = {
         CONSENT_PENDING: "The impersonation consent request is waiting for the tenant's decision.",
         CONSENT_REJECTED: "The tenant rejected the impersonation request.",
         CONSENT_REVOKED: "The tenant revoked the impersonation consent.",
+        DELIVERY_ALREADY_EXISTS: "This shipment or pallet already has a delivery.",
         DELIVERY_MODIFICATION: "The delivery cannot be changed. {detail}",
         DELIVERY_NOT_FOUND: "The delivery does not exist.",
         DELIVERY_PATH_NOT_FOUND: "There is no route between the departments in the delivery network.",
