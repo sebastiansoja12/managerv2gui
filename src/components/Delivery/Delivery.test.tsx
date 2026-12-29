@@ -1,0 +1,184 @@
+import React from "react";
+import {fireEvent, render, screen, waitFor, within} from "@testing-library/react";
+import {MemoryRouter, Route, Routes} from "react-router-dom";
+import {isPathAllowedForProfile} from "../../config/operationalProfile";
+import CarrierService from "../../hooks/CarrierService";
+import DeliveryOverviewService from "../../hooks/DeliveryOverviewService";
+import DepartmentService from "../../hooks/DepartmentService";
+import PickupPointService from "../../hooks/PickupPointService";
+import pl from "../../i18n/translate";
+import {getTabTitle} from "../AppShell/tabConfig";
+import DeliveryDetails from "./DeliveryDetails";
+import DeliveryList from "./DeliveryList";
+import {Delivery, DeliveryListItem} from "./model/Delivery";
+
+jest.mock("../../hooks/DeliveryOverviewService", () => ({__esModule: true, default: {query: jest.fn(), get: jest.fn()}}));
+jest.mock("../../hooks/DepartmentService", () => ({__esModule: true, default: {getAll: jest.fn()}}));
+jest.mock("../../hooks/CarrierService", () => ({__esModule: true, default: {findAll: jest.fn()}}));
+jest.mock("../../hooks/PickupPointService", () => ({__esModule: true, default: {getById: jest.fn()}}));
+jest.mock("../../api/errorMessage", () => ({getBackendErrorMessage: (error: Error) => error.message}));
+jest.mock("../AuditLog/AuditLogTimeline", () => ({__esModule: true, default: () => null}));
+jest.mock("../Deliveries/details/useDeliveryPeople", () => ({
+    useDeliveryPeople: () => ({
+        userName: (id?: string | null) => id ? `user-${id}` : "-",
+        courierCode: (id?: string | null) => id ? `courier-${id}` : "-",
+    }),
+}));
+
+const service = DeliveryOverviewService as jest.Mocked<typeof DeliveryOverviewService>;
+
+const item: DeliveryListItem = {
+    id: "6ce57331-8ef7-4a81-bf0f-14baa23231ad",
+    target: {type: "PALLET", id: "PAL-1"},
+    status: "IN_PROGRESS",
+    originDepartmentId: "3",
+    destinationDepartmentId: null,
+    currentDepartmentId: "5",
+    method: "DEPARTMENT",
+    stepCount: 4,
+    createdAt: "2026-12-29T08:00:00",
+    closedAt: null,
+    supplierId: "30",
+    lastStepStatus: "ATTEMPT_FAILED",
+    attemptResult: "REJECTED",
+};
+
+const delivery: Delivery = {
+    id: item.id,
+    target: {type: "SHIPMENT", id: "9223372036854775001"},
+    status: "CANCELED",
+    cancelReason: "REDIRECTED",
+    origin: {departmentId: "3", method: "COURIER", pickupPointId: null},
+    destination: {departmentId: "5", method: "PICKUP_POINT", pickupPointId: "point-1"},
+    carrier: {supplierId: "30", vehicleId: null},
+    collectedBy: null,
+    currentDepartmentId: "3",
+    acceptedAt: null,
+    conditions: {signatureRequired: true, instructions: "Ring twice", plannedAt: null},
+    createdAt: "2026-12-29T08:00:00",
+    closedAt: "2026-12-29T12:00:00",
+    steps: [
+        {stepNumber: 2, status: "ATTEMPT_FAILED", location: {type: "RECIPIENT", departmentId: "5", pickupPointId: null},
+            attemptResult: "RECIPIENT_UNAVAILABLE", occurredAt: "2026-12-29T11:00:00", userId: "7",
+            carrier: {supplierId: "30", vehicleId: null}, comment: "Nobody home", signatureId: null, handoverReceipt: null},
+        {stepNumber: 1, status: "CREATED", location: {type: "SENDER", departmentId: "3", pickupPointId: null},
+            attemptResult: null, occurredAt: "2026-12-29T08:00:00", userId: null, carrier: null, comment: null,
+            signatureId: null, handoverReceipt: null},
+    ],
+};
+
+const renderAt = (path: string) => render(
+    <MemoryRouter initialEntries={[path]}>
+        <Routes>
+            <Route path="/deliveries/overview" element={<DeliveryList/>}/>
+            <Route path="/deliveries/overview/:deliveryId" element={<DeliveryDetails/>}/>
+        </Routes>
+    </MemoryRouter>);
+
+const mockPage = (items: DeliveryListItem[], hasNext = false) =>
+    service.query.mockResolvedValue({status: 200, data: {items, page: 0, size: 25, hasNext}});
+
+beforeEach(() => {
+    jest.clearAllMocks();
+    (DepartmentService.getAll as jest.Mock).mockResolvedValue({data: [
+        {departmentId: 3, departmentCode: {value: "KT1"}}, {departmentId: 5, departmentCode: {value: "WAW1"}}]});
+    (CarrierService.findAll as jest.Mock).mockResolvedValue({data: []});
+    (PickupPointService.getById as jest.Mock).mockRejectedValue(new Error("missing"));
+    service.get.mockResolvedValue({status: 200, data: delivery});
+});
+
+describe("delivery list", () => {
+    it("shows the new status, last step and attempt result", async () => {
+        mockPage([item]);
+        renderAt("/deliveries/overview");
+
+        const row = await screen.findByRole("row", {name: /PAL-1/});
+        expect(within(row).getByText(pl.deliveryOverview.status.IN_PROGRESS)).toBeInTheDocument();
+        expect(within(row).getByText(pl.deliveryOverview.stepStatus.ATTEMPT_FAILED)).toBeInTheDocument();
+        expect(within(row).getByText(pl.deliveryOverview.attemptResult.REJECTED)).toBeInTheDocument();
+        expect(within(row).getByText(pl.deliveries.destinationNotDetermined)).toBeInTheDocument();
+        expect(within(row).getByText("PAL-1")).toHaveAttribute("href", "/pallets/by-id/PAL-1");
+        expect(await within(row).findByText("WAW1")).toBeInTheDocument();
+    });
+
+    it("filters by status and returns to the first page", async () => {
+        mockPage([item], true);
+        renderAt("/deliveries/overview");
+        await screen.findByText("PAL-1");
+        fireEvent.click(screen.getByRole("button", {name: pl.deliveries.next}));
+        await waitFor(() => expect(service.query.mock.calls.at(-1)?.[0]).toBe(1));
+
+        fireEvent.click(screen.getByRole("button", {name: pl.deliveries.filters.title}));
+        fireEvent.change(screen.getByLabelText(pl.deliveries.filters.deliveryStatus), {target: {value: "CANCELED"}});
+
+        await waitFor(() => expect(service.query).toHaveBeenLastCalledWith(0, 25,
+            expect.objectContaining({statuses: ["CANCELED"]}), {field: "CREATED", direction: "desc"}));
+        await screen.findByText("PAL-1");
+    });
+
+    it("sorts by a column", async () => {
+        mockPage([item]);
+        renderAt("/deliveries/overview");
+        fireEvent.click(await screen.findByRole("button", {name: pl.deliveries.columns.target}));
+
+        await waitFor(() => expect(service.query).toHaveBeenLastCalledWith(0, 25, expect.anything(),
+            {field: "TARGET", direction: "asc"}));
+        await screen.findByText("PAL-1");
+    });
+
+    it("shows the empty state", async () => {
+        mockPage([]);
+        renderAt("/deliveries/overview");
+        expect(await screen.findByText(pl.deliveries.empty)).toBeInTheDocument();
+    });
+
+    it("shows an error and retries", async () => {
+        service.query.mockRejectedValueOnce(new Error("No data"));
+        renderAt("/deliveries/overview");
+        expect(await screen.findByText("No data")).toBeInTheDocument();
+
+        mockPage([item]);
+        fireEvent.click(screen.getByRole("button", {name: pl.deliveries.retry}));
+        expect(await screen.findByText("PAL-1")).toBeInTheDocument();
+        expect(screen.queryByText("No data")).not.toBeInTheDocument();
+    });
+
+    it("opens the details from the row", async () => {
+        mockPage([item]);
+        renderAt("/deliveries/overview");
+        fireEvent.click(await screen.findByRole("link", {name: `${pl.deliveries.detailsTitle} ${item.id}`}));
+
+        expect(await screen.findByText(pl.deliveryOverview.cancelReason.REDIRECTED)).toBeInTheDocument();
+        expect(service.get).toHaveBeenCalledWith(item.id);
+    });
+});
+
+describe("delivery details", () => {
+    it("shows steps in order with place, attempt result and comment", async () => {
+        renderAt(`/deliveries/overview/${item.id}`);
+
+        const steps = within(await screen.findByRole("complementary", {name: pl.deliveryOverview.stepsTitle}))
+            .getAllByRole("listitem");
+        expect(steps).toHaveLength(2);
+        expect(within(steps[0]).getByText(pl.deliveryOverview.location.SENDER)).toBeInTheDocument();
+        expect(within(steps[1]).getByText(pl.deliveryOverview.attemptResult.RECIPIENT_UNAVAILABLE)).toBeInTheDocument();
+        expect(within(steps[1]).getByText(/Nobody home/)).toBeInTheDocument();
+        expect(screen.getByText("Ring twice")).toBeInTheDocument();
+        expect(screen.getByText("point-1")).toBeInTheDocument();
+    });
+
+    it("shows a load error", async () => {
+        service.get.mockRejectedValue(new Error("Not found"));
+        renderAt("/deliveries/overview/unknown");
+        expect(await screen.findByText("Not found")).toBeInTheDocument();
+    });
+});
+
+it("registers the views for the warehouse profile only", () => {
+    expect(getTabTitle("/deliveries/overview")).toBe(pl.deliveryOverview.title);
+    expect(getTabTitle("/deliveries/overview/d-1")).toBe(`${pl.deliveries.detailsTitle} d-1`);
+    ["/deliveries/overview", "/deliveries/overview/d-1"].forEach((path) => {
+        expect(isPathAllowedForProfile(path, "warehouse")).toBe(true);
+        expect(isPathAllowedForProfile(path, "courier")).toBe(false);
+    });
+});

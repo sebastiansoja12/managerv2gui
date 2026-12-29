@@ -1,0 +1,29 @@
+.delivery-overview-list .tm-orders-card {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+}
+
+.delivery-overview-list .tm-table-wrap {
+    min-width: 0;
+}
+
+.delivery-overview-list .tm-orders-table {
+    min-width: 1240px;
+    table-layout: auto;
+}
+
+.delivery-overview-list .tm-orders-table :is(th, td):nth-child(n) {
+    width: auto;
+}
+
+.delivery-overview-list .tm-orders-table a.dlv-target {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+@media (min-width: 701px) {
+    .delivery-overview-progress ol {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
