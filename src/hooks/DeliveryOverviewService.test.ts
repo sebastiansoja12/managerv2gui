@@ -1,4 +1,3 @@
-import pl from "../i18n/translate";
 import DeliveryOverviewService from "./DeliveryOverviewService";
 
 const mockRequest = jest.fn();
@@ -20,7 +19,7 @@ describe("DeliveryOverviewService", () => {
             hideClosed: false, text: "", attemptResults: []}, sort);
 
         expect(mockRequest).toHaveBeenCalledWith(expect.objectContaining({
-            url: "/deliveries/query",
+            url: "/v2/deliveries/query",
             params: {page: 0, size: 25, sort: "CREATED", direction: "DESC", statuses: "CREATED,IN_PROGRESS",
                 hideCanceled: true},
         }));
@@ -42,9 +41,36 @@ describe("DeliveryOverviewService", () => {
         });
     });
 
-    it("refuses deliveries of the previous model", async () => {
-        mockRequest.mockResolvedValue({status: 200, data: {id: "d-1", targetType: "SHIPMENT", lifecycleStatus: "CREATED"}});
+    it("creates a derived delivery in the new module", async () => {
+        mockRequest.mockResolvedValue({status: 201, data: {value: "d-2"}});
 
-        await expect(DeliveryOverviewService.get("d-1")).rejects.toThrow(pl.deliveryOverview.unavailable);
+        const {data} = await DeliveryOverviewService.createDerived({
+            target: {type: "SHIPMENT", id: "2"}, source: {type: "SHIPMENT", id: "1"}, derivationType: "RETURN",
+            destinationDepartmentId: null, signatureRequired: false,
+        });
+
+        expect(mockRequest).toHaveBeenCalledWith(expect.objectContaining({
+            method: "POST", url: "/v2/deliveries/derived"}));
+        expect(data).toBe("d-2");
+    });
+
+    it("changes the courier and the plan of a delivery", async () => {
+        mockRequest.mockResolvedValue({status: 204, data: undefined});
+        const carrier = {supplierId: {value: "8848895274846433832"}, vehicleId: null};
+        const plan = {
+            origin: {departmentId: {value: 1}, method: "COURIER", pickupPointId: null},
+            destination: {departmentId: null, method: "COURIER", pickupPointId: null},
+            conditions: {signatureRequired: true, instructions: null, plannedAt: null},
+        } as const;
+
+        await DeliveryOverviewService.assignCarrier("d-1", carrier);
+        await DeliveryOverviewService.unassignCarrier("d-1");
+        await DeliveryOverviewService.changePlan("d-1", plan);
+
+        expect(mockRequest.mock.calls.map(([{method, url, data}]) => [method, url, data])).toEqual([
+            ["PUT", "/v2/deliveries/d-1/carriers", carrier],
+            ["DELETE", "/v2/deliveries/d-1/carriers", undefined],
+            ["PUT", "/v2/deliveries/d-1/plans", plan],
+        ]);
     });
 });
