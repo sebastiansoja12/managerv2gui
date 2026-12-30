@@ -51,6 +51,8 @@ import pl from "../../i18n/translate";
 import {Language, translations} from "../../i18n";
 import {clearStoredTabs} from "../AppShell/tabStorage";
 import {arePickupPointsDisabled, useTenantCapabilities} from "../AppShell/TenantCapabilitiesContext";
+import DeliveryCreateDialog from "../Delivery/DeliveryCreateDialog";
+import {deliveryOverviewPath} from "../Delivery/deliveryLabels";
 import PalletCreateDialog from "../Pallets/PalletCreateDialog";
 import HomeModuleTiles from "../Home/HomeModuleTiles";
 import {emitOnboardingEvent} from "../Onboarding/onboardingEvents";
@@ -78,6 +80,7 @@ const SHIPMENTS_GROUP = "shipments";
 const PALLETS_GROUP = "pallets";
 const TRANSPORT_GROUP = "transport";
 const DELIVERIES_GROUP = "deliveries";
+const NEW_DELIVERIES_GROUP = "new-deliveries";
 
 // Longer sections take two columns in the main navigation panel to keep it short.
 const SINGLE_COLUMN_ITEM_LIMIT = 4;
@@ -181,6 +184,7 @@ function Navbar({
 }: NavbarProps) {
     const [expandedPanel, setExpandedPanel] = React.useState<string | null>(null);
     const [activeGroupKey, setActiveGroupKey] = React.useState<string | null>(null);
+    const [deliveryCreateOpen, setDeliveryCreateOpen] = React.useState(false);
     const [palletCreateOpen, setPalletCreateOpen] = React.useState(false);
     const [profileMenuOpen, setProfileMenuOpen] = React.useState(false);
     const [createMenuOpen, setCreateMenuOpen] = React.useState(false);
@@ -269,6 +273,24 @@ function Navbar({
                         {label: pl.navigation.incompleteDeliveries, path: '/deliveries/incomplete', icon: ReportProblemOutlined},
                     ],
                 },
+                {
+                    key: NEW_DELIVERIES_GROUP,
+                    label: pl.deliveryOverview.menuTitle,
+                    icon: Send,
+                    items: [
+                        {label: pl.deliveryOverview.title, path: '/deliveries/overview', icon: ViewList},
+                        {
+                            label: pl.deliveryOverview.create.title,
+                            path: '/deliveries/create',
+                            icon: Add,
+                            onSelect: () => {
+                                setExpandedPanel(null);
+                                setProfileMenuOpen(false);
+                                setDeliveryCreateOpen(true);
+                            },
+                        },
+                    ],
+                },
             ],
         },
         {
@@ -317,6 +339,15 @@ function Navbar({
             },
         },
         {label: pl.navigation.palletFromShipments, path: '/pallets/create-from-shipments', icon: ViewList},
+        {
+            label: pl.deliveryOverview.create.title,
+            path: '/deliveries/create',
+            icon: Send,
+            onSelect: () => {
+                setCreateMenuOpen(false);
+                setDeliveryCreateOpen(true);
+            },
+        },
     ].filter((item) => isPathAllowedForProfile(item.path, operationalProfile));
     const isVisiblePath = (path: string) => isPathAllowedForProfile(path, operationalProfile)
         && isPathAllowedForRole(path, user?.role)
@@ -844,6 +875,15 @@ function Navbar({
                 onClose={() => setPalletCreateOpen(false)}
                 onOpenTab={onOpenTab}
             />
+            {deliveryCreateOpen && <DeliveryCreateDialog
+                onClose={() => setDeliveryCreateOpen(false)}
+                onCreated={(deliveryId) => {
+                    setDeliveryCreateOpen(false);
+                    onOpenTab(deliveryId
+                        ? {label: `${pl.deliveries.detailsTitle} ${deliveryId}`, path: deliveryOverviewPath(deliveryId)}
+                        : {label: pl.deliveryOverview.title, path: "/deliveries/overview"});
+                }}
+            />}
         </header>
     );
 }
