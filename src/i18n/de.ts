@@ -313,9 +313,6 @@ export const de: typeof pl = {
         defaultUserRole: "S. ADMIN",
     },
     deliveryOverview: {
-        unavailable: "Das System stellt die neuen Zustelldaten noch nicht bereit.",
-        occurredAt: "Zeit",
-        place: "Ort",
         title: "Zustellübersicht",
         menuTitle: "Neue Zustellungen",
         create: {

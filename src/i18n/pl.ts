@@ -312,9 +312,6 @@ export const pl = {
         defaultUserRole: "S. ADMIN",
     },
     deliveryOverview: {
-        unavailable: "System nie udostępnia jeszcze danych nowych dostaw.",
-        occurredAt: "Czas",
-        place: "Miejsce",
         title: "Przegląd dostaw",
         menuTitle: "Nowe dostawy",
         create: {

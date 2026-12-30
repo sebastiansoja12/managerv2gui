@@ -1,15 +1,15 @@
 import React from "react";
-import {KeyboardArrowDown, KeyboardArrowUp} from "components/ui/icons";
-import {Link} from "react-router-dom";
+import {KeyboardArrowDown} from "components/ui/icons";
+import {Link, useNavigate} from "react-router-dom";
 import Department from "../../../class/depots/Department";
 import pl from "../../../i18n/translate";
 import {departmentCodeLabel, formatDeliveryDateTime} from "../../Deliveries/deliveryLabels";
 import {useDeliveryPeople} from "../../Deliveries/details/useDeliveryPeople";
-import DeliveryTargetLink from "../DeliveryTargetLink";
-import {deliveryAttemptResultLabel, deliveryMethodLabel, deliveryOverviewPath, deliveryStatusLabel,
-    deliveryStatusTone, deliveryStepStatusLabel, deliveryStepTone, deliveryTargetTypeLabel,
-    isDeliveryActive} from "../deliveryLabels";
+import DeliveryStatusBadge from "../DeliveryStatusBadge";
+import DeliveryTargetIcon from "../DeliveryTargetIcon";
+import {deliveryMethodLabel, deliveryOverviewPath, deliveryTargetTypeLabel, isDeliveryActive} from "../deliveryLabels";
 import {DeliveryListItem, DeliverySort, DeliverySortField} from "../model/Delivery";
+import DeliveryRowProgress from "./DeliveryRowProgress";
 
 type DeliveryTableProps = {
     deliveries: DeliveryListItem[];
@@ -21,22 +21,21 @@ type DeliveryTableProps = {
 type Column = {
     label: string;
     sortField?: DeliverySortField;
-    className?: string;
 };
 
 function ColumnHeader({column, sort, onSort}: {column: Column} & Pick<DeliveryTableProps, "sort" | "onSort">) {
-    const {label, sortField, className} = column;
+    const {label, sortField} = column;
     if (!sortField) {
-        return <th className={className}>{label}</th>;
+        return <th>{label}</th>;
     }
     const active = sort.field === sortField;
     const ascending = sort.direction === "asc";
     return (
-        <th className={className} aria-sort={active ? (ascending ? "ascending" : "descending") : undefined}>
-            <button type="button" className={active ? "dlv-sort is-active" : "dlv-sort"}
+        <th aria-sort={active ? (ascending ? "ascending" : "descending") : undefined}>
+            <button type="button" data-active={active}
                     onClick={() => onSort(sortField)}>
                 {label}
-                {active && (ascending ? <KeyboardArrowUp/> : <KeyboardArrowDown/>)}
+                {active && <KeyboardArrowDown/>}
             </button>
         </th>
     );
@@ -44,73 +43,63 @@ function ColumnHeader({column, sort, onSort}: {column: Column} & Pick<DeliveryTa
 
 function DeliveryTable({deliveries, departments, sort, onSort}: DeliveryTableProps) {
     const {courierCode} = useDeliveryPeople();
+    const navigate = useNavigate();
+
+    const openRow = (event: React.MouseEvent<HTMLTableRowElement>, deliveryId: string) => {
+        if (!(event.target as HTMLElement).closest("a")) {
+            navigate(deliveryOverviewPath(deliveryId));
+        }
+    };
+
     const columns: Column[] = [
-        {label: pl.deliveries.columns.delivery, sortField: "METHOD"},
         {label: pl.deliveries.columns.target, sortField: "TARGET"},
         {label: pl.deliveries.columns.route},
-        {label: pl.deliveryOverview.currentDepartment},
-        {label: pl.deliveries.columns.status, sortField: "STATUS"},
         {label: pl.deliveryOverview.filters.lastStep, sortField: "LAST_STEP_STATUS"},
+        {label: pl.deliveries.columns.status, sortField: "STATUS"},
+        {label: pl.deliveryOverview.currentDepartment},
         {label: pl.deliveries.courierLabel},
         {label: pl.deliveries.columns.created, sortField: "CREATED"},
         {label: pl.deliveryOverview.closedAt, sortField: "CLOSED_AT"},
-        {label: pl.deliveries.columns.steps, sortField: "STEP_COUNT", className: "dlv-numeric"},
     ];
 
     return (
-        <div className="tm-table-wrap">
-            <table className="tm-orders-table dlv-table">
+        <div className="delivery-table-scroll">
+            <table className="delivery-table">
                 <thead>
                 <tr>{columns.map((column) =>
                     <ColumnHeader key={column.label} column={column} sort={sort} onSort={onSort}/>)}</tr>
                 </thead>
                 <tbody>
                 {deliveries.map((delivery) => (
-                    <tr key={delivery.id} className={isDeliveryActive(delivery.status) ? undefined : "is-inactive"}>
+                    <tr key={delivery.id} data-inactive={!isDeliveryActive(delivery.status)}
+                        onClick={(event) => openRow(event, delivery.id)}>
                         <td>
-                            <div className="dlv-primary">
-                                <Link className="dlv-target" title={delivery.id} to={deliveryOverviewPath(delivery.id)}
-                                      aria-label={`${pl.deliveries.detailsTitle} ${delivery.id}`}>
-                                    {delivery.id.slice(0, 8)}</Link>
-                                <span className="dlv-secondary">{deliveryMethodLabel(delivery.method)}</span>
+                            <div className="delivery-cell-target">
+                                <DeliveryTargetIcon type={delivery.target.type}/>
+                                <div>
+                                    <Link to={deliveryOverviewPath(delivery.id)} title={delivery.id}>
+                                        {delivery.target.id}</Link>
+                                    <small>{deliveryTargetTypeLabel(delivery.target.type)} · {delivery.id.slice(0, 8)}</small>
+                                </div>
                             </div>
                         </td>
                         <td>
-                            <div className="dlv-primary">
-                                <DeliveryTargetLink target={delivery.target}/>
-                                <span className="dlv-secondary">{deliveryTargetTypeLabel(delivery.target.type)}</span>
-                            </div>
-                        </td>
-                        <td className="tm-destination-cell">
-                            <span className="dlv-route">
-                                <span className="dlv-department">
-                                    {departmentCodeLabel(departments, delivery.originDepartmentId)}</span>
-                                <span className="dlv-route-arrow" aria-hidden="true">→</span>
+                            <div className="delivery-cell-route">
+                                <strong>{departmentCodeLabel(departments, delivery.originDepartmentId)}</strong>
+                                <span aria-hidden="true">→</span>
                                 {delivery.destinationDepartmentId
-                                    ? <span className="dlv-department">
-                                        {departmentCodeLabel(departments, delivery.destinationDepartmentId)}</span>
-                                    : <span className="dlv-status dlv-tone-warning">
-                                        {pl.deliveries.destinationNotDetermined}</span>}
-                            </span>
-                        </td>
-                        <td>{departmentCodeLabel(departments, delivery.currentDepartmentId)}</td>
-                        <td>
-                            <span className={`dlv-pill dlv-tone-${deliveryStatusTone(delivery.status)}`}>
-                                {deliveryStatusLabel(delivery.status)}</span>
-                        </td>
-                        <td>
-                            <div className="dlv-primary">
-                                <span className={`dlv-status dlv-tone-${deliveryStepTone(delivery.lastStepStatus)}`}>
-                                    {delivery.lastStepStatus
-                                        ? deliveryStepStatusLabel(delivery.lastStepStatus) : pl.common.dash}</span>
-                                {delivery.attemptResult && <span className="dlv-secondary">
-                                    {deliveryAttemptResultLabel(delivery.attemptResult)}</span>}
+                                    ? <strong>{departmentCodeLabel(departments, delivery.destinationDepartmentId)}</strong>
+                                    : <strong className="delivery-missing">
+                                        {pl.deliveries.destinationNotDetermined}</strong>}
                             </div>
+                            <small>{deliveryMethodLabel(delivery.method)}</small>
                         </td>
+                        <td><DeliveryRowProgress delivery={delivery}/></td>
+                        <td><DeliveryStatusBadge status={delivery.status}/></td>
+                        <td>{departmentCodeLabel(departments, delivery.currentDepartmentId)}</td>
                         <td>{courierCode(delivery.supplierId)}</td>
-                        <td className="tm-muted-cell">{formatDeliveryDateTime(delivery.createdAt)}</td>
-                        <td className="tm-muted-cell">{formatDeliveryDateTime(delivery.closedAt)}</td>
-                        <td className="dlv-numeric">{delivery.stepCount}</td>
+                        <td>{formatDeliveryDateTime(delivery.createdAt)}</td>
+                        <td>{formatDeliveryDateTime(delivery.closedAt)}</td>
                     </tr>
                 ))}
                 </tbody>

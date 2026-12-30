@@ -1,73 +1,65 @@
 import React from "react";
+import {RouteOutlined} from "components/ui/icons";
 import Department from "../../../class/depots/Department";
 import pl from "../../../i18n/translate";
 import {departmentCodeLabel, formatDeliveryDateTime, handoverPlaceLabel} from "../../Deliveries/deliveryLabels";
 import {pickupPointLabel} from "../../Deliveries/details/pickupPointLabels";
 import {useDeliveryPeople} from "../../Deliveries/details/useDeliveryPeople";
 import {PickupPointDetails} from "../../PickupPoints/model/PickupPoint";
-import {deliveryAttemptResultLabel, deliveryLocationLabel, deliveryStepStatusLabel, sortSteps} from "../deliveryLabels";
+import {deliveryAttemptResultLabel, deliveryLocationLabel, deliveryStepStatusLabel, deliveryStepTone,
+    sortSteps} from "../deliveryLabels";
+import DeliveryStepIcon from "../DeliveryStepIcon";
 import {DeliveryStep} from "../model/Delivery";
+import DeliverySection from "./DeliverySection";
 
 type DeliveryStepListProps = {
     steps: DeliveryStep[];
     departments: Department[];
     pickupPoints: Record<string, PickupPointDetails>;
-    vehicleName: (vehicleId: string | null | undefined) => string;
+    vehicleName: (vehicleId: string) => string;
 };
 
 function DeliveryStepList({steps, departments, pickupPoints, vehicleName}: DeliveryStepListProps) {
     const {userName, courierCode} = useDeliveryPeople();
 
-    if (steps.length === 0) {
-        return <div className="deliveries-state">{pl.deliveries.noSteps}</div>;
-    }
+    const place = ({location}: DeliveryStep) => location && [
+        deliveryLocationLabel(location.type),
+        location.pickupPointId && pickupPointLabel(pickupPoints, location.pickupPointId),
+        location.departmentId && departmentCodeLabel(departments, location.departmentId),
+    ].filter(Boolean).join(" · ");
 
-    const placeLabel = ({location}: DeliveryStep) => {
-        if (!location) {
-            return pl.common.dash;
-        }
-        const place = deliveryLocationLabel(location.type);
-        return location.pickupPointId ? `${place} · ${pickupPointLabel(pickupPoints, location.pickupPointId)}` : place;
-    };
-
-    const facts = (step: DeliveryStep): Array<[string, string]> => [
-        [pl.deliveryOverview.occurredAt, formatDeliveryDateTime(step.occurredAt)],
-        [pl.deliveryOverview.place, placeLabel(step)],
-        [pl.deliveries.departmentLabel, departmentCodeLabel(departments, step.location?.departmentId)],
-        [pl.deliveries.userLabel, userName(step.userId)],
-        [pl.deliveries.courierLabel, courierCode(step.carrier?.supplierId)],
-        [pl.deliveries.vehicleLabel, vehicleName(step.carrier?.vehicleId)],
-    ];
-
-    const extras = (step: DeliveryStep): Array<[string, string | null | undefined]> => [
-        [pl.deliveries.handoverPlaceLabel, handoverPlaceLabel(step.handoverReceipt?.handoverPlace)],
-        [pl.deliveries.handoverReceivedByLabel, step.handoverReceipt?.receivedBy],
-        [pl.deliveries.handoverNoteLabel, step.handoverReceipt?.note],
-        [pl.deliveries.details.signatureIdLabel, step.signatureId],
-        [pl.deliveries.commentLabel, step.comment],
-    ];
+    const facts = ({userId, carrier, handoverReceipt, signatureId, comment}: DeliveryStep) => [
+        [pl.deliveries.userLabel, userId && userName(userId)],
+        [pl.deliveries.courierLabel, carrier && courierCode(carrier.supplierId)],
+        [pl.deliveries.vehicleLabel, carrier?.vehicleId && vehicleName(carrier.vehicleId)],
+        [pl.deliveries.handoverPlaceLabel, handoverReceipt?.handoverPlace
+            && handoverPlaceLabel(handoverReceipt.handoverPlace)],
+        [pl.deliveries.handoverReceivedByLabel, handoverReceipt?.receivedBy],
+        [pl.deliveries.handoverNoteLabel, handoverReceipt?.note],
+        [pl.deliveries.details.signatureIdLabel, signatureId],
+        [pl.deliveries.commentLabel, comment],
+    ].filter(([, value]) => value);
 
     return (
-        <ol className="deliveries-timeline">
-            {sortSteps(steps).map((step) => (
-                <li key={step.stepNumber}>
-                    <span className="deliveries-step-number">{step.stepNumber}</span>
-                    <div>
-                        <div className="deliveries-step-heading">
+        <DeliverySection icon={RouteOutlined} title={pl.deliveryOverview.stepsTitle}
+                         aside={<span className="delivery-badge" data-tone="neutral">{steps.length}</span>}>
+            {steps.length === 0 && <p className="delivery-empty">{pl.deliveries.noSteps}</p>}
+            <ol className="delivery-steps">
+                {sortSteps(steps).reverse().map((step) => (
+                    <li key={step.stepNumber} data-tone={deliveryStepTone(step.status)}>
+                        <span className="delivery-step-icon"><DeliveryStepIcon status={step.status}/></span>
+                        <div>
                             <strong>{deliveryStepStatusLabel(step.status)}</strong>
-                            {step.attemptResult && <span className="deliveries-badge deliveries-badge-danger">
+                            <time dateTime={step.occurredAt}>{formatDeliveryDateTime(step.occurredAt)}</time>
+                            {step.attemptResult && <span className="delivery-badge" data-tone="danger">
                                 {deliveryAttemptResultLabel(step.attemptResult)}</span>}
+                            <p>{place(step)}</p>
+                            {facts(step).map(([label, value]) => <p key={label}>{label}: {value}</p>)}
                         </div>
-                        <dl className="deliveries-attempt-details">
-                            {facts(step).map(([label, value]) =>
-                                <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-                        </dl>
-                        {extras(step).filter(([, value]) => value).map(([label, value]) =>
-                            <p key={label}>{label}: {value}</p>)}
-                    </div>
-                </li>
-            ))}
-        </ol>
+                    </li>
+                ))}
+            </ol>
+        </DeliverySection>
     );
 }
 

@@ -315,9 +315,6 @@ export const en: typeof pl = {
         defaultUserRole: "S. ADMIN",
     },
     deliveryOverview: {
-        unavailable: "The system does not provide the new delivery data yet.",
-        occurredAt: "Time",
-        place: "Place",
         title: "Delivery overview",
         menuTitle: "New deliveries",
         create: {
