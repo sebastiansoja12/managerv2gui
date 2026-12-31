@@ -1,10 +1,12 @@
 import {ApiResult, QueryParams} from "../api/ApiResult";
 import BackendClient from "../api/BackendClient";
-import {Delivery, DeliveryFilter, DeliveryListPage, DeliverySort} from "../components/Delivery/model/Delivery";
+import {CreateDeliveryRequest, Delivery, DeliveryCarrierRequest, DeliveryFilter, DeliveryListPage, DeliveryPlanRequest,
+    DeliverySort, DeriveDeliveryRequest} from "../components/Delivery/model/Delivery";
 import http from "../http-common";
-import pl from "../i18n/translate";
 
 const client = new BackendClient(http);
+
+const DELIVERIES = "/v2/deliveries";
 
 const queryParams = (page: number, size: number, filter: DeliveryFilter, sort: DeliverySort): QueryParams => {
     const params: QueryParams = {page, size, sort: sort.field, direction: sort.direction.toUpperCase()};
@@ -31,24 +33,35 @@ const plainIds = (value: unknown): unknown => {
         : Object.fromEntries(entries.map(([name, entry]) => [name, plainIds(entry)]));
 };
 
-// Until the backend switches to the new Delivery module, the same addresses answer without target and status.
-const isNewDelivery = (delivery: {target?: unknown; status?: unknown}) => Boolean(delivery.target && delivery.status);
-
-const requireNewDeliveries = <T, >(response: ApiResult<T>, deliveries: Array<{target?: unknown; status?: unknown}>) => {
-    if (!deliveries.every(isNewDelivery)) {
-        throw new Error(pl.deliveryOverview.unavailable);
-    }
-    return {...response, data: plainIds(response.data) as T};
-};
+const withPlainIds = <T, >(response: ApiResult<T>): ApiResult<T> => ({...response, data: plainIds(response.data) as T});
 
 const query = (page: number, size: number, filter: DeliveryFilter, sort: DeliverySort) =>
-    client.get<DeliveryListPage>("/deliveries/query", {params: queryParams(page, size, filter, sort)})
-        .then((response) => requireNewDeliveries(response, response.data.items));
+    client.get<DeliveryListPage>(`${DELIVERIES}/query`, {params: queryParams(page, size, filter, sort)})
+        .then(withPlainIds);
+
+const deliveryUrl = (deliveryId: string) => `${DELIVERIES}/${encodeURIComponent(deliveryId)}`;
 
 const get = (deliveryId: string) =>
-    client.get<Delivery>(`/deliveries/${encodeURIComponent(deliveryId)}`)
-        .then((response) => requireNewDeliveries(response, [response.data]));
+    client.get<Delivery>(deliveryUrl(deliveryId))
+        .then(withPlainIds);
 
-const DeliveryOverviewService = {query, get};
+const create = (request: CreateDeliveryRequest) =>
+    client.post<CreateDeliveryRequest, string>(DELIVERIES, request)
+        .then(withPlainIds);
+
+const createDerived = (request: DeriveDeliveryRequest) =>
+    client.post<DeriveDeliveryRequest, string>(`${DELIVERIES}/derived`, request)
+        .then(withPlainIds);
+
+const assignCarrier = (deliveryId: string, request: DeliveryCarrierRequest) =>
+    client.put<DeliveryCarrierRequest, void>(`${deliveryUrl(deliveryId)}/carriers`, request);
+
+const unassignCarrier = (deliveryId: string) =>
+    client.delete<undefined, void>(`${deliveryUrl(deliveryId)}/carriers`, undefined);
+
+const changePlan = (deliveryId: string, request: DeliveryPlanRequest) =>
+    client.put<DeliveryPlanRequest, void>(`${deliveryUrl(deliveryId)}/plans`, request);
+
+const DeliveryOverviewService = {query, get, create, createDerived, assignCarrier, unassignCarrier, changePlan};
 
 export default DeliveryOverviewService;

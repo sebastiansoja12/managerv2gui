@@ -7,7 +7,7 @@ export type DeliveryStage = typeof deliveryStages[number];
 
 export type DeliveryStageState = "done" | "current" | "canceled" | "pending";
 
-const stageOf = (status: DeliveryStepStatus): DeliveryStage | null => {
+export const stageOf = (status: DeliveryStepStatus): DeliveryStage | null => {
     if (status === "UNKNOWN") {
         return null;
     }

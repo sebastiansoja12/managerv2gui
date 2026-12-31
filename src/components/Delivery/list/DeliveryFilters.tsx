@@ -1,12 +1,12 @@
-import React, {useEffect, useState} from "react";
+import React from "react";
 import {Button, Checkbox, FormControlLabel, MenuItem, TextField} from "components/ui";
-import {Close, Search} from "components/ui/icons";
+import {Close} from "components/ui/icons";
 import Department from "../../../class/depots/Department";
 import pl from "../../../i18n/translate";
 import DepartmentPicker from "../../Departments/DepartmentPicker";
-import {deliveryAttemptResultLabel, deliveryMethodLabel, deliveryStatusLabel, deliveryStepStatusLabel,
+import {deliveryAttemptResultLabel, deliveryMethodLabel, deliveryStepStatusLabel,
     deliveryTargetTypeLabel} from "../deliveryLabels";
-import {deliveryAttemptResults, DeliveryFilter, deliveryMethods, deliveryStatuses, deliveryStepStatuses,
+import {deliveryAttemptResults, DeliveryFilter, deliveryMethods, deliveryStepStatuses,
     deliveryTargetTypes} from "../model/Delivery";
 import {activeFilterCount, defaultDeliveryFilter} from "./deliveryListModel";
 
@@ -24,8 +24,6 @@ type FilterSelectProps<T extends string> = {
     onSelect: (value?: T) => void;
 };
 
-const SEARCH_DELAY = 300;
-
 function FilterSelect<T extends string>({label, value, options, optionLabel, onSelect}: FilterSelectProps<T>) {
     return (
         <TextField select size="small" label={label} value={value || ""}
@@ -38,22 +36,9 @@ function FilterSelect<T extends string>({label, value, options, optionLabel, onS
 }
 
 function DeliveryFilters({filter, departments, onChange}: DeliveryFiltersProps) {
-    const [text, setText] = useState(filter.text || "");
     const labels = pl.deliveries.filters;
     const ownLabels = pl.deliveryOverview.filters;
     const activeCount = activeFilterCount(filter);
-
-    useEffect(() => {
-        setText(filter.text || "");
-    }, [filter.text]);
-
-    useEffect(() => {
-        if ((filter.text || "") === text.trim()) {
-            return undefined;
-        }
-        const timer = window.setTimeout(() => onChange({...filter, text: text.trim() || undefined}), SEARCH_DELAY);
-        return () => window.clearTimeout(timer);
-    }, [filter, onChange, text]);
 
     const set = (patch: Partial<DeliveryFilter>) => onChange({...filter, ...patch});
 
@@ -65,16 +50,8 @@ function DeliveryFilters({filter, departments, onChange}: DeliveryFiltersProps) 
     );
 
     return (
-        <section className="deliveries-filters" aria-label={labels.title}>
-            <div className="deliveries-filters-grid">
-                <div className="deliveries-filters-search">
-                    <Search/>
-                    <TextField size="small" label={labels.text} value={text} placeholder={labels.textPlaceholder}
-                               onChange={(event: React.ChangeEvent<HTMLInputElement>) => setText(event.target.value)}/>
-                </div>
-                <FilterSelect label={labels.deliveryStatus} value={filter.statuses?.[0]} options={deliveryStatuses}
-                              optionLabel={deliveryStatusLabel}
-                              onSelect={(value) => set({statuses: value && [value]})}/>
+        <section className="delivery-filters" aria-label={labels.title}>
+            <div className="delivery-filters-grid">
                 <FilterSelect label={ownLabels.lastStep} value={filter.lastStepStatuses?.[0]}
                               options={deliveryStepStatuses} optionLabel={deliveryStepStatusLabel}
                               onSelect={(value) => set({lastStepStatuses: value && [value]})}/>
@@ -98,17 +75,14 @@ function DeliveryFilters({filter, departments, onChange}: DeliveryFiltersProps) 
                            onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
                                set({createdTo: event.target.value || undefined})}/>
             </div>
-            <div className="deliveries-filters-footer">
+            <div className="delivery-filters-footer">
                 {toggle(labels.hideCanceled, "hideCanceled")}
                 {toggle(labels.hideCompleted, "hideClosed")}
                 {toggle(ownLabels.missingDestination, "missingDestination")}
-                <span className="deliveries-filters-count">
+                <span>
                     {labels.active.replace("{count}", String(activeCount))}</span>
                 <Button variant="outlined" size="small" startIcon={<Close/>} disabled={activeCount === 0}
-                        onClick={() => {
-                            setText("");
-                            onChange(defaultDeliveryFilter);
-                        }}>{labels.reset}</Button>
+                        onClick={() => onChange(defaultDeliveryFilter)}>{labels.reset}</Button>
             </div>
         </section>
     );

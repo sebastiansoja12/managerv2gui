@@ -107,6 +107,7 @@ export const isPathAllowedForProfile = (path: string, profile: OperationalProfil
         "/deliveries",
         "/deliveries/incomplete",
         "/deliveries/overview",
+        "/deliveries/create",
         "/courier-deliveries",
         "/analytics",
         "/audit-log",

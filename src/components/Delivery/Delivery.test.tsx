@@ -3,6 +3,7 @@ import {fireEvent, render, screen, waitFor, within} from "@testing-library/react
 import {MemoryRouter, Route, Routes} from "react-router-dom";
 import {isPathAllowedForProfile} from "../../config/operationalProfile";
 import CarrierService from "../../hooks/CarrierService";
+import CourierService from "../../hooks/CourierService";
 import DeliveryOverviewService from "../../hooks/DeliveryOverviewService";
 import DepartmentService from "../../hooks/DepartmentService";
 import PickupPointService from "../../hooks/PickupPointService";
@@ -12,7 +13,9 @@ import DeliveryDetails from "./DeliveryDetails";
 import DeliveryList from "./DeliveryList";
 import {Delivery, DeliveryListItem} from "./model/Delivery";
 
-jest.mock("../../hooks/DeliveryOverviewService", () => ({__esModule: true, default: {query: jest.fn(), get: jest.fn()}}));
+jest.mock("../../hooks/DeliveryOverviewService", () => ({__esModule: true, default: {query: jest.fn(), get: jest.fn(),
+    assignCarrier: jest.fn(), unassignCarrier: jest.fn(), changePlan: jest.fn()}}));
+jest.mock("../../hooks/CourierService", () => ({__esModule: true, default: {getAll: jest.fn()}}));
 jest.mock("../../hooks/DepartmentService", () => ({__esModule: true, default: {getAll: jest.fn()}}));
 jest.mock("../../hooks/CarrierService", () => ({__esModule: true, default: {findAll: jest.fn()}}));
 jest.mock("../../hooks/PickupPointService", () => ({__esModule: true, default: {getById: jest.fn()}}));
@@ -97,7 +100,6 @@ describe("delivery list", () => {
         expect(within(row).getByText(pl.deliveryOverview.stepStatus.ATTEMPT_FAILED)).toBeInTheDocument();
         expect(within(row).getByText(pl.deliveryOverview.attemptResult.REJECTED)).toBeInTheDocument();
         expect(within(row).getByText(pl.deliveries.destinationNotDetermined)).toBeInTheDocument();
-        expect(within(row).getByText("PAL-1")).toHaveAttribute("href", "/pallets/by-id/PAL-1");
         expect(await within(row).findByText("WAW1")).toBeInTheDocument();
     });
 
@@ -108,12 +110,21 @@ describe("delivery list", () => {
         fireEvent.click(screen.getByRole("button", {name: pl.deliveries.next}));
         await waitFor(() => expect(service.query.mock.calls.at(-1)?.[0]).toBe(1));
 
-        fireEvent.click(screen.getByRole("button", {name: pl.deliveries.filters.title}));
-        fireEvent.change(screen.getByLabelText(pl.deliveries.filters.deliveryStatus), {target: {value: "CANCELED"}});
+        fireEvent.click(screen.getByRole("button", {name: pl.deliveryOverview.status.CANCELED}));
 
         await waitFor(() => expect(service.query).toHaveBeenLastCalledWith(0, 25,
-            expect.objectContaining({statuses: ["CANCELED"]}), {field: "CREATED", direction: "desc"}));
+            expect.objectContaining({statuses: ["CANCELED"], hideCanceled: false}), {field: "CREATED", direction: "desc"}));
         await screen.findByText("PAL-1");
+    });
+
+    it("searches by the entered text", async () => {
+        mockPage([item]);
+        renderAt("/deliveries/overview");
+        await screen.findByText("PAL-1");
+        fireEvent.change(screen.getByLabelText(pl.deliveries.filters.text), {target: {value: " PAL "}});
+
+        await waitFor(() => expect(service.query).toHaveBeenLastCalledWith(0, 25,
+            expect.objectContaining({text: "PAL"}), expect.anything()));
     });
 
     it("sorts by a column", async () => {
@@ -146,7 +157,7 @@ describe("delivery list", () => {
     it("opens the details from the row", async () => {
         mockPage([item]);
         renderAt("/deliveries/overview");
-        fireEvent.click(await screen.findByRole("link", {name: `${pl.deliveries.detailsTitle} ${item.id}`}));
+        fireEvent.click(await screen.findByRole("link", {name: "PAL-1"}));
 
         expect(await screen.findByText(pl.deliveryOverview.cancelReason.REDIRECTED)).toBeInTheDocument();
         expect(service.get).toHaveBeenCalledWith(item.id);
@@ -154,17 +165,101 @@ describe("delivery list", () => {
 });
 
 describe("delivery details", () => {
-    it("shows steps in order with place, attempt result and comment", async () => {
+    const plan = {
+        origin: {departmentId: {value: 3}, method: "COURIER", pickupPointId: null},
+        destination: {departmentId: {value: 5}, method: "PICKUP_POINT", pickupPointId: {value: "point-1"}},
+        conditions: {signatureRequired: true, instructions: "Ring twice", plannedAt: null},
+    };
+    const openEdit = async (name: string) => {
+        fireEvent.click(await screen.findByRole("button", {name}));
+        return within(await screen.findByRole("dialog"));
+    };
+    const saveEdit = () => fireEvent.click(screen.getByRole("button", {name: pl.deliveries.save}));
+
+    it("shows the newest step first with place, attempt result and comment", async () => {
         renderAt(`/deliveries/overview/${item.id}`);
 
         const steps = within(await screen.findByRole("complementary", {name: pl.deliveryOverview.stepsTitle}))
             .getAllByRole("listitem");
         expect(steps).toHaveLength(2);
-        expect(within(steps[0]).getByText(pl.deliveryOverview.location.SENDER)).toBeInTheDocument();
-        expect(within(steps[1]).getByText(pl.deliveryOverview.attemptResult.RECIPIENT_UNAVAILABLE)).toBeInTheDocument();
-        expect(within(steps[1]).getByText(/Nobody home/)).toBeInTheDocument();
+        expect(within(steps[1]).getByText(new RegExp(pl.deliveryOverview.location.SENDER))).toBeInTheDocument();
+        expect(within(steps[0]).getByText(pl.deliveryOverview.attemptResult.RECIPIENT_UNAVAILABLE)).toBeInTheDocument();
+        expect(within(steps[0]).getByText(/Nobody home/)).toBeInTheDocument();
         expect(screen.getByText("Ring twice")).toBeInTheDocument();
         expect(screen.getByText("point-1")).toBeInTheDocument();
+    });
+
+    describe("editing", () => {
+        beforeEach(() => {
+            service.get.mockResolvedValue({status: 200, data: {...delivery, status: "IN_PROGRESS"}} as never);
+            service.assignCarrier.mockResolvedValue({status: 204} as never);
+            service.unassignCarrier.mockResolvedValue({status: 204} as never);
+            service.changePlan.mockResolvedValue({status: 204} as never);
+            (CourierService.getAll as jest.Mock).mockResolvedValue({data: [{
+                firstName: "Jan", lastName: "Nowak", supplierCode: {value: "KR1"},
+                supplierId: {value: "8848895274846433832"}, vehicleId: {value: "21"},
+            }]});
+            renderAt(`/deliveries/overview/${item.id}`);
+        });
+
+        it("assigns another courier with the courier's vehicle and reloads", async () => {
+            const dialog = await openEdit(pl.deliveryOverview.edit.carrier);
+            await dialog.findByRole("option", {name: "Jan Nowak (KR1)", hidden: true});
+            fireEvent.change(dialog.getByLabelText(pl.deliveries.details.courierSelect),
+                {target: {value: "8848895274846433832"}});
+            saveEdit();
+
+            await waitFor(() => expect(service.assignCarrier).toHaveBeenCalledWith(item.id,
+                {supplierId: {value: "8848895274846433832"}, vehicleId: {value: "21"}}));
+            await waitFor(() => expect(service.get).toHaveBeenCalledTimes(2));
+            expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        });
+
+        it("unassigns the courier", async () => {
+            const dialog = await openEdit(pl.deliveryOverview.edit.carrier);
+            fireEvent.change(dialog.getByLabelText(pl.deliveries.details.courierSelect), {target: {value: ""}});
+            saveEdit();
+            await waitFor(() => expect(service.unassignCarrier).toHaveBeenCalledWith(item.id));
+        });
+
+        it("changes conditions and keeps the route", async () => {
+            const dialog = await openEdit(pl.deliveryOverview.edit.conditions);
+            fireEvent.change(dialog.getByLabelText(pl.deliveries.details.instructionsLabel), {target: {value: " Gate 2 "}});
+            saveEdit();
+            await waitFor(() => expect(service.changePlan).toHaveBeenCalledWith(item.id,
+                {...plan, conditions: {...plan.conditions, instructions: "Gate 2"}}));
+        });
+
+        it("locks the route after pickup", async () => {
+            await screen.findByRole("button", {name: pl.deliveryOverview.edit.conditions});
+            expect(screen.getByRole("button", {name: pl.deliveryOverview.edit.carrier})).toBeInTheDocument();
+            expect(screen.queryByRole("button", {name: pl.deliveryOverview.edit.route})).not.toBeInTheDocument();
+        });
+
+        it("keeps the window open and shows why saving failed", async () => {
+            service.changePlan.mockRejectedValue(new Error("Refused"));
+            const dialog = await openEdit(pl.deliveryOverview.edit.conditions);
+            saveEdit();
+            expect(await dialog.findByText("Refused")).toBeInTheDocument();
+        });
+    });
+
+    it("changes the route before pickup and keeps the conditions", async () => {
+        service.get.mockResolvedValue({status: 200, data: {...delivery, status: "CREATED"}} as never);
+        service.changePlan.mockResolvedValue({status: 204} as never);
+        renderAt(`/deliveries/overview/${item.id}`);
+        const dialog = await openEdit(pl.deliveryOverview.edit.route);
+        fireEvent.change(dialog.getByLabelText(pl.deliveryOverview.destinationMethod), {target: {value: "DEPARTMENT"}});
+        saveEdit();
+        await waitFor(() => expect(service.changePlan).toHaveBeenCalledWith(item.id,
+            {...plan, destination: {departmentId: {value: 5}, method: "DEPARTMENT", pickupPointId: null}}));
+    });
+
+    it("offers no changes of a canceled delivery", async () => {
+        renderAt(`/deliveries/overview/${item.id}`);
+        await screen.findByText("Ring twice");
+        Object.values(pl.deliveryOverview.edit).forEach((name) =>
+            expect(screen.queryByRole("button", {name})).not.toBeInTheDocument());
     });
 
     it("shows a load error", async () => {

@@ -10,6 +10,10 @@ export const deliveryTargetTypes = ["SHIPMENT", "PALLET"] as const;
 
 export const deliveryMethods = ["COURIER", "PICKUP_POINT", "LOCKER", "DEPARTMENT"] as const;
 
+export const pickupMethods = ["DEPARTMENT", "COURIER", "PICKUP_POINT", "LOCKER"] as const;
+
+export const deliveryKinds = ["NEW", "RETURN", "REDIRECT", "SPLIT"] as const;
+
 export type DeliveryStatus = typeof deliveryStatuses[number];
 
 export type DeliveryStepStatus = typeof deliveryStepStatuses[number];
@@ -19,6 +23,10 @@ export type DeliveryAttemptResult = typeof deliveryAttemptResults[number];
 export type DeliveryTargetType = typeof deliveryTargetTypes[number];
 
 export type DeliveryMethod = typeof deliveryMethods[number];
+
+export type PickupMethod = typeof pickupMethods[number];
+
+export type DeliveryKind = typeof deliveryKinds[number];
 
 export type DeliveryCancelReason =
     "SHIPMENT_WITHDRAWN" | "REROUTED" | "REDIRECTED" | "RETURNED" | "CONSOLIDATED" | "PALLET_LOADING_REVERTED"
@@ -140,4 +148,44 @@ export type DeliveryFilter = {
     missingDestination?: boolean;
     createdFrom?: string;
     createdTo?: string;
+};
+
+type ValueId<T> = {
+    value: T;
+};
+
+export type CreateDeliveryRequest = {
+    target: DeliveryTarget;
+    originDepartmentId: ValueId<number>;
+    pickupMethod: PickupMethod;
+    originPickupPointId: ValueId<string> | null;
+    destinationDepartmentId: ValueId<number>;
+    deliveryMethod: DeliveryMethod;
+    destinationPickupPointId: ValueId<string> | null;
+    signatureRequired: boolean;
+};
+
+export type DeliveryCarrierRequest = {
+    supplierId: ValueId<string>;
+    vehicleId: ValueId<string> | null;
+};
+
+type EndpointRequest<T> = {
+    departmentId: ValueId<number> | null;
+    method: T;
+    pickupPointId: ValueId<string> | null;
+};
+
+export type DeliveryPlanRequest = {
+    origin: EndpointRequest<PickupMethod | null>;
+    destination: EndpointRequest<DeliveryMethod | null>;
+    conditions: DeliveryConditions;
+};
+
+export type DeriveDeliveryRequest = {
+    target: DeliveryTarget;
+    source: DeliveryTarget;
+    derivationType: Exclude<DeliveryKind, "NEW">;
+    destinationDepartmentId: ValueId<number> | null;
+    signatureRequired: boolean;
 };

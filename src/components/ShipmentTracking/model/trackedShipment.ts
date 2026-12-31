@@ -12,6 +12,4 @@ export type TrackedShipment = ShipmentEditSummary & {
     history?: TrackingEvent[];
 };
 
-const returnableStatuses: ShipmentStatusDto[] = ["DELIVERY", "UNDELIVERABLE"];
-
-export const isReturnable = (shipment: TrackedShipment) => returnableStatuses.includes(shipment.status);
+export const isReturnable = (shipment: TrackedShipment) => shipment.status === "DELIVERY";

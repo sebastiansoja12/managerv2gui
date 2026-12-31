@@ -79,11 +79,19 @@ describe("ShipmentTrackingApplication", () => {
         expect(screen.getByText(translations.returnUnavailable)).toBeInTheDocument();
     });
 
-    it.each(["DELIVERY", "UNDELIVERABLE"] as const)("leads to the return request for a shipment in status %s", async (status) => {
-        shipmentInStatus(status);
+    it("leads to the return request for a delivered shipment", async () => {
+        shipmentInStatus("DELIVERY");
         renderPage();
 
         expect(await screen.findByRole("link", {name: translations.requestReturn})).toHaveAttribute("href", "/return-request");
+    });
+
+    it("does not lead to the return request for an undeliverable shipment", async () => {
+        shipmentInStatus("UNDELIVERABLE");
+        renderPage();
+
+        expect(await screen.findByText(translations.descriptions.UNDELIVERABLE)).toBeInTheDocument();
+        expect(screen.queryByRole("link", {name: translations.requestReturn})).not.toBeInTheDocument();
     });
 
     it("hides the history when the system does not provide it", async () => {
