@@ -2653,6 +2653,11 @@ export const pl = {
         },
     },
     globalConfiguration: {
+        comingSoon: {
+            label: "Wkrótce",
+            hint: "System nie korzysta jeszcze z tego ustawienia.",
+            sectionNote: "System nie korzysta jeszcze z ustawień tej sekcji. Zapisane wartości są tylko do podglądu.",
+        },
         page: {
             kicker: "Ustawienia",
             moduleTitle: "Konfiguracja",

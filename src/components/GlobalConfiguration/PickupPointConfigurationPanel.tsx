@@ -7,6 +7,7 @@ import {
     flattenPickupPointConfiguration,
     nestPickupPointConfiguration,
 } from "./model/TenantSettingsConfiguration";
+import {notEnforcedSettings} from "./model/notEnforcedSettings";
 import TenantSettingsPanel, {TenantSettingGroup} from "./TenantSettingsPanel";
 
 const SHIPMENT_SIZES = ["TINY", "SMALL", "MEDIUM", "AVERAGE", "BIG"];
@@ -124,6 +125,7 @@ function PickupPointConfigurationPanel() {
             groups={groups}
             labels={labels}
             load={loadPickupPointConfiguration}
+            notEnforced={notEnforcedSettings.pickupPoints}
             save={savePickupPointConfiguration}
             validate={validatePickupPointConfiguration}
         />

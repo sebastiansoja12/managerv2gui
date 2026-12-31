@@ -390,7 +390,12 @@
     border-right: 1px solid var(--border);
 }
 
-.shipment-setting-row--disabled .shipment-setting-copy,
+.shipment-setting-row--disabled .shipment-setting-copy strong,
+.shipment-setting-row--disabled .shipment-setting-copy small {
+    color: color-mix(in srgb, var(--foreground) 62%, transparent);
+}
+
+.shipment-setting-row--disabled [data-ui="form-control-label-text"],
 .shipment-setting-row--disabled .shipment-setting-input > span {
     opacity: 0.5;
 }

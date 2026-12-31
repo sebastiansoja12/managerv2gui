@@ -2651,6 +2651,11 @@ export const en: typeof pl = {
         },
     },
     globalConfiguration: {
+        comingSoon: {
+            label: "Coming soon",
+            hint: "The system does not use this setting yet.",
+            sectionNote: "The system does not use the settings in this section yet. The stored values are read-only.",
+        },
         page: {
             kicker: "Settings",
             moduleTitle: "Configuration",

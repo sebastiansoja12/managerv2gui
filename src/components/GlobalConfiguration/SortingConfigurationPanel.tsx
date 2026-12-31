@@ -2,6 +2,7 @@ import React from "react";
 import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import pl from "../../i18n/translate";
 import {defaultSortingConfiguration, SortingConfigurationApi} from "./model/TenantSettingsConfiguration";
+import {notEnforcedSettings} from "./model/notEnforcedSettings";
 import TenantSettingsPanel, {TenantSettingGroup} from "./TenantSettingsPanel";
 
 const loadSortingConfiguration = async () => (
@@ -48,6 +49,7 @@ function SortingConfigurationPanel() {
             groups={groups}
             labels={labels}
             load={loadSortingConfiguration}
+            notEnforced={notEnforcedSettings.sorting}
             save={saveSortingConfiguration}
         />
     );

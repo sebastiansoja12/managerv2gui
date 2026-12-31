@@ -5,6 +5,7 @@ import {
     CommunicationConfigurationApi,
     defaultCommunicationConfiguration,
 } from "./model/TenantSettingsConfiguration";
+import {notEnforcedSettings} from "./model/notEnforcedSettings";
 import TenantSettingsPanel, {TenantSettingGroup} from "./TenantSettingsPanel";
 
 const loadCommunicationConfiguration = async () => (
@@ -51,6 +52,7 @@ function CommunicationConfigurationPanel() {
             groups={groups}
             labels={labels}
             load={loadCommunicationConfiguration}
+            notEnforced={notEnforcedSettings.communication}
             save={saveCommunicationConfiguration}
         />
     );

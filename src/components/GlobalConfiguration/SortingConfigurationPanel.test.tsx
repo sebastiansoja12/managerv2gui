@@ -1,5 +1,5 @@
 import React from "react";
-import {fireEvent, render, screen, waitFor} from "@testing-library/react";
+import {render, screen} from "@testing-library/react";
 import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import pl from "../../i18n/translate";
 import {defaultSortingConfiguration} from "./model/TenantSettingsConfiguration";
@@ -29,32 +29,11 @@ describe("SortingConfigurationPanel", () => {
         }));
     });
 
-    it("saves required scans and the exception ramp code", async () => {
+    it("shows the section as not used by the system yet", async () => {
         render(<SortingConfigurationPanel />);
 
-        const outboundScan = await screen.findByRole("checkbox", {name: labels.fields.requireOutboundScan.label});
-        await waitFor(() => expect(outboundScan).toBeChecked());
-        fireEvent.click(outboundScan);
-        fireEvent.change(screen.getByRole("textbox", {name: labels.fields.exceptionRampCode.label}), {
-            target: {value: "R-12"},
-        });
-        fireEvent.click(screen.getByRole("button", {name: pl.common.saveChanges}));
-
-        await waitFor(() => expect(serviceMock.updateCurrentSortingConfiguration).toHaveBeenCalledWith({
-            ...defaultSortingConfiguration,
-            requireOutboundScan: false,
-            exceptionRampCode: "R-12",
-        }));
-    });
-
-    it("rejects a non-positive missing-in-warehouse threshold", async () => {
-        render(<SortingConfigurationPanel />);
-
-        const threshold = await screen.findByDisplayValue("24");
-        fireEvent.change(threshold, {target: {value: "0"}});
-
-        expect(screen.getByText(pl.globalConfiguration.tenantSettings.validation.min.replace("{min}", "1")))
-            .toBeInTheDocument();
-        expect(screen.getByRole("button", {name: pl.common.saveChanges})).toBeDisabled();
+        expect(await screen.findByText(pl.globalConfiguration.comingSoon.sectionNote)).toBeInTheDocument();
+        expect(screen.getByRole("checkbox", {name: labels.fields.requireOutboundScan.label})).toBeDisabled();
+        expect(screen.queryByRole("button", {name: pl.common.saveChanges})).not.toBeInTheDocument();
     });
 });

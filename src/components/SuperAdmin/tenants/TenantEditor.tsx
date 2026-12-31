@@ -2,6 +2,7 @@ import React, {useEffect, useState} from "react";
 import {ArrowBack, ChevronRight, Close, PersonAddAlt, Save, ToggleOff, ToggleOn} from "components/ui/icons";
 import {Alert, Select, Snackbar} from "components/ui";
 import pl from "../../../i18n/translate";
+import ComingSoonTag from "../../GlobalConfiguration/ComingSoonTag";
 import {
     DeliveryTimeConfiguration,
     Feature,
@@ -425,15 +426,24 @@ function TenantEditor({
                 </div>
             </div>
 
-            <div className="super-admin-editor-section" hidden={createMode && createStep !== "configuration"}>
+            <div
+                aria-labelledby="tenant-editor-delivery-times"
+                className="super-admin-editor-section"
+                hidden={createMode && createStep !== "configuration"}
+                role="group"
+            >
                 <div className="super-admin-section-title">
-                    <strong>{pl.superAdmin.editor.deliveryTitle}</strong>
+                    <strong id="tenant-editor-delivery-times">
+                        {pl.superAdmin.editor.deliveryTitle}
+                        <ComingSoonTag />
+                    </strong>
                 </div>
                 <div className="super-admin-form-grid">
                     {Object.entries(pl.superAdmin.editor.delivery).map(([key, label]) => (
                         <label key={key}>
                             <span>{label}</span>
                             <input
+                                disabled
                                 min="0"
                                 type="number"
                                 value={draft.configuration.deliveryTimeConfiguration[key as keyof DeliveryTimeConfiguration]}

@@ -2648,6 +2648,11 @@ export const de: typeof pl = {
         },
     },
     globalConfiguration: {
+        comingSoon: {
+            label: "Demnächst",
+            hint: "Das System verwendet diese Einstellung noch nicht.",
+            sectionNote: "Das System verwendet die Einstellungen dieses Bereichs noch nicht. Die gespeicherten Werte sind schreibgeschützt.",
+        },
         page: {
             kicker: "Einstellungen",
             moduleTitle: "Konfiguration",

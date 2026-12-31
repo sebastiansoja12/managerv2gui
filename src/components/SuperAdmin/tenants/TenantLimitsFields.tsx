@@ -1,5 +1,6 @@
 import React from "react";
 import pl from "../../../i18n/translate";
+import ComingSoonTag from "../../GlobalConfiguration/ComingSoonTag";
 import {DeliveryTimeConfiguration, TenantDraft, ShipmentLimits} from "../../Tenants/model/Tenant";
 
 type TenantLimitsFieldsProps = {
@@ -66,8 +67,8 @@ function TenantLimitsFields({draft, onUpdateDraft}: TenantLimitsFieldsProps) {
                     ))}
                 </div>
             </fieldset>
-            <fieldset className="super-admin-data-section">
-                <legend>{editor.deliveryTitle}</legend>
+            <fieldset className="super-admin-data-section" disabled>
+                <legend>{editor.deliveryTitle}<ComingSoonTag /></legend>
                 <div className="super-admin-form-grid super-admin-form-grid-3">
                     {deliveryKeys.map((key) => (
                         <label key={key}>

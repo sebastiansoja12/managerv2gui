@@ -2,6 +2,7 @@ import React from "react";
 import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import pl from "../../i18n/translate";
 import {defaultRegionalConfiguration, RegionalConfigurationApi} from "./model/TenantSettingsConfiguration";
+import {notEnforcedSettings} from "./model/notEnforcedSettings";
 import TenantSettingsPanel, {TenantSettingGroup} from "./TenantSettingsPanel";
 
 const TIME_ZONES = [
@@ -60,6 +61,7 @@ function RegionalConfigurationPanel() {
             groups={groups}
             labels={labels}
             load={loadRegionalConfiguration}
+            notEnforced={notEnforcedSettings.regional}
             save={saveRegionalConfiguration}
             validate={validateRegionalConfiguration}
         />

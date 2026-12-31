@@ -3,7 +3,7 @@ import {fireEvent, render, screen, waitFor} from "@testing-library/react";
 import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import pl from "../../i18n/translate";
 import {defaultRegionalConfiguration} from "./model/TenantSettingsConfiguration";
-import RegionalConfigurationPanel from "./RegionalConfigurationPanel";
+import RegionalConfigurationPanel, {validateRegionalConfiguration} from "./RegionalConfigurationPanel";
 
 jest.mock("../../hooks/TenantConfigurationService", () => ({
     __esModule: true,
@@ -31,32 +31,25 @@ describe("RegionalConfigurationPanel", () => {
 
     const saveButton = () => screen.getByRole("button", {name: pl.common.saveChanges});
 
-    it("loads regional settings and saves the changed configuration", async () => {
+    it("leaves only the time zone editable and saves it with the other stored values", async () => {
         render(<RegionalConfigurationPanel />);
 
-        const start = await screen.findByDisplayValue("07:00");
-        expect(saveButton()).toBeDisabled();
+        expect(await screen.findByDisplayValue("07:00")).toBeDisabled();
+        expect(screen.getByRole("checkbox", {name: labels.fields.saturdayWorkingDay.label})).toBeDisabled();
+        expect(screen.getByLabelText(labels.fields.currency.label)).toBeDisabled();
 
-        fireEvent.click(screen.getByRole("checkbox", {name: labels.fields.saturdayWorkingDay.label}));
+        fireEvent.change(screen.getByLabelText(labels.fields.timeZone.label), {target: {value: "Europe/Berlin"}});
         fireEvent.click(saveButton());
 
         await waitFor(() => expect(serviceMock.updateCurrentRegionalConfiguration).toHaveBeenCalledWith({
             ...defaultRegionalConfiguration,
             workingDayStart: "07:00",
-            saturdayWorkingDay: true,
+            timeZone: "Europe/Berlin",
         }));
-        expect(await screen.findByText(pl.globalConfiguration.tenantSettings.saved)).toBeInTheDocument();
-        expect(start).toBeInTheDocument();
     });
 
-    it("blocks saving when the working day ends before it starts", async () => {
-        render(<RegionalConfigurationPanel />);
-
-        const end = await screen.findByDisplayValue("16:00");
-        fireEvent.change(end, {target: {value: "06:00"}});
-
-        expect(screen.getByText(labels.workingHoursOrderError)).toBeInTheDocument();
-        expect(saveButton()).toBeDisabled();
-        expect(serviceMock.updateCurrentRegionalConfiguration).not.toHaveBeenCalled();
+    it("rejects a working day that ends before it starts", () => {
+        expect(validateRegionalConfiguration({...defaultRegionalConfiguration, workingDayEnd: "06:00"}))
+            .toBe(labels.workingHoursOrderError);
     });
 });

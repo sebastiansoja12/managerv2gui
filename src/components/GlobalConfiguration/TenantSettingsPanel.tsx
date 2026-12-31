@@ -3,6 +3,8 @@ import {Alert, Button, CircularProgress, FormControlLabel, MenuItem, Snackbar, S
 import {CheckCircle, InfoOutlined, Save} from "components/ui/icons";
 import {getBackendErrorMessage} from "../../api/errorMessage";
 import pl from "../../i18n/translate";
+import ComingSoonTag from "./ComingSoonTag";
+import {isNotEnforced, NotEnforcedSettings} from "./model/notEnforcedSettings";
 
 type SettingValues = Record<string, string | number | boolean>;
 
@@ -37,6 +39,7 @@ type TenantSettingsPanelProps<Configuration extends object> = {
     load: () => Promise<Configuration>;
     save: (configuration: Configuration) => Promise<Configuration>;
     validate?: (configuration: Configuration) => string | null;
+    notEnforced?: NotEnforcedSettings;
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -88,6 +91,7 @@ function TenantSettingsPanel<Configuration extends object>({
     load,
     save,
     validate,
+    notEnforced = [],
 }: TenantSettingsPanelProps<Configuration>) {
     const messages = pl.globalConfiguration.tenantSettings;
     const [draft, setDraft] = useState<DraftValues>(() => toDraft(defaults));
@@ -120,7 +124,10 @@ function TenantSettingsPanel<Configuration extends object>({
         };
     }, [defaults, load, messages.loadError]);
 
-    const isDisabled = (field: TenantSettingField) => Boolean(field.disabledWhen?.(draft));
+    const isComingSoon = (field: TenantSettingField) => isNotEnforced(notEnforced, field.key);
+    const isGroupComingSoon = (group: TenantSettingGroup) => group.fields.every(isComingSoon);
+    const isPanelComingSoon = groups.every(isGroupComingSoon);
+    const isDisabled = (field: TenantSettingField) => isComingSoon(field) || Boolean(field.disabledWhen?.(draft));
     const errors = Object.fromEntries(
         allFields(groups).map((field) => [field.key, isDisabled(field) ? null : fieldError(field, draft[field.key])]),
     );
@@ -148,28 +155,34 @@ function TenantSettingsPanel<Configuration extends object>({
         }
     };
 
-    const renderCopy = (key: string) => (
+    const renderCopy = (key: string, tagged: boolean) => (
         <span className="shipment-setting-copy">
-            <strong>{labels.fields[key].label}</strong>
+            <strong>{labels.fields[key].label}{tagged ? <ComingSoonTag /> : undefined}</strong>
             <small>{labels.fields[key].hint}</small>
         </span>
     );
 
-    const renderField = (field: TenantSettingField) => {
+    const renderField = (field: TenantSettingField, groupComingSoon: boolean) => {
         const label = labels.fields[field.key].label;
         const value = draft[field.key];
         const fieldErrorMessage = errors[field.key] || undefined;
+        const disabled = isDisabled(field);
+        const copy = renderCopy(field.key, isComingSoon(field) && !groupComingSoon);
+        const rowProps = {
+            "aria-disabled": disabled || undefined,
+            className: disabled ? "shipment-setting-row shipment-setting-row--disabled" : "shipment-setting-row",
+        };
 
         if (field.kind === "boolean") {
             return (
-                <div className="shipment-setting-row" key={field.key}>
-                    {renderCopy(field.key)}
+                <div {...rowProps} key={field.key}>
+                    {copy}
                     <FormControlLabel
                         control={(
                             <Switch
                                 aria-label={label}
                                 checked={value === true}
-                                disabled={isDisabled(field)}
+                                disabled={disabled}
                                 onChange={(event) => updateValue(field.key, event.target.checked)}
                             />
                         )}
@@ -181,12 +194,12 @@ function TenantSettingsPanel<Configuration extends object>({
 
         if (field.kind === "select") {
             return (
-                <div className="shipment-setting-row" key={field.key}>
-                    {renderCopy(field.key)}
+                <div {...rowProps} key={field.key}>
+                    {copy}
                     <TextField
                         aria-label={label}
                         className="shipment-setting-select"
-                        disabled={isDisabled(field)}
+                        disabled={disabled}
                         fullWidth
                         select
                         size="small"
@@ -206,14 +219,9 @@ function TenantSettingsPanel<Configuration extends object>({
         const inputType = field.kind === "number" ? "number"
             : field.kind === "time" ? "time"
                 : field.kind === "text" ? field.inputType || "text" : "text";
-        const disabled = isDisabled(field);
         return (
-            <div
-                aria-disabled={disabled || undefined}
-                className={disabled ? "shipment-setting-row shipment-setting-row--disabled" : "shipment-setting-row"}
-                key={field.key}
-            >
-                {renderCopy(field.key)}
+            <div {...rowProps} key={field.key}>
+                {copy}
                 <div className="shipment-setting-input">
                     {field.kind === "color" ? (
                         <input
@@ -252,16 +260,18 @@ function TenantSettingsPanel<Configuration extends object>({
             <div className="shipment-configuration-topbar">
                 <div className="global-configuration-preview-note">
                     <InfoOutlined fontSize="small" />
-                    <span>{messages.previewNote}</span>
+                    <span>{isPanelComingSoon ? pl.globalConfiguration.comingSoon.sectionNote : messages.previewNote}</span>
                 </div>
-                <Button
-                    disabled={loading || saving || !changed || hasFieldErrors || Boolean(formError)}
-                    startIcon={saving ? <CircularProgress size={18} /> : <Save />}
-                    variant="outlined"
-                    onClick={saveConfiguration}
-                >
-                    {saving ? messages.saving : pl.common.saveChanges}
-                </Button>
+                {isPanelComingSoon ? undefined : (
+                    <Button
+                        disabled={loading || saving || !changed || hasFieldErrors || Boolean(formError)}
+                        startIcon={saving ? <CircularProgress size={18} /> : <Save />}
+                        variant="outlined"
+                        onClick={saveConfiguration}
+                    >
+                        {saving ? messages.saving : pl.common.saveChanges}
+                    </Button>
+                )}
             </div>
 
             {loading ? (
@@ -283,9 +293,10 @@ function TenantSettingsPanel<Configuration extends object>({
                                 <h3>{labels.groups[group.key].title}</h3>
                                 <p>{labels.groups[group.key].description}</p>
                             </div>
+                            {isGroupComingSoon(group) ? <ComingSoonTag /> : undefined}
                         </header>
                         <div className="shipment-configuration-grid">
-                            {group.fields.map(renderField)}
+                            {group.fields.map((field) => renderField(field, isGroupComingSoon(group)))}
                         </div>
                     </section>
                 ))}

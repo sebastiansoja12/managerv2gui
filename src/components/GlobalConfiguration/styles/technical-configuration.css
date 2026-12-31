@@ -8,6 +8,7 @@
 .global-configuration-shell {
     display: grid;
     gap: 14px;
+    grid-template-columns: minmax(0, 1fr);
     margin: 0 auto;
     max-width: 1760px;
     min-width: 0;
@@ -17,6 +18,7 @@
 .global-configuration-content {
     display: grid;
     gap: 0;
+    grid-template-columns: minmax(0, 1fr);
     min-width: 0;
 }
 
@@ -547,4 +549,28 @@
     .integration-main-panel {
         grid-template-columns: 1fr;
     }
+}
+
+/* Settings the system stores but does not use yet. */
+.coming-soon-tag[data-ui="chip"] {
+    font-size: 0.64rem;
+    letter-spacing: 0;
+    margin-left: 8px;
+    min-height: 18px;
+    padding: 0 7px;
+    text-transform: none;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+/* A stored "on" must not look as if it worked. */
+.app-main-content .shipment-setting-row--disabled [data-ui="switch"] > input:checked + span,
+.super-admin-app .shipment-setting-row--disabled [data-ui="switch"] > input:checked + span {
+    background: color-mix(in srgb, var(--foreground) 26%, var(--surface)) !important;
+    border-color: var(--border) !important;
+}
+
+.app-main-content .shipment-setting-row--disabled [data-ui="switch"] > input:checked + span::after,
+.super-admin-app .shipment-setting-row--disabled [data-ui="switch"] > input:checked + span::after {
+    background: var(--foreground) !important;
 }
