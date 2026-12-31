@@ -1254,7 +1254,6 @@ export const en: typeof pl = {
                 maintenance: "Maintenance mode",
                 variables: "System variables",
                 deadLetters: "Failed events",
-                tenantHealth: "Tenant health",
             },
         },
         featureMatrix: {
@@ -1294,7 +1293,7 @@ export const en: typeof pl = {
         },
         tenantHealth: {
             title: "Tenant health",
-            subtitle: "Problems of every tenant in one place: failed events, read model rebuilds and courier assignments. The most severe come first.",
+            subtitle: "Problems of every tenant in one place: plan, failed events, read model rebuilds and courier assignments. The most severe come first.",
             statuses: {
                 CRITICAL: "Critical",
                 WARNING: "Warning",
@@ -1302,6 +1301,10 @@ export const en: typeof pl = {
                 OK: "OK",
             },
             issues: {
+                SUBSCRIPTION_MISSING: "No plan",
+                SUBSCRIPTION_EXPIRED: "Plan expired",
+                SUBSCRIPTION_NOT_STARTED: "Plan starts",
+                SUBSCRIPTION_ENDING: "Plan ends",
                 DEAD_LETTERS: "Failed events",
                 REBUILD_FAILED: "Failed read model rebuilds",
                 RUN_FAILED: "Failed courier assignments",
@@ -1312,6 +1315,7 @@ export const en: typeof pl = {
                 DEAD_LETTERS: "failed events",
                 REBUILDS: "read model rebuilds",
                 RUNS: "courier assignments",
+                SUBSCRIPTION: "plan",
             },
             columns: {status: "Health", tenant: "Tenant", issues: "Problems"},
             notChecked: "Not checked: {checks}",
@@ -1320,6 +1324,8 @@ export const en: typeof pl = {
             truncated: "The list of failed events is incomplete because it reached its limit. Tenants missing from it are not marked as OK.",
             loading: "Checking tenants: {checked} of {total}",
             empty: "No tenants to check.",
+            search: "Search tenants",
+            noMatches: "No tenant matches the filters.",
             open: "Open",
             refresh: "Refresh",
             deadLettersError: "Could not load failed events.",
@@ -1407,6 +1413,7 @@ export const en: typeof pl = {
         navigationLabel: "Super admin navigation",
         nav: {
             tenants: "Tenants",
+            tenantHealth: "Tenant health",
             features: "Features",
             access: "Panel accounts",
             audit: "Audit",

@@ -2084,6 +2084,10 @@ button.super-admin-table-row:hover {
     grid-template-columns: minmax(110px, 0.5fr) minmax(170px, 1fr) minmax(240px, 2fr) 90px;
 }
 
+.super-admin-tenant-health-toolbar {
+    margin-bottom: 0;
+}
+
 .super-admin-tenant-health-critical {
     color: color-mix(in srgb, var(--danger) 75%, var(--foreground));
 }
@@ -2117,6 +2121,7 @@ button.super-admin-table-row:hover {
     cursor: pointer;
     font: inherit;
     padding: 0;
+    text-align: left;
     text-decoration: underline;
 }
 

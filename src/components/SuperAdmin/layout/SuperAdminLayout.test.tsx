@@ -16,8 +16,7 @@ jest.mock("../system/TenantHealthPanel", () => ({onOpenTenant, onOpenDeadLetters
 ));
 
 const openTenantHealth = () => {
-    fireEvent.click(screen.getByRole("button", {name: pl.superAdmin.nav.features}));
-    fireEvent.click(screen.getByRole("tab", {name: pl.superAdmin.system.tabs.tenantHealth}));
+    fireEvent.click(screen.getByRole("button", {name: pl.superAdmin.nav.tenantHealth}));
 };
 
 describe("SuperAdminLayout", () => {
@@ -40,5 +39,9 @@ describe("SuperAdminLayout", () => {
         fireEvent.click(screen.getByRole("button", {name: "open dead letters"}));
 
         expect(screen.getByText("dead letters")).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", {name: pl.superAdmin.nav.tenants}));
+        fireEvent.click(screen.getByRole("button", {name: pl.superAdmin.nav.features}));
+        expect(screen.getByRole("tab", {name: pl.superAdmin.system.tabs.features})).toHaveAttribute("aria-selected", "true");
     });
 });

@@ -1252,7 +1252,6 @@ export const de: typeof pl = {
                 maintenance: "Wartungsmodus",
                 variables: "Systemvariablen",
                 deadLetters: "Fehlgeschlagene Ereignisse",
-                tenantHealth: "Tenant-Zustand",
             },
         },
         featureMatrix: {
@@ -1292,7 +1291,7 @@ export const de: typeof pl = {
         },
         tenantHealth: {
             title: "Tenant-Zustand",
-            subtitle: "Probleme aller Tenants an einem Ort: fehlgeschlagene Ereignisse, Neuaufbauten der Lesemodelle und Kurierzuweisungen. Die schwerwiegendsten stehen oben.",
+            subtitle: "Probleme aller Tenants an einem Ort: Tarif, fehlgeschlagene Ereignisse, Neuaufbauten der Lesemodelle und Kurierzuweisungen. Die schwerwiegendsten stehen oben.",
             statuses: {
                 CRITICAL: "Kritisch",
                 WARNING: "Warnung",
@@ -1300,6 +1299,10 @@ export const de: typeof pl = {
                 OK: "OK",
             },
             issues: {
+                SUBSCRIPTION_MISSING: "Kein Tarif",
+                SUBSCRIPTION_EXPIRED: "Tarif abgelaufen",
+                SUBSCRIPTION_NOT_STARTED: "Tarif beginnt",
+                SUBSCRIPTION_ENDING: "Tarif endet",
                 DEAD_LETTERS: "Fehlgeschlagene Ereignisse",
                 REBUILD_FAILED: "Fehlgeschlagene Neuaufbauten der Lesemodelle",
                 RUN_FAILED: "Fehlgeschlagene Kurierzuweisungen",
@@ -1310,6 +1313,7 @@ export const de: typeof pl = {
                 DEAD_LETTERS: "fehlgeschlagene Ereignisse",
                 REBUILDS: "Neuaufbauten der Lesemodelle",
                 RUNS: "Kurierzuweisungen",
+                SUBSCRIPTION: "Tarif",
             },
             columns: {status: "Zustand", tenant: "Tenant", issues: "Probleme"},
             notChecked: "Nicht geprüft: {checks}",
@@ -1318,6 +1322,8 @@ export const de: typeof pl = {
             truncated: "Die Liste der fehlgeschlagenen Ereignisse ist unvollständig, weil sie ihr Limit erreicht hat. Tenants, die darin fehlen, werden nicht als OK markiert.",
             loading: "Tenants werden geprüft: {checked} von {total}",
             empty: "Keine Tenants zum Prüfen.",
+            search: "Tenants suchen",
+            noMatches: "Kein Tenant entspricht den Filtern.",
             open: "Öffnen",
             refresh: "Aktualisieren",
             deadLettersError: "Fehlgeschlagene Ereignisse konnten nicht geladen werden.",
@@ -1405,6 +1411,7 @@ export const de: typeof pl = {
         navigationLabel: "Super-Admin-Navigation",
         nav: {
             tenants: "Tenants",
+            tenantHealth: "Tenant-Zustand",
             features: "Funktionen",
             access: "Panelkonten",
             audit: "Audit",

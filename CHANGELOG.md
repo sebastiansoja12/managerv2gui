@@ -8,7 +8,7 @@
 - Return assignment with an assignee picker and redesigned return details with status guidance, progress and links to the shipments.
 - Payments, invoices, manual invoice drafts, price list and customer billing views available only with tenant payments.
 - System variables and integration dead letters tabs in the platform system panel.
-- Tenant health tab in the platform system panel with failed events, read model rebuilds and courier assignment runs of every tenant, the most severe first (FFT-166).
+- Tenant health view in the internal panel menu with the plan, failed events, read model rebuilds and courier assignment runs of every tenant, the most severe first, with status filters and search (FFT-166).
 - Shipment department route section with the previous, current and next department and an origin department contact.
 - Warehouse worker role in users, devices, announcements and the operational profile.
 - Problem code labels in all languages used to resolve backend errors before falling back to the message.

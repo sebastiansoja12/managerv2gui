@@ -1,5 +1,6 @@
 import {DepartmentAssignmentRun} from "../../tenants/model/TenantOperations";
 import {ReadModelRebuildJob} from "../../tenants/model/TenantAdministration";
+import {TenantSubscription} from "../../../Subscription/model/Subscription";
 import {DeadLetter} from "./SystemStatus";
 import {
     compareTenantHealth,
@@ -50,12 +51,21 @@ const run = (values: Partial<DepartmentAssignmentRun>): DepartmentAssignmentRun 
     ...values,
 });
 
-const healthy = {deadLetterCount: 0, jobs: [job({})], runs: [run({})]};
+const subscription = (values: Partial<TenantSubscription> = {}): TenantSubscription => ({
+    tenantId: {value: 1},
+    plan: "BASIC",
+    startDate: "2026-01-01",
+    endDate: "2027-12-31",
+    status: "ACTIVE",
+    ...values,
+});
+
+const healthy = {deadLetterCount: 0, jobs: [job({})], runs: [run({})], subscription: subscription()};
 
 describe("evaluateTenantHealth", () => {
     test("reports OK when every check loaded and found nothing", () => {
         expect(evaluateTenantHealth(healthy, NOW)).toEqual({status: "OK", issues: [], failedChecks: []});
-        expect(evaluateTenantHealth({deadLetterCount: 0, jobs: [], runs: []}, NOW).status).toBe("OK");
+        expect(evaluateTenantHealth({...healthy, jobs: [], runs: []}, NOW).status).toBe("OK");
     });
 
     test("reports CRITICAL for unresolved dead letters", () => {
@@ -107,11 +117,44 @@ describe("evaluateTenantHealth", () => {
             issues: [],
             failedChecks: ["REBUILDS"],
         });
-        expect(evaluateTenantHealth({deadLetterCount: null, jobs: [job({status: "FAILED"})], runs: null}, NOW)).toEqual({
+        expect(evaluateTenantHealth({deadLetterCount: null, jobs: [job({status: "FAILED"})], runs: null, subscription: null}, NOW)).toEqual({
             status: "CRITICAL",
             issues: [{type: "REBUILD_FAILED", count: 1}],
-            failedChecks: ["DEAD_LETTERS", "RUNS"],
+            failedChecks: ["DEAD_LETTERS", "RUNS", "SUBSCRIPTION"],
         });
+    });
+
+    test("reports CRITICAL when the subscription blocks the tenant", () => {
+        expect(evaluateTenantHealth({...healthy, subscription: "NONE"}, NOW)).toMatchObject({
+            status: "CRITICAL",
+            issues: [{type: "SUBSCRIPTION_MISSING", count: 1}],
+        });
+        expect(evaluateTenantHealth({
+            ...healthy,
+            subscription: subscription({status: "EXPIRED", endDate: "2026-12-30"}),
+        }, NOW)).toMatchObject({
+            status: "CRITICAL",
+            issues: [{type: "SUBSCRIPTION_EXPIRED", count: 1, date: "2026-12-30"}],
+        });
+    });
+
+    test("warns about a subscription that has not started or ends within 14 days", () => {
+        expect(evaluateTenantHealth({
+            ...healthy,
+            subscription: subscription({status: "NOT_STARTED", startDate: "2027-01-05"}),
+        }, NOW)).toMatchObject({
+            status: "WARNING",
+            issues: [{type: "SUBSCRIPTION_NOT_STARTED", count: 1, date: "2027-01-05"}],
+        });
+        expect(evaluateTenantHealth({...healthy, subscription: subscription({endDate: "2027-01-14"})}, NOW)).toMatchObject({
+            status: "WARNING",
+            issues: [{type: "SUBSCRIPTION_ENDING", count: 1, date: "2027-01-14"}],
+        });
+        expect(evaluateTenantHealth({...healthy, subscription: subscription({endDate: "2027-01-15"})}, NOW).status).toBe("OK");
+    });
+
+    test("ignores the subscription of a tenant that was switched off", () => {
+        expect(evaluateTenantHealth({...healthy, subscription: "NOT_APPLICABLE"}, NOW).status).toBe("OK");
     });
 });
 

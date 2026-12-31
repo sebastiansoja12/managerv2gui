@@ -4,6 +4,7 @@ import {
     Business,
     History,
     LockOpen,
+    MonitorHeartOutlined,
     NotificationsNone,
     SettingsSuggest,
     Shield,
@@ -11,14 +12,16 @@ import {
 import pl from "../../../i18n/translate";
 import PlatformOwnersPanel from "../accounts/PlatformOwnersPanel";
 import PlatformAuditPanel from "../audit/PlatformAuditPanel";
-import SystemPanel from "../system/SystemPanel";
-import {TenantHealthSection} from "../system/TenantHealthPanel";
+import SystemPanel, {SystemTab} from "../system/SystemPanel";
+import TenantHealthPanel, {TenantHealthSection} from "../system/TenantHealthPanel";
 import {Tenant} from "../../Tenants/model/Tenant";
 import {logoutPlatformOwner} from "../auth/PlatformOwnerSession";
 import {clearAnnouncementDismissal} from "../../Announcements/announcementStorage";
 import AnnouncementsPanel from "../announcements/AnnouncementsPanel";
 
-type SuperAdminArea = "tenants" | "features" | "access" | "audit" | "announcements";
+type SuperAdminArea = "tenants" | "tenantHealth" | "features" | "access" | "audit" | "announcements";
+
+const NO_TENANTS: Tenant[] = [];
 
 type SuperAdminLayoutProps = {
     children: React.ReactNode;
@@ -31,6 +34,11 @@ type SuperAdminLayoutProps = {
 
 function SuperAdminLayout({children, error, onCreate, tenants, onTenantSaved, onOpenTenant}: SuperAdminLayoutProps) {
     const [activeArea, setActiveArea] = React.useState<SuperAdminArea>("tenants");
+    const [systemTab, setSystemTab] = React.useState<SystemTab>("features");
+    const openSystem = (tab: SystemTab) => {
+        setSystemTab(tab);
+        setActiveArea("features");
+    };
     const openTenant = (tenantId: string, section?: TenantHealthSection) => {
         onOpenTenant?.(tenantId, section);
         setActiveArea("tenants");
@@ -57,7 +65,11 @@ function SuperAdminLayout({children, error, onCreate, tenants, onTenantSaved, on
                         <Business fontSize="small"/>
                         <span>{pl.superAdmin.nav.tenants}</span>
                     </button>
-                    <button className={`super-admin-nav-item${activeArea === "features" ? " super-admin-nav-item-active" : ""}`} onClick={() => setActiveArea("features")} type="button">
+                    <button className={`super-admin-nav-item${activeArea === "tenantHealth" ? " super-admin-nav-item-active" : ""}`} onClick={() => setActiveArea("tenantHealth")} type="button">
+                        <MonitorHeartOutlined fontSize="small"/>
+                        <span>{pl.superAdmin.nav.tenantHealth}</span>
+                    </button>
+                    <button className={`super-admin-nav-item${activeArea === "features" ? " super-admin-nav-item-active" : ""}`} onClick={() => openSystem("features")} type="button">
                         <SettingsSuggest fontSize="small"/>
                         <span>{pl.superAdmin.nav.features}</span>
                     </button>
@@ -96,7 +108,10 @@ function SuperAdminLayout({children, error, onCreate, tenants, onTenantSaved, on
 
                 {activeArea === "tenants" ? children : (
                     <section className="super-admin-module-panel">
-                        {activeArea === "features" ? <SystemPanel onOpenTenant={openTenant} onTenantSaved={onTenantSaved} tenants={tenants}/> : null}
+                        {activeArea === "tenantHealth" ? (
+                            <TenantHealthPanel onOpenDeadLetters={() => openSystem("deadLetters")} onOpenTenant={openTenant} tenants={tenants || NO_TENANTS}/>
+                        ) : null}
+                        {activeArea === "features" ? <SystemPanel initialTab={systemTab} onTenantSaved={onTenantSaved} tenants={tenants}/> : null}
                         {activeArea === "access" ? <PlatformOwnersPanel/> : null}
                         {activeArea === "audit" ? <PlatformAuditPanel/> : null}
                         {activeArea === "announcements" ? <AnnouncementsPanel tenants={tenants}/> : null}

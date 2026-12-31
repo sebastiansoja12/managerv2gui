@@ -2,6 +2,7 @@ import React from "react";
 import {fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import PlatformSystemService from "../../../hooks/PlatformSystemService";
 import TenantAdministrationService from "../../../hooks/TenantAdministrationService";
+import TenantDirectoryService from "../../../hooks/TenantDirectoryService";
 import TenantOperationsService from "../../../hooks/TenantOperationsService";
 import pl from "../../../i18n/translate";
 import {createEmptyTenantDraft, Tenant} from "../../Tenants/model/Tenant";
@@ -13,11 +14,15 @@ jest.mock("../../../hooks/PlatformSystemService", () => ({
 }));
 jest.mock("../../../hooks/TenantAdministrationService", () => ({
     __esModule: true,
-    default: {getReadModelJobs: jest.fn()},
+    default: {getReadModelJobs: jest.fn(), getSubscription: jest.fn()},
 }));
 jest.mock("../../../hooks/TenantOperationsService", () => ({
     __esModule: true,
     default: {getCourierAssignmentRuns: jest.fn()},
+}));
+jest.mock("../../../hooks/TenantDirectoryService", () => ({
+    __esModule: true,
+    default: {getDepartments: jest.fn()},
 }));
 jest.mock("../../../api/errorMessage", () => ({
     getBackendErrorMessage: (_error: unknown, fallback: string) => fallback,
@@ -26,7 +31,16 @@ jest.mock("../../../api/errorMessage", () => ({
 const system = PlatformSystemService as jest.Mocked<typeof PlatformSystemService>;
 const administration = TenantAdministrationService as jest.Mocked<typeof TenantAdministrationService>;
 const operations = TenantOperationsService as jest.Mocked<typeof TenantOperationsService>;
+const directory = TenantDirectoryService as jest.Mocked<typeof TenantDirectoryService>;
 const texts = pl.superAdmin.tenantHealth;
+
+const activeSubscription = {
+    tenantId: {value: 1},
+    plan: "BASIC" as const,
+    startDate: "2020-01-01",
+    endDate: "2999-12-31",
+    status: "ACTIVE" as const,
+};
 
 const tenant = (tenantId: number, companyName: string): Tenant => ({
     ...createEmptyTenantDraft(),
@@ -56,10 +70,30 @@ const failedJob = {
     createdAt: "2026-12-31T08:00:00Z",
 };
 
-const renderPanel = () => {
+const failedRun = {
+    runId: "run",
+    departmentId: 7,
+    windowFrom: "2026-12-31T07:00:00Z",
+    windowTo: "2026-12-31T08:00:00Z",
+    backlogFrom: "2026-12-30T08:00:00Z",
+    status: "FAILED" as const,
+    retries: 0,
+    discovered: 0,
+    eligible: 0,
+    assigned: 0,
+    noCourier: 0,
+    skippedNotAtDepartment: 0,
+    skippedConcurrent: 0,
+    batches: 0,
+    error: "no lease",
+    createdAt: "2026-12-31T08:00:00Z",
+    updatedAt: "2026-12-31T08:00:00Z",
+};
+
+const renderPanel = (panelTenants = tenants) => {
     const onOpenTenant = jest.fn();
     const onOpenDeadLetters = jest.fn();
-    render(<TenantHealthPanel onOpenDeadLetters={onOpenDeadLetters} onOpenTenant={onOpenTenant} tenants={tenants} />);
+    render(<TenantHealthPanel onOpenDeadLetters={onOpenDeadLetters} onOpenTenant={onOpenTenant} tenants={panelTenants} />);
     return {onOpenTenant, onOpenDeadLetters};
 };
 
@@ -71,6 +105,8 @@ describe("TenantHealthPanel", () => {
         system.getDeadLetters.mockResolvedValue([]);
         administration.getReadModelJobs.mockResolvedValue([]);
         operations.getCourierAssignmentRuns.mockResolvedValue([]);
+        administration.getSubscription.mockResolvedValue(activeSubscription);
+        directory.getDepartments.mockResolvedValue([]);
     });
 
     test("puts the tenant with a failed rebuild first and opens its read models", async () => {
@@ -121,6 +157,54 @@ describe("TenantHealthPanel", () => {
         renderPanel();
 
         expect(await screen.findByText(texts.deadLettersError)).toBeInTheDocument();
-        expect(await screen.findAllByText(texts.statuses.UNKNOWN)).toHaveLength(2);
+        expect(await screen.findByRole("button", {name: `${texts.statuses.UNKNOWN} 2`})).toBeInTheDocument();
+    });
+
+    test("shows an expired plan with its date and opens the plan of the tenant", async () => {
+        administration.getSubscription.mockImplementation((tenantId) => Promise.resolve(
+            tenantId === "1" ? {...activeSubscription, status: "EXPIRED", endDate: "2026-12-30"} : activeSubscription,
+        ));
+        const {onOpenTenant} = renderPanel();
+
+        const row = await rowOf("Alfa");
+        const date = new Date(2026, 11, 30).toLocaleDateString(pl.common.locale);
+        fireEvent.click(within(row).getByRole("button", {name: `${texts.issues.SUBSCRIPTION_EXPIRED}: ${date}`}));
+        expect(onOpenTenant).toHaveBeenCalledWith("1", "subscription");
+    });
+
+    test("does not check the plan of a switched off tenant", async () => {
+        renderPanel([{...tenant(1, "Alfa"), status: "INACTIVE"} as Tenant]);
+
+        expect(within(await rowOf("Alfa")).getByText(texts.statuses.OK)).toBeInTheDocument();
+        expect(administration.getSubscription).not.toHaveBeenCalled();
+    });
+
+    test("opens the courier assignment history with department codes", async () => {
+        operations.getCourierAssignmentRuns.mockImplementation((tenantId) => Promise.resolve(tenantId === "2" ? [failedRun] : []));
+        directory.getDepartments.mockResolvedValue([{departmentId: 7, departmentCode: {value: "KT1"}}] as never);
+        renderPanel();
+
+        fireEvent.click(within(await rowOf("Beta")).getByRole("button", {name: `${texts.issues.RUN_FAILED}: 1`}));
+
+        expect(await screen.findByText("KT1")).toBeInTheDocument();
+        expect(screen.getByText("no lease")).toBeInTheDocument();
+        expect(directory.getDepartments).toHaveBeenCalledWith("2");
+    });
+
+    test("filters tenants by status and by name", async () => {
+        administration.getReadModelJobs.mockImplementation((tenantId) => Promise.resolve(tenantId === "2" ? [failedJob] : []));
+        renderPanel();
+        await rowOf("Alfa");
+
+        fireEvent.click(screen.getByRole("button", {name: `${texts.statuses.CRITICAL} 1`}));
+        expect(screen.getByText("Beta")).toBeInTheDocument();
+        expect(screen.queryByText("Alfa")).not.toBeInTheDocument();
+
+        fireEvent.change(screen.getByRole("searchbox", {name: texts.search}), {target: {value: "alf"}});
+        expect(screen.getByText(texts.noMatches)).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", {name: `${pl.common.all} 2`}));
+        expect(screen.getByText("Alfa")).toBeInTheDocument();
+        expect(screen.queryByText("Beta")).not.toBeInTheDocument();
     });
 });

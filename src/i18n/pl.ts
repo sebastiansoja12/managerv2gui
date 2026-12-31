@@ -1257,7 +1257,6 @@ export const pl = {
                 maintenance: "Tryb serwisowy",
                 variables: "Zmienne systemowe",
                 deadLetters: "Nieudane zdarzenia",
-                tenantHealth: "Stan tenantów",
             },
         },
         featureMatrix: {
@@ -1297,7 +1296,7 @@ export const pl = {
         },
         tenantHealth: {
             title: "Stan tenantów",
-            subtitle: "Problemy każdego tenanta w jednym miejscu: nieudane zdarzenia, przebudowy modeli odczytu i przydziały kurierów. Najpoważniejsze są na górze.",
+            subtitle: "Problemy każdego tenanta w jednym miejscu: plan, nieudane zdarzenia, przebudowy modeli odczytu i przydziały kurierów. Najpoważniejsze są na górze.",
             statuses: {
                 CRITICAL: "Krytyczny",
                 WARNING: "Ostrzeżenie",
@@ -1305,6 +1304,10 @@ export const pl = {
                 OK: "OK",
             },
             issues: {
+                SUBSCRIPTION_MISSING: "Brak planu",
+                SUBSCRIPTION_EXPIRED: "Plan wygasł",
+                SUBSCRIPTION_NOT_STARTED: "Plan zacznie się",
+                SUBSCRIPTION_ENDING: "Plan kończy się",
                 DEAD_LETTERS: "Nieudane zdarzenia",
                 REBUILD_FAILED: "Nieudane przebudowy modeli odczytu",
                 RUN_FAILED: "Nieudane przydziały kurierów",
@@ -1315,6 +1318,7 @@ export const pl = {
                 DEAD_LETTERS: "nieudane zdarzenia",
                 REBUILDS: "przebudowy modeli odczytu",
                 RUNS: "przydziały kurierów",
+                SUBSCRIPTION: "plan",
             },
             columns: {status: "Stan", tenant: "Tenant", issues: "Problemy"},
             notChecked: "Nie sprawdzono: {checks}",
@@ -1323,6 +1327,8 @@ export const pl = {
             truncated: "Lista nieudanych zdarzeń jest niepełna, bo osiągnęła limit. Tenanci, których na niej nie ma, nie są oznaczani jako OK.",
             loading: "Sprawdzanie tenantów: {checked} z {total}",
             empty: "Brak tenantów do sprawdzenia.",
+            search: "Szukaj tenanta",
+            noMatches: "Żaden tenant nie pasuje do filtrów.",
             open: "Otwórz",
             refresh: "Odśwież",
             deadLettersError: "Nie udało się pobrać nieudanych zdarzeń.",
@@ -1410,6 +1416,7 @@ export const pl = {
         navigationLabel: "Nawigacja super admina",
         nav: {
             tenants: "Tenanci",
+            tenantHealth: "Stan tenantów",
             features: "Funkcje",
             access: "Konta panelu",
             audit: "Audyt",
