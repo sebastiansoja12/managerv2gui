@@ -40,7 +40,7 @@ import TenantSectionHeader from "./TenantSectionHeader";
 import TenantSettingsPanel from "./TenantSettingsPanel";
 import TenantSubscriptionPanel from "./TenantSubscriptionPanel";
 
-type TenantWorkspaceTab = "users"
+export type TenantWorkspaceTab = "users"
     | "departments"
     | "couriers"
     | "data"
@@ -74,6 +74,7 @@ type TenantWorkspaceProps = {
     onChangeStatus: (status: "ACTIVE" | "INACTIVE") => Promise<void>;
     onDataErased?: () => void;
     saveError?: string;
+    initialTab?: TenantWorkspaceTab;
 };
 
 const userRoleOrder: User["role"][] = ["SUPERADMIN", "ADMIN", "MANAGER", "USER", "SUPPLIER", "WAREHOUSE"];
@@ -109,8 +110,9 @@ function TenantWorkspace({
     onChangeStatus,
     onDataErased,
     saveError,
+    initialTab = "users",
 }: TenantWorkspaceProps) {
-    const [tab, setTab] = useState<TenantWorkspaceTab>("users");
+    const [tab, setTab] = useState<TenantWorkspaceTab>(initialTab);
     const [userQuery, setUserQuery] = useState("");
     const [roleFilter, setRoleFilter] = useState<User["role"] | "ALL">("ALL");
 

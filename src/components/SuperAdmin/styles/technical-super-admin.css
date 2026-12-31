@@ -12,7 +12,6 @@
 }
 
 .super-admin-app h1,
-.super-admin-app .super-admin-module-heading h2,
 .super-admin-login-page h1 {
     font-family: var(--font-display);
     font-weight: var(--font-display-weight);
@@ -97,6 +96,7 @@
 .super-admin-topbar {
     align-items: flex-end !important;
     border-bottom: 1px solid var(--border) !important;
+    flex-shrink: 0;
     margin-bottom: 18px !important;
     min-height: 62px;
     padding-bottom: 16px !important;
@@ -113,8 +113,8 @@
 
 .super-admin-topbar h1 {
     color: var(--foreground);
-    font-size: clamp(2.05rem, 3vw, 2.75rem) !important;
-    line-height: 0.98 !important;
+    font-size: clamp(1.5rem, 2vw, 1.85rem) !important;
+    line-height: 1.1 !important;
 }
 
 .super-admin-topbar-actions {
@@ -290,10 +290,10 @@
 .super-admin-directory-list-header > div > span,
 .super-admin-section-title span {
     color: var(--muted-foreground) !important;
-    font-family: var(--font-mono);
-    font-size: 0.61rem !important;
+    font-family: var(--font-ui);
+    font-size: 0.74rem !important;
     font-weight: 500 !important;
-    letter-spacing: 0.03em;
+    letter-spacing: 0;
 }
 
 .super-admin-search {
@@ -391,8 +391,7 @@ button.super-admin-table-row:hover {
 .super-admin-chip-group small,
 .super-admin-directory-tag,
 .super-admin-status,
-.super-admin-directory-status,
-.super-admin-access-card > span {
+.super-admin-directory-status {
     background: transparent !important;
     border: 1px solid var(--border) !important;
     border-radius: 3px !important;
@@ -509,6 +508,10 @@ button.super-admin-table-row:hover {
     padding: 14px !important;
 }
 
+.super-admin-configuration-workspace > .super-admin-directory-list {
+    padding: 6px 0 0 !important;
+}
+
 .super-admin-directory-list-header {
     margin-bottom: 10px !important;
 }
@@ -522,19 +525,19 @@ button.super-admin-table-row:hover {
     background: transparent !important;
     border-bottom-color: var(--border) !important;
     color: var(--foreground) !important;
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     min-height: 52px !important;
-    padding: 7px 10px !important;
+    padding: 8px 14px !important;
 }
 
 .super-admin-directory-head {
     background: var(--surface-secondary) !important;
     color: var(--muted-foreground) !important;
-    font-family: var(--font-mono);
-    font-size: 0.56rem !important;
+    font-family: var(--font-ui);
+    font-size: 0.72rem !important;
     font-weight: 600 !important;
-    letter-spacing: 0.05em;
-    min-height: 34px !important;
+    letter-spacing: 0;
+    min-height: 38px !important;
 }
 
 .super-admin-directory-empty,
@@ -591,8 +594,7 @@ button.super-admin-table-row:hover {
     color: var(--primary) !important;
 }
 
-.super-admin-editor > .super-admin-section-title,
-.super-admin-editor > .super-admin-form-grid {
+.super-admin-editor > .super-admin-section-title {
     margin-left: 14px;
     margin-right: 14px;
 }
@@ -616,27 +618,17 @@ button.super-admin-table-row:hover {
     margin-bottom: 10px !important;
 }
 
-.super-admin-form-grid {
-    gap: 11px 12px !important;
-}
-
-.super-admin-form-grid label {
-    gap: 6px !important;
-}
-
-.super-admin-form-grid label > span,
 .super-admin-announcement-panel label > span,
 .super-admin-login-card > label > span {
     color: var(--muted-foreground) !important;
     font-family: var(--font-ui);
-    font-size: 0.6rem !important;
+    font-size: 0.78rem !important;
     font-weight: 600 !important;
     letter-spacing: 0 !important;
+    text-align: left;
     text-transform: none;
 }
 
-.super-admin-form-grid input,
-.super-admin-form-grid select,
 .super-admin-announcement-panel textarea,
 .super-admin-login-card > label input {
     background-color: var(--input) !important;
@@ -645,12 +637,10 @@ button.super-admin-table-row:hover {
     box-shadow: none !important;
     color: var(--foreground) !important;
     font-family: var(--font-ui) !important;
-    font-size: 0.76rem !important;
-    min-height: 38px !important;
+    font-size: 0.86rem !important;
+    min-height: 40px !important;
 }
 
-.super-admin-form-grid input:focus,
-.super-admin-form-grid select:focus,
 .super-admin-announcement-panel textarea:focus,
 .super-admin-login-card > label input:focus {
     border-color: var(--primary) !important;
@@ -847,7 +837,6 @@ button.super-admin-table-row:hover {
 
 .super-admin-module-panel {
     flex: 0 0 auto;
-    min-height: 420px !important;
     overflow: hidden;
     padding: 0 !important;
 }
@@ -855,105 +844,46 @@ button.super-admin-table-row:hover {
 .super-admin-module-heading {
     border-bottom: 1px solid var(--border) !important;
     margin: 0 !important;
-    padding: 18px 20px !important;
+    padding: 16px 20px !important;
 }
 
 .super-admin-module-heading h2 {
-    font-size: clamp(1.8rem, 3vw, 2.45rem) !important;
-    line-height: 1 !important;
+    font-family: var(--font-ui);
+    font-size: 1.05rem !important;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    line-height: 1.3 !important;
+    margin-bottom: 4px;
 }
 
 .super-admin-module-heading p {
-    font-size: 0.78rem !important;
+    font-size: 0.82rem !important;
     line-height: 1.5;
-    margin-top: 7px !important;
-}
-
-.super-admin-module-grid,
-.super-admin-access-grid {
-    gap: 0 !important;
-    padding: 16px 20px 20px;
-}
-
-.super-admin-module-card,
-.super-admin-access-card {
-    background: transparent !important;
-    border: 1px solid var(--border) !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    min-height: 138px !important;
-    padding: 14px !important;
-}
-
-.super-admin-module-grid > :first-child,
-.super-admin-access-grid > :first-child {
-    border-radius: 4px 0 0 4px !important;
-}
-
-.super-admin-module-grid > :last-child,
-.super-admin-access-grid > :last-child {
-    border-radius: 0 4px 4px 0 !important;
-}
-
-.super-admin-module-grid > :not(:first-child),
-.super-admin-access-grid > :not(:first-child) {
-    border-left: 0 !important;
-}
-
-.super-admin-module-card-icon {
-    background: transparent !important;
-    border: 1px solid var(--technical-accent-line);
-    border-radius: 4px !important;
-    color: var(--primary) !important;
-    height: 30px !important;
-    width: 30px !important;
-}
-
-.super-admin-module-card strong,
-.super-admin-access-card strong {
-    color: var(--foreground) !important;
-    font-size: 0.8rem;
-    font-weight: 650;
-}
-
-.super-admin-module-card p,
-.super-admin-access-card p {
-    color: var(--muted-foreground) !important;
-    font-size: 0.73rem !important;
-}
-
-.super-admin-module-state {
-    color: var(--success) !important;
-    font-family: var(--font-ui);
-    font-size: 0.56rem !important;
-    letter-spacing: 0;
-    text-transform: none;
-}
-
-.super-admin-access-card > svg {
-    color: var(--primary) !important;
+    margin: 0 !important;
 }
 
 .super-admin-announcement-panel {
+    border: 1px solid var(--border);
+    border-radius: 6px;
     max-width: none !important;
 }
 
 .super-admin-announcement-panel > label {
     gap: 8px !important;
-    padding: 18px 20px 0;
+    padding: 16px 18px 0;
 }
 
 .super-admin-announcement-panel textarea {
     line-height: 1.5;
-    min-height: 170px !important;
+    min-height: 110px !important;
     padding: 12px !important;
 }
 
 .super-admin-announcement-footer {
     border-top: 1px solid var(--border) !important;
     font-size: 0.72rem;
-    margin-top: 18px !important;
-    padding: 12px 20px !important;
+    margin-top: 16px !important;
+    padding: 12px 18px !important;
 }
 
 .super-admin-dialog {
@@ -1022,11 +952,12 @@ button.super-admin-table-row:hover {
 
 .super-admin-login-heading {
     gap: 6px !important;
+    text-align: left;
 }
 
 .super-admin-login-heading h1 {
-    font-size: clamp(2.2rem, 8vw, 3rem) !important;
-    line-height: 0.96 !important;
+    font-size: 1.6rem !important;
+    line-height: 1.15 !important;
 }
 
 .super-admin-login-heading p {
@@ -1120,29 +1051,6 @@ button.super-admin-table-row:hover {
     .super-admin-metric-card:nth-child(-n + 2) {
         border-bottom: 1px solid var(--border) !important;
     }
-
-    .super-admin-module-grid,
-    .super-admin-access-grid {
-        grid-template-columns: 1fr !important;
-    }
-
-    .super-admin-module-grid > *,
-    .super-admin-access-grid > * {
-        border-left: 1px solid var(--border) !important;
-        border-top: 0 !important;
-        border-radius: 0 !important;
-    }
-
-    .super-admin-module-grid > :first-child,
-    .super-admin-access-grid > :first-child {
-        border-radius: 4px 4px 0 0 !important;
-        border-top: 1px solid var(--border) !important;
-    }
-
-    .super-admin-module-grid > :last-child,
-    .super-admin-access-grid > :last-child {
-        border-radius: 0 0 4px 4px !important;
-    }
 }
 
 @media (max-width: 620px) {
@@ -1223,7 +1131,6 @@ button.super-admin-table-row:hover {
         border-bottom: 0 !important;
     }
 
-    .super-admin-form-grid,
     .super-admin-feature-grid {
         grid-template-columns: 1fr !important;
     }
@@ -1237,9 +1144,7 @@ button.super-admin-table-row:hover {
     }
 
     .super-admin-announcement-panel > label,
-    .super-admin-announcement-footer,
-    .super-admin-module-grid,
-    .super-admin-access-grid {
+    .super-admin-announcement-footer {
         padding-left: 14px !important;
         padding-right: 14px !important;
     }
@@ -1268,7 +1173,17 @@ button.super-admin-table-row:hover {
 }
 
 .super-admin-member-search:focus-within {
-    border-color: color-mix(in srgb, var(--primary) 60%, var(--border));
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 14%, transparent);
+}
+
+/* The frame belongs to the search box, so the input inside never draws its own. */
+.super-admin-app :is(.super-admin-search, .super-admin-member-search) input:not([type="checkbox"]):not([type="radio"]),
+.super-admin-app :is(.super-admin-search, .super-admin-member-search) input:not([type="checkbox"]):not([type="radio"]):focus {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
 }
 
 .super-admin-member-search input {
@@ -1462,11 +1377,21 @@ button.super-admin-table-row:hover {
 .super-admin-module-section {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
+    min-width: 0;
+    padding-bottom: 20px;
+}
+
+.super-admin-module-section > :not(.super-admin-module-heading, [data-ui="dialog-backdrop"]) {
+    margin-inline: 20px !important;
+}
+
+.super-admin-module-section > :is(.super-admin-maintenance-card, .super-admin-directory-empty, .super-admin-form-hint) {
+    margin-block: 0;
 }
 
 .super-admin-module-heading-actions {
-    align-items: flex-end;
+    align-items: center;
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
@@ -1613,39 +1538,6 @@ button.super-admin-table-row:hover {
     gap: 14px;
 }
 
-.super-admin-data-section {
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    margin: 0;
-    min-width: 0;
-    padding: 14px 16px 16px;
-}
-
-.super-admin-data-section legend {
-    color: var(--muted-foreground);
-    font-family: var(--font-ui);
-    font-size: 0.68rem;
-    letter-spacing: 0;
-    padding: 0 6px;
-    text-transform: none;
-}
-
-.super-admin-form-grid.super-admin-form-grid-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.super-admin-limits-grid {
-    display: grid;
-    gap: 14px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.super-admin-form-hint {
-    color: var(--muted-foreground);
-    font-size: 0.74rem;
-    margin: -4px 0 0;
-}
-
 .super-admin-access-grid,
 .super-admin-status-grid {
     display: grid;
@@ -1707,38 +1599,6 @@ button.super-admin-table-row:hover {
     gap: 6px;
 }
 
-.super-admin-read-model-form,
-.super-admin-subscription-form {
-    align-items: end;
-    display: grid;
-    gap: 12px;
-    grid-template-columns: minmax(160px, 1fr) minmax(140px, 0.8fr) minmax(140px, 0.8fr) auto;
-}
-
-.super-admin-read-model-form label,
-.super-admin-subscription-form label {
-    display: grid;
-    gap: 6px;
-}
-
-.super-admin-read-model-form label > span,
-.super-admin-subscription-form label > span {
-    color: var(--muted-foreground);
-    font-size: 0.72rem;
-    font-weight: 600;
-}
-
-.super-admin-read-model-form input,
-.super-admin-subscription-form input {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    color: var(--foreground);
-    font: inherit;
-    min-height: 36px;
-    padding: 0 10px;
-}
-
 .super-admin-member-table .super-admin-read-model-row {
     grid-template-columns: minmax(120px, 0.7fr) minmax(190px, 1fr) minmax(160px, 1fr) minmax(150px, 0.9fr) minmax(80px, 0.4fr);
 }
@@ -1797,7 +1657,7 @@ button.super-admin-table-row:hover {
 .super-admin-feature-matrix th,
 .super-admin-feature-matrix td {
     border-bottom: 1px solid var(--border);
-    padding: 8px 10px;
+    padding: 8px 6px;
     text-align: center;
     vertical-align: middle;
 }
@@ -1807,7 +1667,7 @@ button.super-admin-table-row:hover {
     color: var(--muted-foreground);
     font-size: 0.68rem;
     font-weight: 650;
-    min-width: 92px;
+    min-width: 76px;
     position: sticky;
     top: 0;
     z-index: 1;
@@ -1828,7 +1688,8 @@ button.super-admin-table-row:hover {
 .super-admin-feature-matrix thead th:first-child {
     background: var(--surface);
     left: 0;
-    min-width: 200px;
+    min-width: 180px;
+    padding-left: 14px;
     position: sticky;
     text-align: left;
     z-index: 2;
@@ -1969,20 +1830,10 @@ button.super-admin-table-row:hover {
     font-size: 0.68rem;
 }
 
-.super-admin-maintenance-card + .super-admin-system-variable,
-.super-admin-system-variable + .super-admin-system-variable {
-    margin-top: 12px;
-}
-
 .super-admin-maintenance-card > .super-admin-system-variable-actions {
     align-items: end;
     display: flex;
     gap: 12px;
-}
-
-.super-admin-maintenance-card + .super-admin-dead-letter,
-.super-admin-dead-letter + .super-admin-dead-letter {
-    margin-top: 12px;
 }
 
 .super-admin-dead-letter {
@@ -2058,12 +1909,6 @@ button.super-admin-table-row:hover {
 }
 
 @media (max-width: 900px) {
-    .super-admin-form-grid.super-admin-form-grid-3,
-    .super-admin-limits-grid,
-    .super-admin-read-model-form,
-    .super-admin-subscription-form {
-        grid-template-columns: minmax(0, 1fr);
-    }
 
     .super-admin-maintenance-card {
         grid-template-columns: minmax(0, 1fr);
@@ -2072,6 +1917,62 @@ button.super-admin-table-row:hover {
     .super-admin-member-table .super-admin-read-model-row,
     .super-admin-member-table .super-admin-access-admin-row {
         min-width: 720px;
+    }
+}
+
+/* Tenant health overview */
+.super-admin-tenant-health {
+    min-width: 0;
+}
+
+.super-admin-member-table .super-admin-tenant-health-row {
+    grid-template-columns: minmax(110px, 0.5fr) minmax(170px, 1fr) minmax(240px, 2fr) 90px;
+}
+
+.super-admin-tenant-health-toolbar {
+    margin-bottom: 0;
+}
+
+.super-admin-tenant-health-critical {
+    color: color-mix(in srgb, var(--danger) 75%, var(--foreground));
+}
+
+.super-admin-tenant-health-warning {
+    color: color-mix(in srgb, var(--warning) 75%, var(--foreground));
+}
+
+.super-admin-tenant-health-unknown {
+    color: var(--muted-foreground);
+}
+
+.super-admin-tenant-health-ok {
+    color: color-mix(in srgb, var(--success) 75%, var(--foreground));
+}
+
+.super-admin-tenant-health-issues {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+}
+
+.super-admin-tenant-health-issues small {
+    color: var(--muted-foreground);
+}
+
+.super-admin-tenant-health-link {
+    background: none;
+    border: 0;
+    color: var(--primary);
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+    text-align: left;
+    text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+    .super-admin-member-table .super-admin-tenant-health-row {
+        min-width: 640px;
     }
 }
 
@@ -2163,46 +2064,6 @@ button.super-admin-table-row:hover {
     color: var(--muted-foreground);
 }
 
-.super-admin-form-grid .super-admin-form-grid-wide {
-    grid-column: 1 / -1;
-}
-
-.super-admin-form-grid textarea {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    color: var(--foreground);
-    font: inherit;
-    padding: 8px 10px;
-    resize: vertical;
-}
-
-.super-admin-form-hint.super-admin-form-hint-error {
-    color: color-mix(in srgb, var(--danger) 80%, var(--foreground));
-}
-
-.super-admin-check-grid {
-    display: grid;
-    gap: 6px 12px;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    max-height: 220px;
-    overflow: auto;
-}
-
-.super-admin-check {
-    align-items: center;
-    color: var(--foreground);
-    cursor: pointer;
-    display: flex;
-    font-size: 0.8rem;
-    gap: 8px;
-}
-
-.super-admin-check small {
-    color: var(--muted-foreground);
-    font-family: var(--font-mono);
-}
-
 .super-admin-onboarding {
     background: var(--surface);
     border: 1px solid color-mix(in srgb, var(--warning) 40%, var(--border));
@@ -2262,24 +2123,25 @@ button.super-admin-table-row:hover {
 .super-admin-onboarding-steps {
     border-top: 1px solid var(--border);
     display: grid;
-    gap: 0;
+    gap: 12px 18px;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     list-style: none;
     margin: 0;
-    padding: 4px 14px 8px;
+    padding: 12px 14px 14px;
 }
 
 .super-admin-onboarding-steps li {
-    align-items: center;
-    border-bottom: 1px solid var(--border);
+    align-content: start;
+    align-items: start;
     color: var(--muted-foreground);
     display: grid;
-    gap: 10px;
-    grid-template-columns: 20px minmax(0, 1fr) auto;
-    padding: 8px 0;
+    gap: 8px;
+    grid-template-columns: 20px minmax(0, 1fr);
 }
 
-.super-admin-onboarding-steps li:last-child {
-    border-bottom: 0;
+.super-admin-onboarding-steps li > button {
+    grid-column: 2;
+    justify-self: start;
 }
 
 .super-admin-onboarding-steps li.is-done {
@@ -2294,7 +2156,8 @@ button.super-admin-table-row:hover {
 
 .super-admin-onboarding-steps small {
     color: var(--muted-foreground);
-    font-size: 0.72rem;
+    font-size: 0.74rem;
+    line-height: 1.4;
 }
 
 .super-admin-onboarding-dot {
@@ -2302,6 +2165,7 @@ button.super-admin-table-row:hover {
     border-radius: 999px;
     display: inline-block;
     height: 14px;
+    margin: 2px;
     width: 14px;
 }
 
@@ -2329,28 +2193,6 @@ button.super-admin-table-row:hover {
 
 .super-admin-privacy-card > button {
     justify-self: start;
-}
-
-.super-admin-privacy-confirmation {
-    display: grid;
-    gap: 6px;
-}
-
-.super-admin-privacy-confirmation span {
-    color: var(--foreground);
-    font-size: 0.76rem;
-    font-weight: 600;
-}
-
-.super-admin-privacy-confirmation input {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    color: var(--foreground);
-    font: inherit;
-    max-width: 420px;
-    min-height: 36px;
-    padding: 0 10px;
 }
 
 .super-admin-privacy-last {
@@ -2412,6 +2254,7 @@ button.super-admin-table-row:hover {
 /* Tenants page: compact list, inline metrics and grouped section menu. */
 .super-admin-metrics-inline {
     display: flex;
+    flex-shrink: 0;
     flex-wrap: wrap;
     gap: 6px 22px;
     margin: 0 0 12px;
@@ -2528,7 +2371,7 @@ button.super-admin-table-row:hover {
 }
 
 .super-admin-tenant-workspace .super-admin-onboarding {
-    margin: 10px 14px 0;
+    margin: 12px 14px;
 }
 
 .super-admin-tenant-workspace .super-admin-onboarding.is-complete .super-admin-onboarding-head {
@@ -2613,6 +2456,10 @@ button.super-admin-table-row:hover {
         overflow-x: auto;
     }
 
+    .super-admin-app .super-admin-tenant-list {
+        min-height: 0 !important;
+    }
+
     .super-admin-tenant-item {
         flex: 0 0 200px;
     }
@@ -2631,6 +2478,7 @@ button.super-admin-table-row:hover {
     }
 
     .super-admin-section-nav-group {
+        flex: 0 0 auto;
         flex-direction: row;
     }
 
@@ -2639,7 +2487,10 @@ button.super-admin-table-row:hover {
     }
 
     .super-admin-section-nav button {
+        flex: 0 0 auto;
+        grid-template-columns: 18px auto auto;
         white-space: nowrap;
+        width: auto;
     }
 }
 
@@ -2657,7 +2508,7 @@ button.super-admin-table-row:hover {
     display: flex;
     gap: 12px;
     justify-content: space-between;
-    margin: 0 0 12px;
+    margin: 0 0 2px;
 }
 
 .super-admin-section-header h3 {
@@ -2671,7 +2522,7 @@ button.super-admin-table-row:hover {
 
 .super-admin-section-header p {
     color: var(--muted-foreground);
-    font-size: 0.7rem;
+    font-size: 0.78rem;
     margin: 2px 0 0;
 }
 

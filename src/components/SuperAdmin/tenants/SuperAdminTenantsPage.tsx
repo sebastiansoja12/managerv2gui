@@ -17,7 +17,7 @@ import TenantDirectoryDialog from "./TenantDirectoryDialog";
 import TenantEditor from "./TenantEditor";
 import TenantList from "./TenantList";
 import TenantMetrics from "./TenantMetrics";
-import TenantWorkspace from "./TenantWorkspace";
+import TenantWorkspace, {TenantWorkspaceTab} from "./TenantWorkspace";
 import TenantUserDialog from "./TenantUserDialog";
 import {getTenantIdValue, toCreateRequest, toUpdateRequest, withFeature} from "./tenantPanelUtils";
 
@@ -26,6 +26,7 @@ function SuperAdminTenantsPage() {
     const [geocodingProviders, setGeocodingProviders] = useState<GeocodingProviderDefinition[]>([]);
     const [selectedTenantId, setSelectedTenantId] = useState<string>("");
     const [draft, setDraft] = useState<TenantDraft>(createEmptyTenantDraft());
+    const [workspaceTab, setWorkspaceTab] = useState<TenantWorkspaceTab>("users");
     const [query, setQuery] = useState("");
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -135,6 +136,14 @@ function SuperAdminTenantsPage() {
         setError("");
     };
 
+    const openTenant = (tenantId: string, section: TenantWorkspaceTab = "users") => {
+        const tenant = tenants.find((currentTenant) => getTenantIdValue(currentTenant) === tenantId);
+        if (tenant && tenantId !== selectedTenantId) {
+            selectTenant(tenant);
+        }
+        setWorkspaceTab(section);
+    };
+
     const startCreate = () => {
         setCreateMode(true);
         setDraft(createEmptyTenantDraft(geocodingProviders[0]?.provider));
@@ -240,7 +249,7 @@ function SuperAdminTenantsPage() {
     };
 
     return (
-        <SuperAdminLayout error={error} onCreate={startCreate} onTenantSaved={replaceTenant} tenants={tenants}>
+        <SuperAdminLayout error={error} onCreate={startCreate} onOpenTenant={openTenant} onTenantSaved={replaceTenant} tenants={tenants}>
             <TenantMetrics
                 activeTenants={activeTenants}
                 enabledFeatures={enabledFeatures}
@@ -262,6 +271,7 @@ function SuperAdminTenantsPage() {
                 {selectedTenant ? (
                     <TenantWorkspace
                         featureLabels={featureLabels}
+                        initialTab={workspaceTab}
                         couriers={directoryCouriers}
                         departments={directoryDepartments}
                         draft={draft}

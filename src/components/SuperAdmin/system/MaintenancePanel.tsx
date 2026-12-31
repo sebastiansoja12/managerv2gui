@@ -61,7 +61,6 @@ function MaintenancePanel() {
     return (
         <section className="super-admin-module-section">
             <div className="super-admin-module-heading">
-                <span className="super-admin-kicker">{pl.superAdmin.layout.kicker}</span>
                 <h2>{texts.title}</h2>
                 <p>{texts.subtitle}</p>
             </div>

@@ -8,6 +8,7 @@
 - Return assignment with an assignee picker and redesigned return details with status guidance, progress and links to the shipments.
 - Payments, invoices, manual invoice drafts, price list and customer billing views available only with tenant payments.
 - System variables and integration dead letters tabs in the platform system panel.
+- Tenant health view in the internal panel menu with the plan, failed events, read model rebuilds and courier assignment runs of every tenant, the most severe first, with status filters and search (FFT-166).
 - Shipment department route section with the previous, current and next department and an origin department contact.
 - Warehouse worker role in users, devices, announcements and the operational profile.
 - Problem code labels in all languages used to resolve backend errors before falling back to the message.
@@ -28,6 +29,8 @@
 - Renamed the Operator Control module to Internal Panel.
 
 ### Fixed
+- Internal panel layout: fields, buttons and tenant menu items no longer overlap at any window width, and all forms share one look.
+- Internal panel screens show their own title once, keep a margin around tables and forms, and show the tenant onboarding steps side by side.
 - The returns list no longer re-renders in a loop when the signed-in user object changes.
 - The floating department list is no longer clipped in the courier form.
 - The delivery signature preview stays inside its row.

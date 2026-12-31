@@ -60,7 +60,6 @@ function DeadLettersPanel() {
         <section className="super-admin-module-section">
             <div className="super-admin-module-heading super-admin-module-heading-actions">
                 <div>
-                    <span className="super-admin-kicker">{pl.superAdmin.layout.kicker}</span>
                     <h2>{texts.title}</h2>
                     <p>{texts.subtitle}</p>
                 </div>

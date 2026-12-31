@@ -8,15 +8,16 @@ import SystemStatusPanel from "./SystemStatusPanel";
 import DeadLettersPanel from "./DeadLettersPanel";
 import SystemVariablesPanel from "./SystemVariablesPanel";
 
-type SystemTab = "features" | "status" | "maintenance" | "variables" | "deadLetters";
+export type SystemTab = "features" | "status" | "maintenance" | "variables" | "deadLetters";
 
 type SystemPanelProps = {
     tenants?: Tenant[];
     onTenantSaved?: (tenant: Tenant) => void;
+    initialTab?: SystemTab;
 };
 
-function SystemPanel({tenants, onTenantSaved}: SystemPanelProps) {
-    const [tab, setTab] = useState<SystemTab>("features");
+function SystemPanel({tenants, onTenantSaved, initialTab = "features"}: SystemPanelProps) {
+    const [tab, setTab] = useState<SystemTab>(initialTab);
     const tabs = [
         ["features", pl.superAdmin.system.tabs.features, TableView],
         ["status", pl.superAdmin.system.tabs.status, MonitorHeartOutlined],
