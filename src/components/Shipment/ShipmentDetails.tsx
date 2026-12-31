@@ -548,7 +548,7 @@ const ShipmentDetails: React.FC = () => {
         setReturnPackage(null);
         setReturnPackageUnavailable(false);
         try {
-            const response = await ShipmentService.getControlCenterByTrackingNumber(decodedTrackingNumber);
+            const response = await ShipmentService.getDetailsByTrackingNumber(decodedTrackingNumber);
             applyShipment(response.data.shipment);
             setDeliveryReloadKey((current) => current + 1);
             setRouteLog(response.data.routeLog);
@@ -810,7 +810,7 @@ const ShipmentDetails: React.FC = () => {
                 await ShipmentService.updateRecipient(shipment.trackingNumber.value, personDraft);
             }
 
-            const response = await ShipmentService.getControlCenterByTrackingNumber(shipment.trackingNumber.value);
+            const response = await ShipmentService.getDetailsByTrackingNumber(shipment.trackingNumber.value);
             applyShipment(response.data.shipment);
             setRouteLog(response.data.routeLog);
             setReturnPackage(response.data.returnPackage ?? null);

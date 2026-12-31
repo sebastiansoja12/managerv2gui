@@ -10,7 +10,7 @@ const loadShipments = async (pallet: PalletDto): Promise<Array<ShipmentDto | nul
     const results = await Promise.allSettled(
         (pallet.shipmentTrackingNumbers || [])
             .filter((trackingNumber): trackingNumber is string => Boolean(trackingNumber))
-            .map((trackingNumber) => ShipmentService.getControlCenterByTrackingNumber(trackingNumber)),
+            .map((trackingNumber) => ShipmentService.getDetailsByTrackingNumber(trackingNumber)),
     );
     return results.map((result) => result.status === "fulfilled" ? result.value.data.shipment : null);
 };

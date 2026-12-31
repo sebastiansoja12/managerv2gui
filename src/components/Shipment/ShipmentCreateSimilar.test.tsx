@@ -12,7 +12,7 @@ import ShipmentCreate from "./ShipmentCreate";
 import ShipmentDetails from "./ShipmentDetails";
 
 jest.mock("../../hooks/ShipmentService", () => ({__esModule: true, default: {
-    getControlCenterByTrackingNumber: jest.fn(), create: jest.fn(),
+    getDetailsByTrackingNumber: jest.fn(), create: jest.fn(),
 }}));
 jest.mock("../../hooks/DepartmentService", () => ({__esModule: true, default: {
     getAll: jest.fn(),
@@ -60,7 +60,7 @@ it("copies all reusable shipment fields into the new create request", async () =
         pickupPointId, deliveryPickupPointId,
         createdAt: "2026-09-30T09:00:00", plannedAt: null, deliveredAt: null, steps: [],
     };
-    (ShipmentService.getControlCenterByTrackingNumber as jest.Mock).mockResolvedValue({
+    (ShipmentService.getDetailsByTrackingNumber as jest.Mock).mockResolvedValue({
         data: {shipment, routeLog: null, returnPackage: null}, status: 200,
     });
     (ShipmentService.create as jest.Mock).mockReturnValue(new Promise(() => undefined));

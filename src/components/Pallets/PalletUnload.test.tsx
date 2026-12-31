@@ -11,7 +11,7 @@ jest.mock("../../hooks/PalletService", () => ({
     __esModule: true,
     default: {getByTrackingNumber: jest.fn(), unload: jest.fn()},
 }));
-jest.mock("../../hooks/ShipmentService", () => ({__esModule: true, default: {getControlCenterByTrackingNumber: jest.fn()}}));
+jest.mock("../../hooks/ShipmentService", () => ({__esModule: true, default: {getDetailsByTrackingNumber: jest.fn()}}));
 jest.mock("../ShipmentScanner/scanFeedbackSound", () => ({playScanFeedback: jest.fn()}));
 
 const palletService = PalletService as jest.Mocked<typeof PalletService>;
