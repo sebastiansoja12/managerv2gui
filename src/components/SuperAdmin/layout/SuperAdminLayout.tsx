@@ -12,6 +12,7 @@ import pl from "../../../i18n/translate";
 import PlatformOwnersPanel from "../accounts/PlatformOwnersPanel";
 import PlatformAuditPanel from "../audit/PlatformAuditPanel";
 import SystemPanel from "../system/SystemPanel";
+import {TenantHealthSection} from "../system/TenantHealthPanel";
 import {Tenant} from "../../Tenants/model/Tenant";
 import {logoutPlatformOwner} from "../auth/PlatformOwnerSession";
 import {clearAnnouncementDismissal} from "../../Announcements/announcementStorage";
@@ -25,10 +26,15 @@ type SuperAdminLayoutProps = {
     onCreate: () => void;
     tenants?: Tenant[];
     onTenantSaved?: (tenant: Tenant) => void;
+    onOpenTenant?: (tenantId: string, section?: TenantHealthSection) => void;
 };
 
-function SuperAdminLayout({children, error, onCreate, tenants, onTenantSaved}: SuperAdminLayoutProps) {
+function SuperAdminLayout({children, error, onCreate, tenants, onTenantSaved, onOpenTenant}: SuperAdminLayoutProps) {
     const [activeArea, setActiveArea] = React.useState<SuperAdminArea>("tenants");
+    const openTenant = (tenantId: string, section?: TenantHealthSection) => {
+        onOpenTenant?.(tenantId, section);
+        setActiveArea("tenants");
+    };
     const logout = async () => {
         clearAnnouncementDismissal();
         try {
@@ -90,7 +96,7 @@ function SuperAdminLayout({children, error, onCreate, tenants, onTenantSaved}: S
 
                 {activeArea === "tenants" ? children : (
                     <section className="super-admin-module-panel">
-                        {activeArea === "features" ? <SystemPanel onTenantSaved={onTenantSaved} tenants={tenants}/> : null}
+                        {activeArea === "features" ? <SystemPanel onOpenTenant={openTenant} onTenantSaved={onTenantSaved} tenants={tenants}/> : null}
                         {activeArea === "access" ? <PlatformOwnersPanel/> : null}
                         {activeArea === "audit" ? <PlatformAuditPanel/> : null}
                         {activeArea === "announcements" ? <AnnouncementsPanel tenants={tenants}/> : null}

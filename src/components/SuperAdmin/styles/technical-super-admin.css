@@ -2075,6 +2075,57 @@ button.super-admin-table-row:hover {
     }
 }
 
+/* Tenant health overview */
+.super-admin-tenant-health {
+    min-width: 0;
+}
+
+.super-admin-member-table .super-admin-tenant-health-row {
+    grid-template-columns: minmax(110px, 0.5fr) minmax(170px, 1fr) minmax(240px, 2fr) 90px;
+}
+
+.super-admin-tenant-health-critical {
+    color: color-mix(in srgb, var(--danger) 75%, var(--foreground));
+}
+
+.super-admin-tenant-health-warning {
+    color: color-mix(in srgb, var(--warning) 75%, var(--foreground));
+}
+
+.super-admin-tenant-health-unknown {
+    color: var(--muted-foreground);
+}
+
+.super-admin-tenant-health-ok {
+    color: color-mix(in srgb, var(--success) 75%, var(--foreground));
+}
+
+.super-admin-tenant-health-issues {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+}
+
+.super-admin-tenant-health-issues small {
+    color: var(--muted-foreground);
+}
+
+.super-admin-tenant-health-link {
+    background: none;
+    border: 0;
+    color: var(--primary);
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+    text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+    .super-admin-member-table .super-admin-tenant-health-row {
+        min-width: 640px;
+    }
+}
+
 /* Operations and communication: announcements, onboarding, devices, GDPR */
 .super-admin-announcement-list {
     display: grid;
