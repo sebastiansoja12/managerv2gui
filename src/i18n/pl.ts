@@ -4960,8 +4960,6 @@ export const pl = {
             detailsSubtitle: "Wybierz przesyłkę z listy, aby otworzyć jej szczegóły i operacje.",
             createTitle: "Utwórz przesyłkę",
             createSubtitle: "Formularz tworzenia nowej przesyłki",
-            editTitle: "Edycja przesyłki",
-            editTitleWithShipment: "Przesyłka {value}",
             editLoadingSubtitle: "Ładowanie danych przesyłki",
         },
         actions: {
@@ -4982,7 +4980,6 @@ export const pl = {
             operations: "Operacje",
             createSimilar: "Utwórz podobną",
             cancelShipment: "Anuluj przesyłkę w przygotowaniu",
-            changeStatus: "Zmień status",
             assignCourier: "Przypisz kuriera",
             changeDepartment: "Zmień oddział",
             reroute: "Przekieruj przesyłkę",
@@ -5214,7 +5211,6 @@ export const pl = {
                 sender: "Nadawca",
                 receiver: "Odbiorca",
                 shipmentData: "Dane przesyłki",
-                status: "Status",
             },
             actions: {
                 editSender: "Edytuj nadawcę",
@@ -5223,7 +5219,6 @@ export const pl = {
                 saveRecipient: "Zapisz odbiorcę",
             },
             fields: {
-                shipmentStatus: "Status przesyłki",
                 shipmentType: "Typ przesyłki",
                 firstName: "Imię",
                 lastName: "Nazwisko",
@@ -5303,8 +5298,6 @@ export const pl = {
             pickupPoint: "Punkt nadania",
             deliveryPickupPoint: "Punkt odbioru",
             destination: "Oddział doręczający",
-            price: "Cena",
-            priority: "Priorytet",
             status: "Status",
             createdAt: "Data utworzenia",
             updatedAt: "Data modyfikacji",
@@ -5395,9 +5388,6 @@ export const pl = {
         qrLabel: {
             previewTitle: "Podgląd etykiety przesyłki",
         },
-        statusDialog: {
-            title: "Zmiana statusu przesyłki",
-        },
         messages: {
             operationFailed: "Operacja nie powiodła się",
             createError: "Nie udało się utworzyć przesyłki",
@@ -5408,14 +5398,10 @@ export const pl = {
             invalidTrackingNumber: "Niepoprawny numer trackingowy przesyłki",
             loadError: "Nie udało się pobrać przesyłki",
             loadViewError: "Nie udało się załadować przesyłki.",
-            saveSuccess: "Przesyłka została zapisana",
-            saveError: "Nie udało się zapisać przesyłki",
             senderSaveSuccess: "Dane nadawcy zostały zapisane",
             senderSaveError: "Nie udało się zapisać danych nadawcy",
             recipientSaveSuccess: "Dane odbiorcy zostały zapisane",
             recipientSaveError: "Nie udało się zapisać danych odbiorcy",
-            statusSaveSuccess: "Status przesyłki został zapisany",
-            statusSaveError: "Nie udało się zapisać statusu przesyłki",
             copyTrackingSuccess: "Numer trackingowy został skopiowany",
             copyTrackingError: "Nie udało się skopiować numeru trackingowego",
             documentDownloadSuccess: "Rozpoczęto pobieranie dokumentu",

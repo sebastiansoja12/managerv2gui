@@ -172,26 +172,6 @@ export interface ShipmentCreateInitialState {
     deliveryPickupPointCode?: string | null;
 }
 
-export interface ShipmentUpdateRequestApi {
-    shipmentId: ShipmentIdDto;
-    sender: PersonApi;
-    recipient: PersonApi;
-    dimensions: DimensionsApi;
-    weight: WeightApi;
-    contentDescription?: string;
-    declaredValue?: MoneyApi;
-    customerReference?: string;
-    price: MoneyApi;
-    shipmentPriority: ShipmentPriorityDto;
-    shipmentStatus: ShipmentStatusDto;
-    shipmentConfiguration: ShipmentConfigurationApi;
-}
-
-export interface ShipmentStatusRequestApi {
-    shipmentId: ShipmentIdDto;
-    shipmentStatus: ShipmentStatusDto;
-}
-
 export interface PickupPointIdDto {
     value: string;
 }
@@ -230,13 +210,6 @@ export interface ShipmentReturnRequestApi {
     returnStatus: string;
 }
 
-export interface ShipmentDeliveryRequestApiDto {
-    shipmentId: ShipmentIdDto;
-    deliveryMethod: string;
-    supplierCode: SupplierCodeDto;
-    deliveryStatus: string;
-}
-
 export interface ShipmentResponseInformation {
     status: "OK";
 }
@@ -268,10 +241,6 @@ export const shipmentStatuses: ShipmentStatusDto[] = ["PLANNED", "CREATED", "PRE
 export const pickupMethods: PickupMethodDto[] = ["DEPARTMENT", "COURIER", "PICKUP_POINT", "LOCKER"];
 
 export const deliveryMethods: DeliveryMethodDto[] = ["COURIER", "PICKUP_POINT", "LOCKER"];
-
-export const shipmentChangeStatuses: ShipmentStatusDto[] = shipmentStatuses.filter(
-    (status) => status !== "PLANNED" && status !== "CANCELED",
-);
 
 export const shipmentTypes: ShipmentTypeDto[] = ["PARENT", "CHILD"];
 

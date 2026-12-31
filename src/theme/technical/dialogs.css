@@ -165,7 +165,6 @@
     [data-ui="input-label"],
     [data-ui="form-control-label-text"],
     .shipment-person-dialog-field > span,
-    .shipment-status-dialog-field > span,
     .geocoding-dialog-field > span
 ) {
     color: var(--muted-foreground) !important;
@@ -182,8 +181,7 @@
     .couriers-create-dialog-icon,
     .courier-edit-dialog-icon,
     .courier-configuration-dialog-icon,
-    .shipment-person-dialog-icon,
-    .shipment-status-dialog-icon
+    .shipment-person-dialog-icon
 ) {
     background: transparent !important;
     border: 1px solid var(--technical-accent-line) !important;

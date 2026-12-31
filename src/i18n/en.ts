@@ -4959,8 +4959,6 @@ export const en: typeof pl = {
             detailsSubtitle: "Select a shipment from the list to open its details and operations.",
             createTitle: "Create shipment",
             createSubtitle: "New shipment creation form",
-            editTitle: "Edit shipment",
-            editTitleWithShipment: "Shipment {value}",
             editLoadingSubtitle: "Loading shipment data",
         },
         actions: {
@@ -4981,7 +4979,6 @@ export const en: typeof pl = {
             operations: "Operations",
             createSimilar: "Create similar",
             cancelShipment: "Cancel prepared shipment",
-            changeStatus: "Change status",
             assignCourier: "Assign courier",
             changeDepartment: "Change department",
             reroute: "Reroute shipment",
@@ -5213,7 +5210,6 @@ export const en: typeof pl = {
                 sender: "Sender",
                 receiver: "Receiver",
                 shipmentData: "Shipment data",
-                status: "Status",
             },
             actions: {
                 editSender: "Edit sender",
@@ -5222,7 +5218,6 @@ export const en: typeof pl = {
                 saveRecipient: "Save recipient",
             },
             fields: {
-                shipmentStatus: "Shipment status",
                 shipmentType: "Shipment type",
                 firstName: "First name",
                 lastName: "Last name",
@@ -5302,8 +5297,6 @@ export const en: typeof pl = {
             pickupPoint: "Sending pickup point",
             deliveryPickupPoint: "Delivery pickup point",
             destination: "Delivery department",
-            price: "Price",
-            priority: "Priority",
             status: "Status",
             createdAt: "Created at",
             updatedAt: "Modified at",
@@ -5394,9 +5387,6 @@ export const en: typeof pl = {
         qrLabel: {
             previewTitle: "Shipment label preview",
         },
-        statusDialog: {
-            title: "Change shipment status",
-        },
         messages: {
             operationFailed: "Operation failed",
             createError: "Could not create shipment",
@@ -5407,14 +5397,10 @@ export const en: typeof pl = {
             invalidTrackingNumber: "Invalid shipment tracking number",
             loadError: "Could not load shipment",
             loadViewError: "Could not load shipment.",
-            saveSuccess: "Shipment has been saved",
-            saveError: "Could not save shipment",
             senderSaveSuccess: "Sender data has been saved",
             senderSaveError: "Could not save sender data",
             recipientSaveSuccess: "Recipient data has been saved",
             recipientSaveError: "Could not save recipient data",
-            statusSaveSuccess: "Shipment status has been saved",
-            statusSaveError: "Could not save shipment status",
             copyTrackingSuccess: "Tracking number has been copied",
             copyTrackingError: "Could not copy tracking number",
             documentDownloadSuccess: "Document download has started",

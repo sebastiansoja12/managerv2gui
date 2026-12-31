@@ -177,7 +177,7 @@ function PalletDetailsView({onOpenTab}: PalletDetailsViewProps) {
         let active = true;
         const trackingNumbers = palletTrackingNumbers(pallet);
         setItemsLoading(true);
-        Promise.allSettled(trackingNumbers.map((trackingNumber) => ShipmentService.getControlCenterByTrackingNumber(trackingNumber)))
+        Promise.allSettled(trackingNumbers.map((trackingNumber) => ShipmentService.getDetailsByTrackingNumber(trackingNumber)))
             .then((results) => {
                 if (!active) {
                     return;

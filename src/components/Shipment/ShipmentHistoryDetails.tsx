@@ -80,7 +80,7 @@ const ShipmentHistoryDetails: React.FC = () => {
         setError(null);
         setMapError(null);
         try {
-            const response = await ShipmentService.getControlCenterByTrackingNumber(decodedTrackingNumber);
+            const response = await ShipmentService.getDetailsByTrackingNumber(decodedTrackingNumber);
             setShipment(response.data.shipment);
             setRouteLog(response.data.routeLog);
 

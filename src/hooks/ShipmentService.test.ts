@@ -33,4 +33,15 @@ describe("ShipmentService", () => {
             },
         });
     });
+
+    it("loads shipment details by tracking number", async () => {
+        mockManagerRequest.mockResolvedValue({data: {}, status: 200});
+
+        await ShipmentService.getDetailsByTrackingNumber("MGR-1");
+
+        expect(mockManagerRequest).toHaveBeenCalledWith(expect.objectContaining({
+            method: "GET",
+            url: "/shipments/tracking-numbers/MGR-1/details",
+        }));
+    });
 });

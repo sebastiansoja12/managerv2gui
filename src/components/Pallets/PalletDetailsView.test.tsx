@@ -18,7 +18,7 @@ jest.mock("../../hooks/PalletService", () => ({
     savePalletDocument: jest.fn(),
     default: {getByTrackingNumber: jest.fn(), addShipments: jest.fn(), removeShipment: jest.fn(), setMaxWeight: jest.fn(), getHistory: jest.fn(), assignCarrier: jest.fn(), changeStatus: jest.fn(), getDocument: jest.fn(), update: jest.fn(), changeDepartments: jest.fn(), scan: jest.fn(), cancel: jest.fn(), revertLoading: jest.fn(), unload: jest.fn()},
 }));
-jest.mock("../../hooks/ShipmentService", () => ({__esModule: true, default: {getControlCenterByTrackingNumber: jest.fn(), getByTrackingNumber: jest.fn(), search: jest.fn()}}));
+jest.mock("../../hooks/ShipmentService", () => ({__esModule: true, default: {getDetailsByTrackingNumber: jest.fn(), getByTrackingNumber: jest.fn(), search: jest.fn()}}));
 jest.mock("../../hooks/DeliveryService", () => ({__esModule: true, default: {getByPalletId: jest.fn()}}));
 jest.mock("../../hooks/CarrierService", () => ({__esModule: true, default: {findAll: jest.fn(), create: jest.fn(), addDriver: jest.fn(), addVehicle: jest.fn()}}));
 jest.mock("../../hooks/DepartmentService", () => ({__esModule: true, default: {getAll: jest.fn()}}));
@@ -73,7 +73,7 @@ describe("PalletDetailsView", () => {
             {eventType: "CREATED", palletStatus: "CREATED", occurredAt: "2026-10-17T10:00:00Z", userId: 3, username: "warehouse.user", departmentId: 10, details: null},
             {eventType: "SHIPMENTS_ADDED", palletStatus: "READY", occurredAt: "2026-10-17T10:05:00Z", userId: 3, username: "warehouse.user", departmentId: 10, details: "9007199254740993"},
         ]} as never);
-        shipmentService.getControlCenterByTrackingNumber.mockResolvedValue({status: 200, data: {
+        shipmentService.getDetailsByTrackingNumber.mockResolvedValue({status: 200, data: {
             shipment: {
                 shipmentId: {value: "9007199254740993"},
                 trackingNumber: {value: "FTM-1"},
@@ -99,7 +99,7 @@ describe("PalletDetailsView", () => {
         expect(screen.getByText(pl.pallets.history.events.CREATED)).toBeInTheDocument();
         expect(screen.getAllByText("warehouse.user")).toHaveLength(2);
         expect(palletService.getHistory).toHaveBeenCalledWith("pallet-1");
-        expect(shipmentService.getControlCenterByTrackingNumber).toHaveBeenCalledWith("FTM-1");
+        expect(shipmentService.getDetailsByTrackingNumber).toHaveBeenCalledWith("FTM-1");
     });
 
     it("adds a shipment by tracking number", async () => {
