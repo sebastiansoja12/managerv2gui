@@ -24,7 +24,6 @@
 .super-admin-directory-list,
 .super-admin-editor-section,
 .super-admin-feature,
-.super-admin-access-card,
 .super-admin-configuration-workspace {
     background: var(--surface) !important;
     border-color: var(--border) !important;

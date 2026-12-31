@@ -29,6 +29,7 @@
 - Renamed the Operator Control module to Internal Panel.
 
 ### Fixed
+- Internal panel layout: fields, buttons and tenant menu items no longer overlap at any window width, and all forms share one look.
 - The returns list no longer re-renders in a loop when the signed-in user object changes.
 - The floating department list is no longer clipped in the courier form.
 - The delivery signature preview stays inside its row.

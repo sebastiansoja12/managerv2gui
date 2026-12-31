@@ -1,0 +1,303 @@
+/* Internal panel forms: one look for every field, in panels and in dialogs.
+   Columns follow the width of the form, not of the window, so fields never overlap. */
+.super-admin-form-grid,
+.super-admin-read-model-form,
+.super-admin-subscription-form {
+    --form-gap: 14px;
+    display: grid;
+    gap: 16px var(--form-gap);
+}
+
+/* At most two (or three) equal columns; fewer when a column would get too narrow. */
+.super-admin-form-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(190px, (100% - var(--form-gap)) / 2)), 1fr));
+}
+
+.super-admin-form-grid.super-admin-form-grid-3 {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(130px, (100% - 2 * var(--form-gap)) / 3)), 1fr));
+}
+
+.super-admin-form-grid .super-admin-form-grid-wide {
+    grid-column: 1 / -1;
+}
+
+.super-admin-read-model-form,
+.super-admin-subscription-form {
+    align-items: end;
+    background: color-mix(in srgb, var(--foreground) 2%, var(--surface));
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+    padding: 16px;
+}
+
+.super-admin-read-model-form > button,
+.super-admin-subscription-form > button {
+    justify-self: start;
+    min-height: 40px !important;
+    white-space: nowrap;
+}
+
+/* Label above its field; a label that wraps keeps the fields of a row aligned. */
+.super-admin-form-grid label,
+.super-admin-read-model-form label,
+.super-admin-subscription-form label,
+.super-admin-privacy-confirmation {
+    display: grid;
+    gap: 7px;
+    grid-template-rows: 1fr auto;
+    min-width: 0;
+}
+
+.super-admin-form-grid label > span:first-child,
+.super-admin-form-grid [data-ui="input-label"],
+.super-admin-read-model-form label > span:first-child,
+.super-admin-subscription-form label > span:first-child,
+.super-admin-privacy-confirmation > span:first-child {
+    align-self: end;
+    color: var(--muted-foreground) !important;
+    font-family: var(--font-ui);
+    font-size: 0.75rem !important;
+    font-weight: 550 !important;
+    letter-spacing: 0;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.super-admin-form-grid label:focus-within > span:first-child,
+.super-admin-read-model-form label:focus-within > span:first-child,
+.super-admin-subscription-form label:focus-within > span:first-child {
+    color: var(--foreground) !important;
+}
+
+.super-admin-form-grid [data-ui="input-label"] {
+    display: block;
+    margin-bottom: 7px;
+}
+
+.super-admin-form-grid :is(input, textarea),
+.super-admin-read-model-form input,
+.super-admin-subscription-form input,
+.super-admin-privacy-confirmation input {
+    background-color: var(--input) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-control) !important;
+    box-shadow: none !important;
+    box-sizing: border-box;
+    color: var(--foreground) !important;
+    font-family: var(--font-ui);
+    font-size: 0.84rem !important;
+    height: 40px;
+    min-height: 40px !important;
+    min-width: 0;
+    outline: none;
+    padding: 0 12px;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+    width: 100%;
+}
+
+.super-admin-form-grid textarea {
+    height: auto;
+    line-height: 1.5;
+    min-height: 92px !important;
+    padding: 10px 12px;
+    resize: vertical;
+}
+
+.super-admin-form-grid .technical-select,
+.super-admin-read-model-form .technical-select,
+.super-admin-subscription-form .technical-select {
+    border-radius: var(--radius-control) !important;
+    min-height: 40px !important;
+    min-width: 0;
+    width: 100%;
+}
+
+.super-admin-form-grid .technical-select-trigger,
+.super-admin-read-model-form .technical-select-trigger,
+.super-admin-subscription-form .technical-select-trigger {
+    font-size: 0.84rem;
+    font-weight: 450;
+    min-height: 38px;
+}
+
+.super-admin-form-grid :is(input, textarea):hover:not(:disabled, :focus),
+.super-admin-read-model-form input:hover:not(:disabled, :focus),
+.super-admin-subscription-form input:hover:not(:disabled, :focus),
+.super-admin-privacy-confirmation input:hover:not(:disabled, :focus) {
+    border-color: var(--border-strong) !important;
+}
+
+.super-admin-form-grid :is(input, textarea):focus,
+.super-admin-read-model-form input:focus,
+.super-admin-subscription-form input:focus,
+.super-admin-privacy-confirmation input:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 16%, transparent) !important;
+}
+
+.super-admin-form-grid :is(input, textarea):disabled,
+.super-admin-privacy-confirmation input:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.super-admin-form-grid input[type="number"] {
+    appearance: textfield;
+    font-variant-numeric: tabular-nums;
+}
+
+.super-admin-form-grid input[type="number"]::-webkit-inner-spin-button,
+.super-admin-form-grid input[type="number"]::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+}
+
+.super-admin-privacy-confirmation {
+    max-width: 420px;
+}
+
+/* A group of fields: a card with its title inside instead of on the border line. */
+.super-admin-data-section {
+    background: color-mix(in srgb, var(--foreground) 2%, var(--surface));
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    margin: 0;
+    min-width: 0;
+    padding: 16px;
+}
+
+.super-admin-data-section > legend {
+    color: var(--foreground);
+    float: left;
+    font-family: var(--font-ui);
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: 14px;
+    padding: 0;
+    width: 100%;
+}
+
+.super-admin-data-section > legend + * {
+    clear: both;
+}
+
+.super-admin-limits-grid {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+}
+
+.super-admin-form-hint {
+    color: var(--muted-foreground);
+    font-size: 0.76rem;
+    line-height: 1.45;
+    margin: 0;
+}
+
+.super-admin-form-hint.super-admin-form-hint-error {
+    color: color-mix(in srgb, var(--danger) 80%, var(--foreground));
+}
+
+.super-admin-data-section > legend + .super-admin-form-hint {
+    margin: -8px 0 12px;
+}
+
+/* Forms in dialogs: only the fields scroll, the action buttons stay in view. */
+.super-admin-dialog > form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.super-admin-form-grid + .super-admin-form-hint {
+    margin-top: 8px;
+}
+
+.super-admin-form-hint + .super-admin-data-section,
+.super-admin-data-section + .super-admin-data-section:not(.super-admin-limits-grid > *, .super-admin-configuration-workspace > *) {
+    margin-top: 16px;
+}
+
+.super-admin-dialog [data-ui="alert"] + .super-admin-form-grid {
+    margin-top: 18px;
+}
+
+/* Multiple choice: every option is a full-size target that shows its state. */
+.super-admin-check-grid {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+    max-height: 232px;
+    overflow: auto;
+}
+
+.super-admin-check {
+    align-items: center;
+    background: var(--input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    color: var(--foreground);
+    cursor: pointer;
+    display: flex;
+    font-size: 0.8rem;
+    gap: 10px;
+    min-height: 38px;
+    min-width: 0;
+    padding: 6px 12px;
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.super-admin-check > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.super-admin-check:hover {
+    border-color: var(--border-strong);
+}
+
+.super-admin-check:has(input:checked) {
+    background: color-mix(in srgb, var(--primary) 10%, var(--input));
+    border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+}
+
+.super-admin-check:has(input:focus-visible) {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 16%, transparent);
+}
+
+.super-admin-check input {
+    accent-color: var(--primary);
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.super-admin-check small {
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+}
+
+/* Shipment settings share the row with the tenant list, so one column keeps them readable. */
+.super-admin-tenant-settings .shipment-configuration-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.super-admin-tenant-settings .shipment-setting-row {
+    border-right: 0 !important;
+}
+
+.super-admin-tenant-settings .shipment-setting-row:not(:last-child) {
+    border-bottom: 1px solid var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .super-admin-form-grid :is(input, textarea),
+    .super-admin-read-model-form input,
+    .super-admin-subscription-form input,
+    .super-admin-privacy-confirmation input,
+    .super-admin-check {
+        transition: none;
+    }
+}

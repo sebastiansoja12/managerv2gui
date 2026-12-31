@@ -97,6 +97,7 @@
 .super-admin-topbar {
     align-items: flex-end !important;
     border-bottom: 1px solid var(--border) !important;
+    flex-shrink: 0;
     margin-bottom: 18px !important;
     min-height: 62px;
     padding-bottom: 16px !important;
@@ -391,8 +392,7 @@ button.super-admin-table-row:hover {
 .super-admin-chip-group small,
 .super-admin-directory-tag,
 .super-admin-status,
-.super-admin-directory-status,
-.super-admin-access-card > span {
+.super-admin-directory-status {
     background: transparent !important;
     border: 1px solid var(--border) !important;
     border-radius: 3px !important;
@@ -591,8 +591,7 @@ button.super-admin-table-row:hover {
     color: var(--primary) !important;
 }
 
-.super-admin-editor > .super-admin-section-title,
-.super-admin-editor > .super-admin-form-grid {
+.super-admin-editor > .super-admin-section-title {
     margin-left: 14px;
     margin-right: 14px;
 }
@@ -616,15 +615,6 @@ button.super-admin-table-row:hover {
     margin-bottom: 10px !important;
 }
 
-.super-admin-form-grid {
-    gap: 11px 12px !important;
-}
-
-.super-admin-form-grid label {
-    gap: 6px !important;
-}
-
-.super-admin-form-grid label > span,
 .super-admin-announcement-panel label > span,
 .super-admin-login-card > label > span {
     color: var(--muted-foreground) !important;
@@ -635,8 +625,6 @@ button.super-admin-table-row:hover {
     text-transform: none;
 }
 
-.super-admin-form-grid input,
-.super-admin-form-grid select,
 .super-admin-announcement-panel textarea,
 .super-admin-login-card > label input {
     background-color: var(--input) !important;
@@ -649,8 +637,6 @@ button.super-admin-table-row:hover {
     min-height: 38px !important;
 }
 
-.super-admin-form-grid input:focus,
-.super-admin-form-grid select:focus,
 .super-admin-announcement-panel textarea:focus,
 .super-admin-login-card > label input:focus {
     border-color: var(--primary) !important;
@@ -869,71 +855,6 @@ button.super-admin-table-row:hover {
     margin-top: 7px !important;
 }
 
-.super-admin-module-grid,
-.super-admin-access-grid {
-    gap: 0 !important;
-    padding: 16px 20px 20px;
-}
-
-.super-admin-module-card,
-.super-admin-access-card {
-    background: transparent !important;
-    border: 1px solid var(--border) !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    min-height: 138px !important;
-    padding: 14px !important;
-}
-
-.super-admin-module-grid > :first-child,
-.super-admin-access-grid > :first-child {
-    border-radius: 4px 0 0 4px !important;
-}
-
-.super-admin-module-grid > :last-child,
-.super-admin-access-grid > :last-child {
-    border-radius: 0 4px 4px 0 !important;
-}
-
-.super-admin-module-grid > :not(:first-child),
-.super-admin-access-grid > :not(:first-child) {
-    border-left: 0 !important;
-}
-
-.super-admin-module-card-icon {
-    background: transparent !important;
-    border: 1px solid var(--technical-accent-line);
-    border-radius: 4px !important;
-    color: var(--primary) !important;
-    height: 30px !important;
-    width: 30px !important;
-}
-
-.super-admin-module-card strong,
-.super-admin-access-card strong {
-    color: var(--foreground) !important;
-    font-size: 0.8rem;
-    font-weight: 650;
-}
-
-.super-admin-module-card p,
-.super-admin-access-card p {
-    color: var(--muted-foreground) !important;
-    font-size: 0.73rem !important;
-}
-
-.super-admin-module-state {
-    color: var(--success) !important;
-    font-family: var(--font-ui);
-    font-size: 0.56rem !important;
-    letter-spacing: 0;
-    text-transform: none;
-}
-
-.super-admin-access-card > svg {
-    color: var(--primary) !important;
-}
-
 .super-admin-announcement-panel {
     max-width: none !important;
 }
@@ -1120,29 +1041,6 @@ button.super-admin-table-row:hover {
     .super-admin-metric-card:nth-child(-n + 2) {
         border-bottom: 1px solid var(--border) !important;
     }
-
-    .super-admin-module-grid,
-    .super-admin-access-grid {
-        grid-template-columns: 1fr !important;
-    }
-
-    .super-admin-module-grid > *,
-    .super-admin-access-grid > * {
-        border-left: 1px solid var(--border) !important;
-        border-top: 0 !important;
-        border-radius: 0 !important;
-    }
-
-    .super-admin-module-grid > :first-child,
-    .super-admin-access-grid > :first-child {
-        border-radius: 4px 4px 0 0 !important;
-        border-top: 1px solid var(--border) !important;
-    }
-
-    .super-admin-module-grid > :last-child,
-    .super-admin-access-grid > :last-child {
-        border-radius: 0 0 4px 4px !important;
-    }
 }
 
 @media (max-width: 620px) {
@@ -1223,7 +1121,6 @@ button.super-admin-table-row:hover {
         border-bottom: 0 !important;
     }
 
-    .super-admin-form-grid,
     .super-admin-feature-grid {
         grid-template-columns: 1fr !important;
     }
@@ -1237,9 +1134,7 @@ button.super-admin-table-row:hover {
     }
 
     .super-admin-announcement-panel > label,
-    .super-admin-announcement-footer,
-    .super-admin-module-grid,
-    .super-admin-access-grid {
+    .super-admin-announcement-footer {
         padding-left: 14px !important;
         padding-right: 14px !important;
     }
@@ -1613,39 +1508,6 @@ button.super-admin-table-row:hover {
     gap: 14px;
 }
 
-.super-admin-data-section {
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    margin: 0;
-    min-width: 0;
-    padding: 14px 16px 16px;
-}
-
-.super-admin-data-section legend {
-    color: var(--muted-foreground);
-    font-family: var(--font-ui);
-    font-size: 0.68rem;
-    letter-spacing: 0;
-    padding: 0 6px;
-    text-transform: none;
-}
-
-.super-admin-form-grid.super-admin-form-grid-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.super-admin-limits-grid {
-    display: grid;
-    gap: 14px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.super-admin-form-hint {
-    color: var(--muted-foreground);
-    font-size: 0.74rem;
-    margin: -4px 0 0;
-}
-
 .super-admin-access-grid,
 .super-admin-status-grid {
     display: grid;
@@ -1705,38 +1567,6 @@ button.super-admin-table-row:hover {
     align-items: center;
     display: inline-flex;
     gap: 6px;
-}
-
-.super-admin-read-model-form,
-.super-admin-subscription-form {
-    align-items: end;
-    display: grid;
-    gap: 12px;
-    grid-template-columns: minmax(160px, 1fr) minmax(140px, 0.8fr) minmax(140px, 0.8fr) auto;
-}
-
-.super-admin-read-model-form label,
-.super-admin-subscription-form label {
-    display: grid;
-    gap: 6px;
-}
-
-.super-admin-read-model-form label > span,
-.super-admin-subscription-form label > span {
-    color: var(--muted-foreground);
-    font-size: 0.72rem;
-    font-weight: 600;
-}
-
-.super-admin-read-model-form input,
-.super-admin-subscription-form input {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    color: var(--foreground);
-    font: inherit;
-    min-height: 36px;
-    padding: 0 10px;
 }
 
 .super-admin-member-table .super-admin-read-model-row {
@@ -2058,12 +1888,6 @@ button.super-admin-table-row:hover {
 }
 
 @media (max-width: 900px) {
-    .super-admin-form-grid.super-admin-form-grid-3,
-    .super-admin-limits-grid,
-    .super-admin-read-model-form,
-    .super-admin-subscription-form {
-        grid-template-columns: minmax(0, 1fr);
-    }
 
     .super-admin-maintenance-card {
         grid-template-columns: minmax(0, 1fr);
@@ -2219,46 +2043,6 @@ button.super-admin-table-row:hover {
     color: var(--muted-foreground);
 }
 
-.super-admin-form-grid .super-admin-form-grid-wide {
-    grid-column: 1 / -1;
-}
-
-.super-admin-form-grid textarea {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    color: var(--foreground);
-    font: inherit;
-    padding: 8px 10px;
-    resize: vertical;
-}
-
-.super-admin-form-hint.super-admin-form-hint-error {
-    color: color-mix(in srgb, var(--danger) 80%, var(--foreground));
-}
-
-.super-admin-check-grid {
-    display: grid;
-    gap: 6px 12px;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    max-height: 220px;
-    overflow: auto;
-}
-
-.super-admin-check {
-    align-items: center;
-    color: var(--foreground);
-    cursor: pointer;
-    display: flex;
-    font-size: 0.8rem;
-    gap: 8px;
-}
-
-.super-admin-check small {
-    color: var(--muted-foreground);
-    font-family: var(--font-mono);
-}
-
 .super-admin-onboarding {
     background: var(--surface);
     border: 1px solid color-mix(in srgb, var(--warning) 40%, var(--border));
@@ -2387,28 +2171,6 @@ button.super-admin-table-row:hover {
     justify-self: start;
 }
 
-.super-admin-privacy-confirmation {
-    display: grid;
-    gap: 6px;
-}
-
-.super-admin-privacy-confirmation span {
-    color: var(--foreground);
-    font-size: 0.76rem;
-    font-weight: 600;
-}
-
-.super-admin-privacy-confirmation input {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    color: var(--foreground);
-    font: inherit;
-    max-width: 420px;
-    min-height: 36px;
-    padding: 0 10px;
-}
-
 .super-admin-privacy-last {
     color: var(--muted-foreground);
     font-family: var(--font-mono);
@@ -2468,6 +2230,7 @@ button.super-admin-table-row:hover {
 /* Tenants page: compact list, inline metrics and grouped section menu. */
 .super-admin-metrics-inline {
     display: flex;
+    flex-shrink: 0;
     flex-wrap: wrap;
     gap: 6px 22px;
     margin: 0 0 12px;
@@ -2584,7 +2347,7 @@ button.super-admin-table-row:hover {
 }
 
 .super-admin-tenant-workspace .super-admin-onboarding {
-    margin: 10px 14px 0;
+    margin: 12px 14px;
 }
 
 .super-admin-tenant-workspace .super-admin-onboarding.is-complete .super-admin-onboarding-head {
@@ -2669,6 +2432,10 @@ button.super-admin-table-row:hover {
         overflow-x: auto;
     }
 
+    .super-admin-app .super-admin-tenant-list {
+        min-height: 0 !important;
+    }
+
     .super-admin-tenant-item {
         flex: 0 0 200px;
     }
@@ -2687,6 +2454,7 @@ button.super-admin-table-row:hover {
     }
 
     .super-admin-section-nav-group {
+        flex: 0 0 auto;
         flex-direction: row;
     }
 
@@ -2695,7 +2463,10 @@ button.super-admin-table-row:hover {
     }
 
     .super-admin-section-nav button {
+        flex: 0 0 auto;
+        grid-template-columns: 18px auto auto;
         white-space: nowrap;
+        width: auto;
     }
 }
 
