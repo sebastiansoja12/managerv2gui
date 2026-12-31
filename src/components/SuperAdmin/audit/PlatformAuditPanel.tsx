@@ -54,8 +54,6 @@ function PlatformAuditPanel() {
         <section className="super-admin-module-section">
             <div className="super-admin-module-heading super-admin-module-heading-actions">
                 <div>
-                    <span className="super-admin-kicker">{pl.superAdmin.layout.kicker}</span>
-                    <h2>{pl.superAdmin.audit.title}</h2>
                     <p>{pl.superAdmin.audit.subtitle}</p>
                 </div>
                 <div className="super-admin-module-heading-buttons">

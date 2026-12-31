@@ -23,6 +23,15 @@ type SuperAdminArea = "tenants" | "tenantHealth" | "features" | "access" | "audi
 
 const NO_TENANTS: Tenant[] = [];
 
+const areaTitle = (area: SuperAdminArea) => ({
+    tenants: pl.superAdmin.layout.title,
+    tenantHealth: pl.superAdmin.tenantHealth.title,
+    features: pl.superAdmin.system.title,
+    access: pl.superAdmin.owners.title,
+    audit: pl.superAdmin.audit.title,
+    announcements: pl.superAdmin.announcements.title,
+})[area];
+
 type SuperAdminLayoutProps = {
     children: React.ReactNode;
     error?: string;
@@ -92,7 +101,7 @@ function SuperAdminLayout({children, error, onCreate, tenants, onTenantSaved, on
                 <header className="super-admin-topbar">
                     <div>
                         <span className="super-admin-kicker">{pl.superAdmin.layout.kicker}</span>
-                        <h1>{pl.superAdmin.layout.title}</h1>
+                        <h1>{areaTitle(activeArea)}</h1>
                     </div>
                     <div className="super-admin-topbar-actions">
                         {error ? <span className="super-admin-offline">{pl.superAdmin.layout.offline}</span> : null}

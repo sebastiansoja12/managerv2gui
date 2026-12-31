@@ -32,6 +32,15 @@ describe("SuperAdminLayout", () => {
         expect(screen.getByText("tenants area")).toBeInTheDocument();
     });
 
+    test("shows the title of the open area in the page header", () => {
+        render(<SuperAdminLayout onCreate={jest.fn()}><p>tenants area</p></SuperAdminLayout>);
+        expect(screen.getByRole("heading", {level: 1})).toHaveTextContent(pl.superAdmin.layout.title);
+
+        openTenantHealth();
+
+        expect(screen.getByRole("heading", {level: 1})).toHaveTextContent(pl.superAdmin.tenantHealth.title);
+    });
+
     test("switches from the health overview to the failed events tab", () => {
         render(<SuperAdminLayout onCreate={jest.fn()}><p>tenants area</p></SuperAdminLayout>);
 

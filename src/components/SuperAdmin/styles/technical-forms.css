@@ -301,3 +301,61 @@
         transition: none;
     }
 }
+
+.super-admin-tenant-settings > .global-configuration-section {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+}
+
+.super-admin-tenant-settings .shipment-configuration-group > header [data-ui="button"] {
+    font-size: 0.78rem;
+    gap: 7px;
+    padding: 0 12px;
+}
+
+.super-admin-tenant-settings .shipment-configuration-group > header [data-ui="button"] svg {
+    height: 16px;
+    width: 16px;
+}
+
+/* Switches: one look with the feature toggles, visible when they are off. */
+.super-admin-app [data-ui="switch"] > input + span {
+    background: var(--surface-secondary) !important;
+    border: 1px solid var(--border-strong);
+    box-sizing: border-box;
+}
+
+.super-admin-app [data-ui="switch"] > input + span::after {
+    background: var(--muted-foreground);
+    height: 16px;
+    left: 3px;
+    top: 3px;
+    width: 16px;
+}
+
+.super-admin-app [data-ui="switch"] > input:checked + span {
+    background: color-mix(in srgb, var(--success) 30%, var(--surface)) !important;
+    border-color: color-mix(in srgb, var(--success) 55%, var(--border));
+}
+
+.super-admin-app [data-ui="switch"] > input:checked + span::after {
+    background: var(--success);
+}
+
+.super-admin-tenant-payments-toggle {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.86rem;
+    padding: 14px 16px;
+}
+
+.super-admin-job-field > span {
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.super-admin-app .super-admin-system-variable-actions > button {
+    min-height: 40px !important;
+}
