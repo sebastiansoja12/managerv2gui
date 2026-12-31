@@ -31,6 +31,8 @@ import {
     TrackingNumberPrefixModeApi,
     TrackingNumberSourceApi,
 } from "./model/ShipmentConfiguration";
+import ComingSoonTag from "./ComingSoonTag";
+import {isNotEnforced, notEnforcedSettings} from "./model/notEnforcedSettings";
 
 type ShipmentConfigurationDraft = {
     validateAddressData: boolean;
@@ -221,6 +223,19 @@ const groupDraftFields = (group: ShipmentConfigurationGroup) => (
 const pickDraftFields = (configuration: ShipmentConfigurationDraft, fields: (keyof ShipmentConfigurationDraft)[]) => (
     Object.fromEntries(fields.map((field) => [field, configuration[field]])) as Partial<ShipmentConfigurationDraft>
 );
+
+const isComingSoon = (field: keyof ShipmentConfigurationDraft) => isNotEnforced(notEnforcedSettings.shipment, field);
+
+const isGroupComingSoon = (group: ShipmentConfigurationGroup) => groupDraftFields(group).every(isComingSoon);
+
+const comingSoonGroupFields = (Object.keys(groupSections) as ShipmentConfigurationGroup[])
+    .filter(isGroupComingSoon)
+    .flatMap(groupDraftFields);
+
+const settingRowProps = (disabled: boolean) => ({
+    "aria-disabled": disabled || undefined,
+    className: disabled ? "shipment-setting-row shipment-setting-row--disabled" : "shipment-setting-row",
+});
 
 type BooleanSettingKey = {
     [Key in keyof ShipmentConfigurationDraft]: ShipmentConfigurationDraft[Key] extends boolean ? Key : never;
@@ -880,15 +895,17 @@ export function ShipmentConfigurationPanel({
                 <h3>{shipmentConfiguration.categories[group]}</h3>
                 <p>{shipmentConfiguration.categoryDescriptions[group]}</p>
             </div>
-            <Button
-                aria-label={`${pl.common.saveChanges}: ${shipmentConfiguration.categories[group]}`}
-                disabled={loading || savingGroup !== null || !isGroupChanged(group)}
-                startIcon={<Save />}
-                variant="outlined"
-                onClick={() => saveGroup(group)}
-            >
-                {savingGroup === group ? shipmentConfiguration.messages.saving : pl.common.saveChanges}
-            </Button>
+            {isGroupComingSoon(group) ? <ComingSoonTag /> : (
+                <Button
+                    aria-label={`${pl.common.saveChanges}: ${shipmentConfiguration.categories[group]}`}
+                    disabled={loading || savingGroup !== null || !isGroupChanged(group)}
+                    startIcon={<Save />}
+                    variant="outlined"
+                    onClick={() => saveGroup(group)}
+                >
+                    {savingGroup === group ? shipmentConfiguration.messages.saving : pl.common.saveChanges}
+                </Button>
+            )}
         </header>
     );
 
@@ -917,9 +934,12 @@ export function ShipmentConfigurationPanel({
         setTrackingNumberDialogOpen(false);
     };
 
-    const renderSettingDescription = (label: string, hint: string) => (
+    const renderSettingDescription = (label: string, hint: string, field?: keyof ShipmentConfigurationDraft) => (
         <span className="shipment-setting-copy">
-            <strong>{label}</strong>
+            <strong>
+                {label}
+                {field && isComingSoon(field) && !comingSoonGroupFields.includes(field) ? <ComingSoonTag /> : undefined}
+            </strong>
             <small>{hint}</small>
         </span>
     );
@@ -929,13 +949,14 @@ export function ShipmentConfigurationPanel({
         label: string,
         hint: string,
     ) => (
-        <div className="shipment-setting-row" key={field}>
-            {renderSettingDescription(label, hint)}
+        <div {...settingRowProps(isComingSoon(field))} key={field}>
+            {renderSettingDescription(label, hint, field)}
             <FormControlLabel
                 control={(
                     <Switch
                         aria-label={label}
                         checked={configuration[field]}
+                        disabled={isComingSoon(field)}
                         onChange={(event) => updateConfiguration(field, event.target.checked)}
                     />
                 )}
@@ -958,16 +979,12 @@ export function ShipmentConfigurationPanel({
             unit?: string;
         },
     ) => (
-        <div
-            aria-disabled={options?.disabled || undefined}
-            className={options?.disabled ? "shipment-setting-row shipment-setting-row--disabled" : "shipment-setting-row"}
-            key={field}
-        >
-            {renderSettingDescription(label, hint)}
+        <div {...settingRowProps(isComingSoon(field) || Boolean(options?.disabled))} key={field}>
+            {renderSettingDescription(label, hint, field)}
             <div className="shipment-setting-input">
                 <TextField
                     aria-label={label}
-                    disabled={options?.disabled}
+                    disabled={isComingSoon(field) || options?.disabled}
                     fullWidth
                     inputProps={{min: options?.min, step: options?.step}}
                     size="small"
@@ -986,11 +1003,12 @@ export function ShipmentConfigurationPanel({
         hint: string,
         options: SettingOption[],
     ) => (
-        <div className="shipment-setting-row" key={field}>
-            {renderSettingDescription(label, hint)}
+        <div {...settingRowProps(isComingSoon(field))} key={field}>
+            {renderSettingDescription(label, hint, field)}
             <TextField
                 aria-label={label}
                 className="shipment-setting-select"
+                disabled={isComingSoon(field)}
                 fullWidth
                 select
                 size="small"

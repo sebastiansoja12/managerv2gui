@@ -2,6 +2,7 @@ import React from "react";
 import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import pl from "../../i18n/translate";
 import {defaultFleetConfiguration, FleetConfigurationApi} from "./model/TenantSettingsConfiguration";
+import {notEnforcedSettings} from "./model/notEnforcedSettings";
 import TenantSettingsPanel, {TenantSettingGroup} from "./TenantSettingsPanel";
 
 const loadFleetConfiguration = async () => (await TenantConfigurationService.getCurrentFleetConfiguration()).data;
@@ -44,6 +45,7 @@ function FleetConfigurationPanel() {
             groups={groups}
             labels={labels}
             load={loadFleetConfiguration}
+            notEnforced={notEnforcedSettings.fleet}
             save={saveFleetConfiguration}
         />
     );

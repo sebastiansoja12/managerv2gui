@@ -1,9 +1,13 @@
 import React from "react";
-import {fireEvent, render, screen, waitFor} from "@testing-library/react";
+import {render, screen} from "@testing-library/react";
 import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import pl from "../../i18n/translate";
-import {defaultPickupPointConfiguration} from "./model/TenantSettingsConfiguration";
-import PickupPointConfigurationPanel from "./PickupPointConfigurationPanel";
+import {
+    defaultPickupPointConfiguration,
+    flattenPickupPointConfiguration,
+    nestPickupPointConfiguration,
+} from "./model/TenantSettingsConfiguration";
+import PickupPointConfigurationPanel, {validatePickupPointConfiguration} from "./PickupPointConfigurationPanel";
 
 jest.mock("../../hooks/TenantConfigurationService", () => ({
     __esModule: true,
@@ -29,41 +33,23 @@ describe("PickupPointConfigurationPanel", () => {
         }));
     });
 
-    it("saves edited policies back in the nested API shape", async () => {
+    it("shows the section as not used by the system yet", async () => {
         render(<PickupPointConfigurationPanel />);
 
-        const codeLength = await screen.findByRole("spinbutton", {name: labels.fields.pickupCodeLength.label});
-        await waitFor(() => expect(codeLength).toHaveValue(6));
-        fireEvent.change(codeLength, {target: {value: "8"}});
-        fireEvent.click(screen.getByRole("checkbox", {name: labels.fields.sameDepartmentOnly.label}));
-        fireEvent.click(screen.getByRole("button", {name: pl.common.saveChanges}));
-
-        await waitFor(() => expect(serviceMock.updateCurrentPickupPointConfiguration).toHaveBeenCalledWith({
-            ...defaultPickupPointConfiguration,
-            collectionPolicy: {...defaultPickupPointConfiguration.collectionPolicy, pickupCodeLength: 8},
-            selectionPolicy: {...defaultPickupPointConfiguration.selectionPolicy, sameDepartmentOnly: true},
-        }));
+        expect(await screen.findByText(pl.globalConfiguration.comingSoon.sectionNote)).toBeInTheDocument();
+        expect(screen.getByRole("spinbutton", {name: labels.fields.pickupCodeLength.label})).toBeDisabled();
+        expect(screen.queryByRole("button", {name: pl.common.saveChanges})).not.toBeInTheDocument();
     });
 
-    it("disables Saturday hours when points are closed on Saturdays", async () => {
-        render(<PickupPointConfigurationPanel />);
-
-        const saturdayOpen = await screen.findByRole("checkbox", {name: labels.fields.saturdayOpen.label});
-        await waitFor(() => expect(saturdayOpen).toBeChecked());
-        fireEvent.click(saturdayOpen);
-
-        expect(screen.getByLabelText(labels.fields.saturdayOpeningTime.label)).toBeDisabled();
-        expect(screen.getByLabelText(labels.fields.saturdayClosingTime.label)).toBeDisabled();
+    it("keeps the nested API shape when flattened and nested again", () => {
+        expect(nestPickupPointConfiguration(flattenPickupPointConfiguration(defaultPickupPointConfiguration)))
+            .toEqual(defaultPickupPointConfiguration);
     });
 
-    it("blocks saving when weekday closing is before opening", async () => {
-        render(<PickupPointConfigurationPanel />);
-
-        const closing = await screen.findByLabelText(labels.fields.weekdayClosingTime.label);
-        await waitFor(() => expect(closing).toHaveValue("20:00"));
-        fireEvent.change(closing, {target: {value: "07:00"}});
-
-        expect(screen.getByText(labels.validation.weekdayHoursOrder)).toBeInTheDocument();
-        expect(screen.getByRole("button", {name: pl.common.saveChanges})).toBeDisabled();
+    it("rejects weekday closing before opening", () => {
+        expect(validatePickupPointConfiguration({
+            ...flattenPickupPointConfiguration(defaultPickupPointConfiguration),
+            weekdayClosingTime: "07:00",
+        })).toBe(labels.validation.weekdayHoursOrder);
     });
 });

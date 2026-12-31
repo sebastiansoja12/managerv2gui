@@ -18,6 +18,7 @@
 - Playwright E2E suite with login, protected route redirect and authenticated shell tests.
 
 ### Changed
+- Tenant settings the system does not use yet are locked and marked as coming soon in the global configuration and the internal panel (FFT-151).
 - Process types in the shipment history and process details are shown as translated labels instead of system codes.
 - Moved the theme choice from the user profile menu to the top right corner of the login page, with a colour preview of every theme.
 - Renamed operator to tenant for the company using the system in screens, texts, routes (`/super-admin/tenants`) and the API contract; operator now means only the person using a device.
@@ -29,6 +30,7 @@
 - Renamed the Operator Control module to Internal Panel.
 
 ### Fixed
+- Global configuration forms fit the screen on phones instead of being cut off on the right (FFT-151).
 - Internal panel layout: fields, buttons and tenant menu items no longer overlap at any window width, and all forms share one look.
 - Internal panel screens show their own title once, keep a margin around tables and forms, and show the tenant onboarding steps side by side.
 - The returns list no longer re-renders in a loop when the signed-in user object changes.

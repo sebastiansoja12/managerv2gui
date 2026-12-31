@@ -287,4 +287,24 @@ describe("ShipmentConfigurationPanel", () => {
         expect(await screen.findByText(pl.globalConfiguration.shipmentConfiguration.messages.saved))
             .toBeInTheDocument();
     });
+
+    it("locks the shipment settings the system does not use yet", async () => {
+        const {fields, categories} = pl.globalConfiguration.shipmentConfiguration;
+        render(<ShipmentConfigurationPanel />);
+        await waitForConfigurationLoad();
+
+        [fields.autoGenerateLabels, fields.autoAssignCourier, fields.notifySenderOnException,
+            fields.redirectToPickupPointAfterFailure, fields.allowCashOnDelivery, fields.allowReturns]
+            .forEach(({label}) => expect(screen.getByRole("checkbox", {name: label})).toBeDisabled());
+        expect(screen.getByLabelText(fields.cashOnDeliveryPaymentMethod.label)).toBeDisabled();
+        expect(screen.getByLabelText(fields.pickupCutoffTime.label)).toBeDisabled();
+        [fields.validateAddressData, fields.notifyRecipientOnCreated, fields.allowNeighbourDelivery]
+            .forEach(({label}) => expect(screen.getByRole("checkbox", {name: label})).toBeEnabled());
+
+        [categories.returns, categories.sla, categories.dataRetention].forEach((category) => (
+            expect(screen.queryByRole("button", {name: `${pl.common.saveChanges}: ${category}`}))
+                .not.toBeInTheDocument()
+        ));
+        expect(saveGroupButton(categories.payments)).toBeInTheDocument();
+    });
 });

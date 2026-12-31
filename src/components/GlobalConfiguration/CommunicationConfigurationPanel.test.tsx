@@ -1,5 +1,5 @@
 import React from "react";
-import {fireEvent, render, screen} from "@testing-library/react";
+import {render, screen} from "@testing-library/react";
 import TenantConfigurationService from "../../hooks/TenantConfigurationService";
 import pl from "../../i18n/translate";
 import CommunicationConfigurationPanel from "./CommunicationConfigurationPanel";
@@ -15,7 +15,6 @@ jest.mock("../../hooks/TenantConfigurationService", () => ({
 
 const serviceMock = jest.mocked(TenantConfigurationService);
 const labels = pl.globalConfiguration.communicationConfiguration;
-const validation = pl.globalConfiguration.tenantSettings.validation;
 
 describe("CommunicationConfigurationPanel", () => {
     beforeEach(() => {
@@ -26,15 +25,11 @@ describe("CommunicationConfigurationPanel", () => {
         });
     });
 
-    it("rejects an invalid reply-to address and accent color", async () => {
+    it("leaves only the customer language editable", async () => {
         render(<CommunicationConfigurationPanel />);
 
-        const replyTo = await screen.findByRole("textbox", {name: labels.fields.replyToEmail.label});
-        fireEvent.change(replyTo, {target: {value: "not-an-email"}});
-        fireEvent.change(screen.getByDisplayValue("#1E88E5"), {target: {value: "blue"}});
-
-        expect(screen.getByText(validation.email)).toBeInTheDocument();
-        expect(screen.getByText(validation.color)).toBeInTheDocument();
-        expect(screen.getByRole("button", {name: pl.common.saveChanges})).toBeDisabled();
+        expect(await screen.findByRole("textbox", {name: labels.fields.replyToEmail.label})).toBeDisabled();
+        expect(screen.getByRole("checkbox", {name: labels.fields.chatAttachmentsAllowed.label})).toBeDisabled();
+        expect(screen.getByLabelText(labels.fields.defaultCustomerLanguage.label)).toBeEnabled();
     });
 });

@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
-import {fireEvent, render, screen} from "@testing-library/react";
+import {fireEvent, render, screen, within} from "@testing-library/react";
 import React from "react";
+import pl from "../../../i18n/translate";
 import {createEmptyTenantDraft} from "../../Tenants/model/Tenant";
 import TenantEditor from "./TenantEditor";
 
@@ -44,5 +45,15 @@ describe("TenantEditor create wizard", () => {
         renderCreateEditor();
 
         expect(screen.getByRole("button", {name: /Dalej/})).toBeDisabled();
+    });
+
+    it("locks delivery times because the system does not use them yet", () => {
+        renderCreateEditor();
+        fireEvent.click(screen.getByRole("tab", {name: /Konfiguracja/}));
+
+        const deliveryTimes = screen.getByRole("group", {name: new RegExp(pl.superAdmin.editor.deliveryTitle)});
+        within(deliveryTimes).getAllByRole("spinbutton").forEach((input) => expect(input).toBeDisabled());
+        expect(within(deliveryTimes).getByText(pl.globalConfiguration.comingSoon.label)).toBeVisible();
+        expect(screen.getByLabelText(pl.superAdmin.editor.limits.maxWeight)).toBeEnabled();
     });
 });
