@@ -67,10 +67,8 @@ import {
     PickupMethodDto,
     ShipmentCreateInitialState,
     ShipmentDto,
-    shipmentChangeStatuses,
     ShipmentStatusDto,
 } from "./dto/ShipmentDto";
-import {DefaultShipmentStatusApi} from "../GlobalConfiguration/model/ShipmentConfiguration";
 import pl from "../../i18n/translate";
 import {valueObjectValue} from "../../utils/valueObject";
 import {shipmentEventDescription} from "./shipmentEventDescription";
@@ -109,22 +107,6 @@ type ShipmentWorkspaceTab = "history" | "notes" | "documents" | "related" | "aud
 type RouteDetail = RouteLogRecord["routeLogRecordDetails"]["routeLogRecordDetailSet"][number];
 
 const draftShipmentStatuses: ShipmentStatusDto[] = ["PLANNED", "CREATED", "PREPARED"];
-const configurableInitialShipmentStatuses: ShipmentStatusDto[] = ["CREATED", "PREPARED"];
-
-export const getConfiguredDraftShipmentStatus = (
-    defaultStatus?: DefaultShipmentStatusApi | null,
-): ShipmentStatusDto => (
-    configurableInitialShipmentStatuses.includes(defaultStatus as ShipmentStatusDto)
-        ? defaultStatus as ShipmentStatusDto
-        : "CREATED"
-);
-
-export const getConfiguredShipmentStatuses = (
-    configuredDraftStatus: ShipmentStatusDto,
-): ShipmentStatusDto[] => [
-    configuredDraftStatus,
-    ...shipmentChangeStatuses.filter((shipmentStatus) => !draftShipmentStatuses.includes(shipmentStatus)),
-];
 
 const emptyPerson: PersonApi = {
     firstName: "",
@@ -296,8 +278,6 @@ const ShipmentDetails: React.FC = () => {
     const [activeWorkspaceTab, setActiveWorkspaceTab] = useState<ShipmentWorkspaceTab>("history");
     const [departments, setDepartments] = useState<Department[]>([]);
     const [routeLog, setRouteLog] = useState<RouteLogRecord | null>(null);
-    const [status, setStatus] = useState<ShipmentStatusDto>("CREATED");
-    const [configuredDraftStatus, setConfiguredDraftStatus] = useState<ShipmentStatusDto>("CREATED");
     const [cancellationWindowMinutes, setCancellationWindowMinutes] = useState<number>(30);
     const [currentTime, setCurrentTime] = useState<number>(() => Date.now());
     const [sender, setSender] = useState<PersonApi>({...emptyPerson});
@@ -305,11 +285,9 @@ const ShipmentDetails: React.FC = () => {
     const [loadingShipment, setLoadingShipment] = useState<boolean>(true);
     const [loadingRouteLog, setLoadingRouteLog] = useState<boolean>(false);
     const [cancelingShipment, setCancelingShipment] = useState<boolean>(false);
-    const [savingStatus, setSavingStatus] = useState<boolean>(false);
     const [savingPersonType, setSavingPersonType] = useState<PersonType | null>(null);
     const [personDialogType, setPersonDialogType] = useState<PersonType | null>(null);
     const [personDraft, setPersonDraft] = useState<PersonApi>({...emptyPerson});
-    const [statusDialogOpen, setStatusDialogOpen] = useState<boolean>(false);
     const [cancelShipmentDialogOpen, setCancelShipmentDialogOpen] = useState<boolean>(false);
     const [incidentReportOpen, setIncidentReportOpen] = useState<boolean>(false);
     const [incidentReloadKey, setIncidentReloadKey] = useState<number>(0);
@@ -346,7 +324,7 @@ const ShipmentDetails: React.FC = () => {
         && !shipment.locked
         && !["SENT", "OUT_FOR_DELIVERY", "HANDOVER", "DELIVERY", "RETURN"].includes(shipment.shipmentStatus)
     );
-    const shipmentStatusMutable = Boolean(shipment && !shipmentReadOnly
+    const incidentReportable = Boolean(shipment && !shipmentReadOnly
         && !["DELIVERY", "CANCELED"].includes(shipment.shipmentStatus));
 
     const details = useMemo(() => routeDetails(routeLog), [routeLog]);
@@ -355,15 +333,6 @@ const ShipmentDetails: React.FC = () => {
         .map((detail) => valueObjectValue(detail.departmentCode) || valueObjectValue(detail.depotCode))
         .filter((code): code is string => Boolean(code)), [details]);
     const recentDetails = useMemo(() => details.slice(0, 5), [details]);
-    const availableShipmentStatuses = useMemo(
-        () => {
-            const configuredStatuses = getConfiguredShipmentStatuses(configuredDraftStatus);
-            return shipment?.shipmentStatus === "PLANNED"
-                ? configuredStatuses.filter((shipmentStatus) => !draftShipmentStatuses.includes(shipmentStatus))
-                : configuredStatuses;
-        },
-        [configuredDraftStatus, shipment?.shipmentStatus],
-    );
     const destinationDepartment = useMemo(() => {
         const destinationDepartmentId = delivery?.destinationDepartmentId;
         if (!destinationDepartmentId) {
@@ -561,7 +530,6 @@ const ShipmentDetails: React.FC = () => {
 
     const applyShipment = (data: ShipmentDto) => {
         setShipment(data);
-        setStatus(data.shipmentStatus);
         setSender(clonePerson(data.sender));
         setRecipient(clonePerson(data.recipient));
         setPersonDialogType(null);
@@ -736,15 +704,11 @@ const ShipmentDetails: React.FC = () => {
             .then((response) => {
                 if (active) {
                     const workflowConfiguration = response.data?.workflowConfiguration;
-                    setConfiguredDraftStatus(getConfiguredDraftShipmentStatus(
-                        workflowConfiguration?.defaultStatus,
-                    ));
                     setCancellationWindowMinutes(workflowConfiguration?.cancellationWindowMinutes ?? 30);
                 }
             })
             .catch(() => {
                 if (active) {
-                    setConfiguredDraftStatus("CREATED");
                     setCancellationWindowMinutes(30);
                 }
             });
@@ -761,62 +725,12 @@ const ShipmentDetails: React.FC = () => {
         return () => window.clearInterval(interval);
     }, [shipment?.createdAt, cancellationWindowMinutes]);
 
-    useEffect(() => {
-        if (statusDialogOpen) {
-            setStatus((currentStatus) => (
-                availableShipmentStatuses.includes(currentStatus)
-                    ? currentStatus
-                    : availableShipmentStatuses[0] || configuredDraftStatus
-            ));
-        }
-    }, [availableShipmentStatuses, configuredDraftStatus, statusDialogOpen]);
-
     const updatePersonDraftField = (
         field: keyof PersonApi,
         event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
     ) => {
         const value = event.target.value;
         setPersonDraft((current) => ({...current, [field]: value}));
-    };
-
-    const openStatusDialog = () => {
-        if (!shipment || !shipmentStatusMutable) {
-            return;
-        }
-
-        setStatus(availableShipmentStatuses.includes(shipment.shipmentStatus)
-            ? shipment.shipmentStatus
-            : availableShipmentStatuses[0] || configuredDraftStatus);
-        setStatusDialogOpen(true);
-    };
-
-    const closeStatusDialog = () => {
-        if (!savingStatus) {
-            setStatusDialogOpen(false);
-        }
-    };
-
-    const saveShipmentStatus = async () => {
-        if (!shipment || !shipmentStatusMutable) {
-            return;
-        }
-
-        setSavingStatus(true);
-        try {
-            await ShipmentService.updateStatus(shipment.trackingNumber.value, status);
-
-            const response = await ShipmentService.getControlCenterByTrackingNumber(shipment.trackingNumber.value);
-            applyShipment(response.data.shipment);
-            setRouteLog(response.data.routeLog);
-            setReturnPackage(response.data.returnPackage ?? null);
-            setReturnPackageUnavailable(Boolean(response.data.returnPackageUnavailable));
-            setStatusDialogOpen(false);
-            setNotice({severity: "success", message: pl.shipments.messages.statusSaveSuccess});
-        } catch (error) {
-            showError(error, pl.shipments.messages.statusSaveError);
-        } finally {
-            setSavingStatus(false);
-        }
     };
 
     const openCancelShipmentDialog = () => {
@@ -1271,17 +1185,6 @@ const ShipmentDetails: React.FC = () => {
                             open={Boolean(operationMenuAnchor)}
                             onClose={() => setOperationMenuAnchor(null)}
                         >
-                            <MenuItem
-                                className="shipment-document-menu-item"
-                                disabled={!shipmentStatusMutable || savingStatus}
-                                onClick={() => {
-                                    setOperationMenuAnchor(null);
-                                    openStatusDialog();
-                                }}
-                            >
-                                {savingStatus ? <CircularProgress size={18} /> : <Edit fontSize="small" />}
-                                {pl.shipments.actions.changeStatus}
-                            </MenuItem>
                             <MenuItem className="shipment-document-menu-item" disabled>
                                 <PersonAdd fontSize="small" />
                                 {pl.shipments.actions.assignCourier}
@@ -1304,7 +1207,7 @@ const ShipmentDetails: React.FC = () => {
                             </MenuItem>
                             <MenuItem
                                 className="shipment-document-menu-item shipment-operation-danger"
-                                disabled={!shipmentStatusMutable}
+                                disabled={!incidentReportable}
                                 onClick={() => {
                                     setOperationMenuAnchor(null);
                                     setIncidentReportOpen(true);
@@ -1747,50 +1650,6 @@ const ShipmentDetails: React.FC = () => {
                     <Button onClick={closeQrPreview}>{pl.common.close}</Button>
                     <Button startIcon={<Print />} variant="contained" onClick={printQrLabel}>
                         {pl.shipments.actions.printLabel}
-                    </Button>
-                </DialogActions>
-            </Dialog>
-
-            <Dialog
-                className="shipment-status-dialog"
-                fullWidth
-                maxWidth="xs"
-                open={statusDialogOpen}
-                onClose={closeStatusDialog}
-            >
-                <DialogTitle className="shipment-status-dialog-title">
-                    <span className="shipment-status-dialog-icon"><Route /></span>
-                    <span>
-                        <small>{pl.shipments.form.fields.shipmentStatus}</small>
-                        <strong>{pl.shipments.statusDialog.title}</strong>
-                    </span>
-                </DialogTitle>
-                <DialogContent className="shipment-status-dialog-content">
-                    <label className="shipment-status-dialog-field">
-                        <span>{pl.shipments.form.fields.shipmentStatus}</span>
-                        <select
-                            autoFocus
-                            disabled={!shipmentStatusMutable || savingStatus}
-                            value={status}
-                            onChange={(event) => setStatus(event.target.value as ShipmentStatusDto)}
-                        >
-                            {availableShipmentStatuses.map((shipmentStatus) => (
-                                <option key={shipmentStatus} value={shipmentStatus}>
-                                    {pl.shipments.status[shipmentStatus]}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-                </DialogContent>
-                <DialogActions className="shipment-status-dialog-actions">
-                    <Button disabled={savingStatus} onClick={closeStatusDialog} variant="outlined">{pl.common.cancel}</Button>
-                    <Button
-                        disabled={!shipmentStatusMutable || savingStatus}
-                        startIcon={savingStatus ? <CircularProgress size={18} /> : <Save />}
-                        variant="contained"
-                        onClick={saveShipmentStatus}
-                    >
-                        {pl.common.saveChanges}
                     </Button>
                 </DialogActions>
             </Dialog>

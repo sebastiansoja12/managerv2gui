@@ -32,6 +32,9 @@
 - The floating department list is no longer clipped in the courier form.
 - The delivery signature preview stays inside its row.
 
+### Removed
+- Manual shipment status change from the shipment details (FFT-377): the status changes only through the business operations.
+
 ## [2026.4] - 2026-11-26
 
 ### Added

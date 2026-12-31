@@ -2391,43 +2391,6 @@
     padding-top: 14px;
 }
 
-.shipment-status-control {
-    align-items: center;
-    background: #ffffff;
-    border: 1px solid #dfe7f2;
-    border-radius: 8px;
-    box-sizing: border-box;
-    display: flex;
-    gap: 10px;
-    justify-content: space-between;
-    min-height: 40px;
-    min-width: 0;
-    padding: 7px 10px;
-}
-
-.shipment-status-control > span {
-    color: var(--brand-muted);
-    font-size: 0.82rem;
-    font-weight: 800;
-    min-width: 0;
-}
-
-.shipment-status-control > div {
-    align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: flex-end;
-    min-width: 0;
-}
-
-.shipment-status-control [data-ui="button"] {
-    border-radius: 8px;
-    font-weight: 800;
-    min-height: 30px;
-    text-transform: none;
-}
-
 .shipment-details-person-sender {
     background: var(--brand-accent-wash);
     border-color: var(--brand-accent-border);
@@ -3216,7 +3179,6 @@
     padding-top: 0;
 }
 
-.shipment-cc-page .shipment-status-control,
 .shipment-cc-page .shipment-type-control {
     background: color-mix(in srgb, var(--brand-surface-warm) 54%, var(--brand-surface));
     border: 1px solid var(--brand-border);
@@ -3224,11 +3186,6 @@
     box-sizing: border-box;
     min-height: 74px;
     padding: 14px 16px;
-}
-
-.shipment-cc-page .shipment-status-control {
-    align-items: center;
-    gap: 14px;
 }
 
 .shipment-cc-page .shipment-status-copy {
@@ -3250,13 +3207,6 @@
     gap: 8px;
     justify-content: flex-end;
     min-width: 0;
-}
-
-.shipment-cc-page .shipment-status-control [data-ui="button"] {
-    border-radius: 9px;
-    font-size: 0.78rem;
-    min-height: 34px;
-    padding-inline: 11px;
 }
 
 .shipment-cc-page .shipment-type-control {
@@ -3564,11 +3514,6 @@
         border-bottom: 0;
     }
 
-    .shipment-cc-page .shipment-status-control {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
     .shipment-cc-page .shipment-status-actions {
         justify-content: flex-start;
         width: 100%;
@@ -3771,10 +3716,6 @@
     padding: 14px;
 }
 
-.shipment-cc-page .shipment-status-control {
-    min-width: 0;
-}
-
 .shipment-cc-page .shipment-details-operations-separated {
     background: transparent;
     border: 0;
@@ -3784,15 +3725,10 @@
     overflow: visible;
 }
 
-.shipment-cc-page .shipment-details-operations-separated .shipment-status-control,
 .shipment-cc-page .shipment-details-operations-separated .shipment-type-control {
     border: 1px solid var(--brand-border);
     border-radius: 7px;
     min-height: 82px;
-}
-
-.shipment-cc-page .shipment-details-operations-separated .shipment-status-control {
-    border-right: 1px solid var(--brand-border);
 }
 
 .shipment-cc-page .shipment-cc-courier {
@@ -3887,8 +3823,7 @@
 }
 .shipment-cc-page .shipment-edit-header-actions [data-ui="button"],
 .shipment-cc-page .shipment-cc-side-header [data-ui="button"],
-.shipment-cc-page .shipment-edit-section-actions [data-ui="button"],
-.shipment-cc-page .shipment-status-control [data-ui="button"] {
+.shipment-cc-page .shipment-edit-section-actions [data-ui="button"] {
     border-radius: 6px;
     box-shadow: none;
     transform: none;
@@ -3973,17 +3908,11 @@
     gap: 0;
 }
 
-.shipment-cc-page .shipment-status-control,
 .shipment-cc-page .shipment-type-control {
     background: transparent;
     border-color: var(--brand-border);
     border-radius: 7px;
     min-height: 72px;
-}
-
-.shipment-cc-page .shipment-status-control {
-    border-right: 0;
-    border-radius: 7px 0 0 7px;
 }
 
 .shipment-cc-page .shipment-type-control {
@@ -4073,7 +4002,6 @@
         gap: 10px;
     }
 
-    .shipment-cc-page .shipment-status-control,
     .shipment-cc-page .shipment-type-control {
         border: 1px solid var(--brand-border);
         border-radius: 7px;
@@ -4333,174 +4261,6 @@
 }
 
 /* Status editor: the same custom dialog language as the sender/recipient editor. */
-.shipment-status-dialog[data-ui="dialog"] {
-    background: var(--brand-surface);
-    border: 1px solid var(--brand-border);
-    border-radius: 18px;
-    box-shadow:
-        0 0 0 1px color-mix(in srgb, var(--brand-accent) 18%, transparent),
-        0 24px 70px color-mix(in srgb, var(--brand-ink) 28%, transparent),
-        0 0 42px color-mix(in srgb, var(--brand-accent) 12%, transparent);
-    max-width: 560px;
-    overflow: hidden;
-}
-
-.shipment-status-dialog .shipment-status-dialog-title[data-ui="dialog-title"] {
-    align-items: center;
-    background: color-mix(in srgb, var(--brand-accent) 7%, var(--brand-surface));
-    border-bottom: 1px solid var(--brand-border);
-    display: flex;
-    gap: 14px;
-    padding: 22px 28px 20px;
-}
-
-.shipment-status-dialog-icon {
-    align-items: center;
-    background: color-mix(in srgb, var(--brand-accent) 16%, var(--brand-surface));
-    border: 1px solid color-mix(in srgb, var(--brand-accent) 42%, var(--brand-border));
-    border-radius: 10px;
-    color: var(--brand-accent);
-    display: inline-flex;
-    flex: 0 0 42px;
-    height: 42px;
-    justify-content: center;
-    width: 42px;
-}
-
-.shipment-status-dialog-title > span:last-child {
-    display: grid;
-    gap: 4px;
-    min-width: 0;
-}
-
-.shipment-status-dialog-title small {
-    color: var(--brand-muted);
-    font-size: 0.68rem;
-    font-weight: 850;
-    letter-spacing: 0;
-    line-height: 1;
-    text-transform: none;
-}
-
-.shipment-status-dialog-title strong {
-    color: var(--brand-ink);
-    font-size: 1.28rem;
-    font-weight: 900;
-    letter-spacing: -0.025em;
-    line-height: 1.1;
-}
-
-.shipment-status-dialog .shipment-status-dialog-content[data-ui="dialog-content"] {
-    padding: 24px 28px 28px;
-}
-
-.shipment-status-dialog-field {
-    display: grid;
-    gap: 8px;
-}
-
-.shipment-status-dialog-field > span {
-    color: var(--brand-muted);
-    font-size: 0.7rem;
-    font-weight: 850;
-    letter-spacing: 0;
-    text-transform: none;
-}
-
-.shipment-status-dialog-field > select {
-    appearance: none;
-    background:
-        linear-gradient(45deg, transparent 50%, var(--brand-muted) 50%) calc(100% - 19px) 50% / 6px 6px no-repeat,
-        linear-gradient(135deg, var(--brand-muted) 50%, transparent 50%) calc(100% - 14px) 50% / 6px 6px no-repeat,
-        color-mix(in srgb, var(--brand-surface-warm) 46%, var(--brand-surface));
-    border: 1px solid var(--brand-border);
-    border-radius: 8px;
-    box-sizing: border-box;
-    color: var(--brand-ink);
-    font-size: 0.96rem;
-    font-weight: 750;
-    min-height: 48px;
-    outline: 0;
-    padding: 0 40px 0 14px;
-    transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
-    width: 100%;
-}
-
-.shipment-status-dialog-field > select:hover {
-    border-color: var(--brand-accent);
-}
-
-.shipment-status-dialog-field > select:focus {
-    background-color: var(--brand-surface);
-    border-color: var(--brand-accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-accent) 17%, transparent);
-}
-
-.shipment-status-dialog .shipment-status-dialog-actions[data-ui="dialog-actions"] {
-    background: color-mix(in srgb, var(--brand-surface-warm) 30%, var(--brand-surface));
-    border-top: 1px solid var(--brand-border);
-    gap: 10px;
-    padding: 16px 28px 20px;
-}
-
-.shipment-status-dialog-actions [data-ui="button"] {
-    border-radius: 8px;
-    font-size: 0.82rem;
-    min-height: 42px;
-    padding-inline: 16px;
-}
-
-.shipment-status-dialog-actions [data-ui="button"][data-variant="contained"] {
-    background: var(--brand-accent);
-    border-color: var(--brand-accent);
-    color: var(--primary-foreground);
-    box-shadow: 0 8px 20px color-mix(in srgb, var(--brand-accent) 20%, transparent);
-}
-
-.shipment-status-dialog-actions [data-ui="button"][data-variant="contained"]:hover {
-    background: var(--brand-accent-strong);
-}
-
-.shipment-status-dialog-actions [data-ui="button"][data-variant="contained"]:disabled {
-    background: color-mix(in srgb, var(--brand-surface-warm) 42%, var(--brand-surface));
-    border-color: var(--brand-border);
-    box-shadow: none;
-    color: var(--brand-muted);
-    opacity: 1;
-}
-
-.shipment-status-dialog-actions [data-ui="button"]:not([data-variant="contained"]) {
-    background: transparent;
-    border-color: var(--brand-border-strong, var(--brand-border));
-    color: var(--brand-ink);
-}
-
-.shipment-status-dialog-actions [data-ui="button"]:not([data-variant="contained"]):hover {
-    background: color-mix(in srgb, var(--brand-accent) 9%, transparent);
-    border-color: var(--brand-accent);
-}
-
-@media (max-width: 760px) {
-    .shipment-status-dialog[data-ui="dialog"] {
-        border-radius: 14px;
-        max-width: calc(100vw - 28px);
-    }
-
-    .shipment-status-dialog .shipment-status-dialog-title[data-ui="dialog-title"],
-    .shipment-status-dialog .shipment-status-dialog-content[data-ui="dialog-content"],
-    .shipment-status-dialog .shipment-status-dialog-actions[data-ui="dialog-actions"] {
-        padding-left: 18px;
-        padding-right: 18px;
-    }
-
-    .shipment-status-dialog .shipment-status-dialog-actions {
-        flex-direction: column;
-    }
-
-    .shipment-status-dialog-actions [data-ui="button"] {
-        width: 100%;
-    }
-}
 
 /* Keep the separated status and shipment type cards visually distinct. */
 .shipment-cc-page .shipment-details-operations-separated {

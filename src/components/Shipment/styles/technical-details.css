@@ -61,7 +61,6 @@
 }
 .shipment-cc-page .shipment-edit-header-actions [data-ui="button"],
 .shipment-cc-page .shipment-cc-side-header [data-ui="button"],
-.shipment-cc-page .shipment-status-control [data-ui="button"],
 .shipment-cc-page .shipment-edit-section-actions [data-ui="button"] {
     background: transparent !important;
     border: 1px solid var(--border-strong) !important;
@@ -78,15 +77,13 @@
 }
 .shipment-cc-page .shipment-edit-header-actions [data-ui="button"]:hover:not(:disabled),
 .shipment-cc-page .shipment-cc-side-header [data-ui="button"]:hover:not(:disabled),
-.shipment-cc-page .shipment-status-control [data-ui="button"]:hover:not(:disabled),
 .shipment-cc-page .shipment-edit-section-actions [data-ui="button"]:hover:not(:disabled) {
     background: var(--surface-secondary) !important;
     border-color: var(--border-strong) !important;
 }
 
 .shipment-cc-page .shipment-edit-header-actions [data-ui="button"] svg,
-.shipment-cc-page .shipment-cc-side-header [data-ui="button"] svg,
-.shipment-cc-page .shipment-status-control [data-ui="button"] svg {
+.shipment-cc-page .shipment-cc-side-header [data-ui="button"] svg {
     height: 18px;
     width: 18px;
 }
@@ -137,7 +134,6 @@
 }
 
 .shipment-cc-page .shipment-details-segment,
-.shipment-cc-page .shipment-status-control,
 .shipment-cc-page .shipment-cc-side {
     background: var(--technical-panel) !important;
     border: 1px solid var(--border) !important;
@@ -194,11 +190,6 @@
 
 .shipment-cc-page .shipment-details-operations-separated {
     gap: 12px !important;
-}
-
-.shipment-cc-page .shipment-status-control {
-    min-height: 68px !important;
-    padding: 12px 14px !important;
 }
 
 .shipment-cc-page .shipment-cc-courier {

@@ -6,14 +6,11 @@ import {
     ShipmentCreateRequestApi,
     ShipmentCreateResponseDto,
     ShipmentDetailsDto,
-    ShipmentDeliveryRequestApiDto,
     ShipmentDto,
     ShipmentPageDto,
     ShipmentResponseInformation,
     ShipmentReturnRequestApi,
     ShipmentSearchRequestApi,
-    ShipmentStatusRequestApi,
-    ShipmentUpdateRequestApi,
 } from "../components/Shipment/dto/ShipmentDto";
 
 const client = new BackendClient(http);
@@ -43,25 +40,12 @@ const getControlCenterByTrackingNumber = (trackingNumber: string) => {
     return client.get<ShipmentDetailsDto>(`${trackingPath(trackingNumber)}/control-center`);
 };
 
-const update = (data: ShipmentUpdateRequestApi) => {
-    return client.put<ShipmentUpdateRequestApi, void>("/shipments", data);
-};
-
 const cancel = (trackingNumber: string) => {
     return client.put<undefined, void>(`${trackingPath(trackingNumber)}/cancel`, undefined);
 };
 
 const returnShipment = (data: ShipmentReturnRequestApi) => {
     return client.put<ShipmentReturnRequestApi, ShipmentResponseInformation>("/shipments/returns", data);
-};
-
-const deliverShipment = (data: ShipmentDeliveryRequestApiDto) => {
-    return client.put<ShipmentDeliveryRequestApiDto, ShipmentResponseInformation>("/shipments/deliveries", data);
-};
-
-const updateStatus = (trackingNumber: string, shipmentStatus: ShipmentStatusRequestApi["shipmentStatus"]) => {
-    return client.put<Pick<ShipmentStatusRequestApi, "shipmentStatus">, ShipmentResponseInformation>(
-        `${trackingPath(trackingNumber)}/status`, {shipmentStatus});
 };
 
 const updatePerson = (trackingNumber: string, personType: PersonType, data: PersonApi) => {
@@ -84,11 +68,8 @@ const ShipmentService = {
     getByTrackingNumber,
     getById,
     getControlCenterByTrackingNumber,
-    update,
     cancel,
     returnShipment,
-    deliverShipment,
-    updateStatus,
     updatePerson,
     updateSender,
     updateRecipient,

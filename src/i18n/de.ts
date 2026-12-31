@@ -4955,8 +4955,6 @@ export const de: typeof pl = {
             detailsSubtitle: "Wähle eine Sendung aus der Liste, um Details und Operationen zu öffnen.",
             createTitle: "Sendung erstellen",
             createSubtitle: "Formular zum Erstellen einer neuen Sendung",
-            editTitle: "Sendung bearbeiten",
-            editTitleWithShipment: "Sendung {value}",
             editLoadingSubtitle: "Sendungsdaten werden geladen",
         },
         actions: {
@@ -4977,7 +4975,6 @@ export const de: typeof pl = {
             operations: "Operationen",
             createSimilar: "Ähnliche erstellen",
             cancelShipment: "Sendung in Vorbereitung stornieren",
-            changeStatus: "Status ändern",
             assignCourier: "Kurier zuweisen",
             changeDepartment: "Niederlassung ändern",
             reroute: "Sendung umleiten",
@@ -5209,7 +5206,6 @@ export const de: typeof pl = {
                 sender: "Absender",
                 receiver: "Empfänger",
                 shipmentData: "Sendungsdaten",
-                status: "Status",
             },
             actions: {
                 editSender: "Absender bearbeiten",
@@ -5218,7 +5214,6 @@ export const de: typeof pl = {
                 saveRecipient: "Empfänger speichern",
             },
             fields: {
-                shipmentStatus: "Sendungsstatus",
                 shipmentType: "Sendungstyp",
                 firstName: "Vorname",
                 lastName: "Nachname",
@@ -5298,8 +5293,6 @@ export const de: typeof pl = {
             pickupPoint: "Aufgabepunkt",
             deliveryPickupPoint: "Abholpunkt",
             destination: "Zustellniederlassung",
-            price: "Preis",
-            priority: "Priorität",
             status: "Status",
             createdAt: "Erstellt am",
             updatedAt: "Geändert am",
@@ -5390,9 +5383,6 @@ export const de: typeof pl = {
         qrLabel: {
             previewTitle: "Vorschau des Sendungsetiketts",
         },
-        statusDialog: {
-            title: "Sendungsstatus ändern",
-        },
         messages: {
             operationFailed: "Vorgang fehlgeschlagen",
             createError: "Sendung konnte nicht erstellt werden",
@@ -5403,14 +5393,10 @@ export const de: typeof pl = {
             invalidTrackingNumber: "Ungültige Trackingnummer der Sendung",
             loadError: "Sendung konnte nicht geladen werden",
             loadViewError: "Sendung konnte nicht geladen werden.",
-            saveSuccess: "Sendung wurde gespeichert",
-            saveError: "Sendung konnte nicht gespeichert werden",
             senderSaveSuccess: "Absenderdaten wurden gespeichert",
             senderSaveError: "Absenderdaten konnten nicht gespeichert werden",
             recipientSaveSuccess: "Empfängerdaten wurden gespeichert",
             recipientSaveError: "Empfängerdaten konnten nicht gespeichert werden",
-            statusSaveSuccess: "Sendungsstatus wurde gespeichert",
-            statusSaveError: "Sendungsstatus konnte nicht gespeichert werden",
             copyTrackingSuccess: "Trackingnummer wurde kopiert",
             copyTrackingError: "Trackingnummer konnte nicht kopiert werden",
             documentDownloadSuccess: "Der Dokumentdownload wurde gestartet",

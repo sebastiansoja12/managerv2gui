@@ -108,7 +108,8 @@ describe("ShipmentDetails return data from Manager", () => {
         const summary = await screen.findByRole("region", {name: pl.shipments.returnSummary.title});
         expect(within(summary).getByText(pl.returns.status.PROCESSING)).toBeInTheDocument();
         fireEvent.click(screen.getByRole("button", {name: pl.shipments.actions.operations}));
-        expect(screen.getByRole("menuitem", {name: pl.shipments.actions.changeStatus})).toBeInTheDocument();
+        expect(screen.getByRole("menuitem", {name: pl.shipments.actions.addNote})).toBeInTheDocument();
+        expect(screen.queryByRole("menuitem", {name: /zmień status|change status|status ändern/i})).not.toBeInTheDocument();
         expect(lookup).toHaveBeenCalledWith("MGR-10");
         fireEvent.click(within(summary).getByRole("button", {name: pl.shipments.returnSummary.open}));
         expect(screen.getByText("Return details destination")).toBeInTheDocument();
@@ -208,7 +209,8 @@ describe("ShipmentDetails return data from Manager", () => {
         expect(screen.getByRole("tab", {name: new RegExp(pl.shipments.dashboard.workspace.documents)})).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole("button", {name: pl.shipments.actions.operations}));
-        expect(screen.getByRole("menuitem", {name: pl.shipments.actions.changeStatus})).toBeInTheDocument();
+        expect(screen.getByRole("menuitem", {name: pl.shipments.actions.addNote})).toBeInTheDocument();
+        expect(screen.queryByRole("menuitem", {name: /zmień status|change status|status ändern/i})).not.toBeInTheDocument();
         expect(screen.getByRole("menuitem", {name: pl.shipments.actions.assignCourier})).toBeDisabled();
         expect(screen.getByRole("menuitem", {name: pl.shipments.actions.changeDepartment})).toBeDisabled();
         expect(screen.getByRole("menuitem", {name: pl.shipments.actions.reroute})).toBeDisabled();
