@@ -32,7 +32,7 @@ function PalletByIdRedirect() {
     }
     return failed
         ? <Alert severity="error">{pl.pallets.details.loadError}</Alert>
-        : <div className="deliveries-state"><CircularProgress size={24}/></div>;
+        : <div className="pallet-hint"><CircularProgress size={24}/></div>;
 }
 
 export default PalletByIdRedirect;
