@@ -40,6 +40,7 @@ export const useDeliveryPeople = () => {
     }, []);
 
     return {
+        couriers: people.couriers,
         userName: (userId?: string | null) => userLabel(people.users, userId),
         courierCode: (supplierId?: string | null) => courierCodeLabel(people.couriers, supplierId),
     };

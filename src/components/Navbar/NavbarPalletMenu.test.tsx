@@ -68,10 +68,13 @@ describe("Navbar warehouse menu", () => {
         openDeliveryItem(pl.navigation.allDeliveries);
         expect(onOpenTab).toHaveBeenCalledWith({label: pl.navigation.allDeliveries, path: "/deliveries"});
 
+        openDeliveryItem(pl.navigation.courierIntakes);
+        expect(onOpenTab).toHaveBeenCalledWith({label: pl.navigation.courierIntakes, path: "/deliveries/intakes"});
+
         openDeliveryItem(pl.deliveries.create.title);
         expect(within(screen.getByRole("dialog")).getByText(pl.deliveries.create.kind.RETURN.title))
             .toBeInTheDocument();
-        expect(onOpenTab).toHaveBeenCalledTimes(1);
+        expect(onOpenTab).toHaveBeenCalledTimes(2);
     });
 
     it("lists each shipment screen once", () => {

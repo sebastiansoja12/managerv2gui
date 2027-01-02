@@ -5,6 +5,7 @@ import Couriers from "../Couriers/Couriers";
 import MyCourierSettings from "../Couriers/MyCourierSettings";
 import CourierDetails from "../Couriers/CourierDetails";
 import CourierDeliveries from "../Delivery/courierWork/CourierDeliveries";
+import CourierIntakes from "../Delivery/intakes/CourierIntakes";
 import DeliveryDetails from "../Delivery/DeliveryDetails";
 import DeliveryList from "../Delivery/DeliveryList";
 import Departments from "../Departments";
@@ -115,6 +116,7 @@ function AppRoutes({onOpenTab, operationalProfile = "warehouse", location}: AppR
             <Route path="warehouse-map" element={guarded("/warehouse-map", <WarehouseMap/>)}/>
             <Route path="deliveries" element={guarded("/deliveries", <DeliveryList key="all"/>)}/>
             <Route path="deliveries/incomplete" element={guarded("/deliveries/incomplete", <DeliveryList key="incomplete" incomplete/>)}/>
+            <Route path="deliveries/intakes" element={guarded("/deliveries/intakes", <CourierIntakes/>)}/>
             <Route path="deliveries/:deliveryId" element={guarded("/deliveries/1", <DeliveryDetails/>)}/>
             <Route path="returns/:returnId" element={guardedReturns(<Returns onOpenTab={onOpenTab}/>)}/>
             <Route path="couriers" element={guarded("/couriers", <Couriers/>)}/>
