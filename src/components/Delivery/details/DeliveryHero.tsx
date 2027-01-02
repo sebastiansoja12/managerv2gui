@@ -37,10 +37,10 @@ function DeliveryHero({delivery, departments, pickupPoints, onRefresh, onEditRou
                 </div>
                 <div className="delivery-hero-actions" role="group" aria-label={pl.deliveries.details.operationsTitle}>
                     <Button variant="outlined" startIcon={<ArrowBack/>}
-                            onClick={() => navigate("/deliveries/overview")}>{pl.deliveries.backToList}</Button>
+                            onClick={() => navigate("/deliveries")}>{pl.deliveries.backToList}</Button>
                     <Button variant="outlined" startIcon={<Refresh/>} onClick={onRefresh}>{pl.common.refresh}</Button>
                     {onEditRoute && <Button startIcon={<Edit/>} onClick={onEditRoute}>
-                        {pl.deliveryOverview.edit.route}</Button>}
+                        {pl.deliveries.edit.route}</Button>}
                 </div>
             </div>
             <DeliveryRoute delivery={delivery} departments={departments} pickupPoints={pickupPoints}/>

@@ -9,8 +9,8 @@ import DeliverySection from "./DeliverySection";
 function DeliveryConditions({delivery: {conditions}, onEdit}: {delivery: Delivery; onEdit?: () => void}) {
     const labels = pl.deliveries.details;
     return (
-        <DeliverySection icon={FactCheckOutlined} title={pl.deliveryOverview.conditionsTitle}
-                         aside={onEdit && <DeliveryEditButton label={pl.deliveryOverview.edit.conditions}
+        <DeliverySection icon={FactCheckOutlined} title={pl.deliveries.conditionsTitle}
+                         aside={onEdit && <DeliveryEditButton label={pl.deliveries.edit.conditions}
                                                               onClick={onEdit}/>}>
             <DeliveryFacts items={[
                 [labels.signatureRequiredLabel, conditions?.signatureRequired ? labels.yes : labels.no],

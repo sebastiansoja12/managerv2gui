@@ -3,11 +3,11 @@ import {KeyboardArrowDown} from "components/ui/icons";
 import {Link, useNavigate} from "react-router-dom";
 import Department from "../../../class/depots/Department";
 import pl from "../../../i18n/translate";
-import {departmentCodeLabel, formatDeliveryDateTime} from "../../Deliveries/deliveryLabels";
-import {useDeliveryPeople} from "../../Deliveries/details/useDeliveryPeople";
+import {useDeliveryPeople} from "../useDeliveryPeople";
 import DeliveryStatusBadge from "../DeliveryStatusBadge";
 import DeliveryTargetIcon from "../DeliveryTargetIcon";
-import {deliveryMethodLabel, deliveryOverviewPath, deliveryTargetTypeLabel, isDeliveryActive} from "../deliveryLabels";
+import {deliveryMethodLabel, deliveryPath, deliveryTargetTypeLabel, departmentCodeLabel, formatDeliveryDateTime,
+    isDeliveryActive} from "../deliveryLabels";
 import {DeliveryListItem, DeliverySort, DeliverySortField} from "../model/Delivery";
 import DeliveryRowProgress from "./DeliveryRowProgress";
 
@@ -47,19 +47,19 @@ function DeliveryTable({deliveries, departments, sort, onSort}: DeliveryTablePro
 
     const openRow = (event: React.MouseEvent<HTMLTableRowElement>, deliveryId: string) => {
         if (!(event.target as HTMLElement).closest("a")) {
-            navigate(deliveryOverviewPath(deliveryId));
+            navigate(deliveryPath(deliveryId));
         }
     };
 
     const columns: Column[] = [
         {label: pl.deliveries.columns.target, sortField: "TARGET"},
         {label: pl.deliveries.columns.route},
-        {label: pl.deliveryOverview.filters.lastStep, sortField: "LAST_STEP_STATUS"},
+        {label: pl.deliveries.filters.lastStep, sortField: "LAST_STEP_STATUS"},
         {label: pl.deliveries.columns.status, sortField: "STATUS"},
-        {label: pl.deliveryOverview.currentDepartment},
+        {label: pl.deliveries.currentDepartment},
         {label: pl.deliveries.courierLabel},
         {label: pl.deliveries.columns.created, sortField: "CREATED"},
-        {label: pl.deliveryOverview.closedAt, sortField: "CLOSED_AT"},
+        {label: pl.deliveries.closedAt, sortField: "CLOSED_AT"},
     ];
 
     return (
@@ -77,7 +77,7 @@ function DeliveryTable({deliveries, departments, sort, onSort}: DeliveryTablePro
                             <div className="delivery-cell-target">
                                 <DeliveryTargetIcon type={delivery.target.type}/>
                                 <div>
-                                    <Link to={deliveryOverviewPath(delivery.id)} title={delivery.id}>
+                                    <Link to={deliveryPath(delivery.id)} title={delivery.id}>
                                         {delivery.target.id}</Link>
                                     <small>{deliveryTargetTypeLabel(delivery.target.type)} · {delivery.id.slice(0, 8)}</small>
                                 </div>

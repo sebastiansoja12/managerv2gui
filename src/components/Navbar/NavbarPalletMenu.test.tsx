@@ -55,21 +55,21 @@ describe("Navbar warehouse menu", () => {
         expect(within(warehouseMenu).queryByRole("button", {name: pl.navigation.palletScanner})).not.toBeInTheDocument();
     });
 
-    it("opens the new delivery list and the create delivery window", () => {
+    it("opens the delivery list and the create delivery window", () => {
         const onOpenTab = jest.fn();
         renderNavbar(onOpenTab);
         const openDeliveryItem = (label: string) => {
             fireEvent.click(screen.getByRole("button", {name: pl.navigation.warehouse}));
             const warehouseMenu = screen.getByRole("navigation", {name: pl.navigation.warehouse});
-            fireEvent.mouseEnter(within(warehouseMenu).getByRole("button", {name: pl.deliveryOverview.menuTitle}));
+            fireEvent.mouseEnter(within(warehouseMenu).getByRole("button", {name: pl.navigation.deliveries}));
             fireEvent.click(within(warehouseMenu).getByRole("button", {name: label}));
         };
 
-        openDeliveryItem(pl.deliveryOverview.title);
-        expect(onOpenTab).toHaveBeenCalledWith({label: pl.deliveryOverview.title, path: "/deliveries/overview"});
+        openDeliveryItem(pl.navigation.allDeliveries);
+        expect(onOpenTab).toHaveBeenCalledWith({label: pl.navigation.allDeliveries, path: "/deliveries"});
 
-        openDeliveryItem(pl.deliveryOverview.create.title);
-        expect(within(screen.getByRole("dialog")).getByText(pl.deliveryOverview.create.kind.RETURN.title))
+        openDeliveryItem(pl.deliveries.create.title);
+        expect(within(screen.getByRole("dialog")).getByText(pl.deliveries.create.kind.RETURN.title))
             .toBeInTheDocument();
         expect(onOpenTab).toHaveBeenCalledTimes(1);
     });

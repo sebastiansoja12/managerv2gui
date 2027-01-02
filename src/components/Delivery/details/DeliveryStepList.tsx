@@ -2,12 +2,11 @@ import React from "react";
 import {RouteOutlined} from "components/ui/icons";
 import Department from "../../../class/depots/Department";
 import pl from "../../../i18n/translate";
-import {departmentCodeLabel, formatDeliveryDateTime, handoverPlaceLabel} from "../../Deliveries/deliveryLabels";
-import {pickupPointLabel} from "../../Deliveries/details/pickupPointLabels";
-import {useDeliveryPeople} from "../../Deliveries/details/useDeliveryPeople";
+import {pickupPointLabel} from "../pickupPointLabels";
+import {useDeliveryPeople} from "../useDeliveryPeople";
 import {PickupPointDetails} from "../../PickupPoints/model/PickupPoint";
 import {deliveryAttemptResultLabel, deliveryLocationLabel, deliveryStepStatusLabel, deliveryStepTone,
-    sortSteps} from "../deliveryLabels";
+    departmentCodeLabel, formatDeliveryDateTime, handoverPlaceLabel, sortSteps} from "../deliveryLabels";
 import DeliveryStepIcon from "../DeliveryStepIcon";
 import {DeliveryStep} from "../model/Delivery";
 import DeliverySection from "./DeliverySection";
@@ -41,7 +40,7 @@ function DeliveryStepList({steps, departments, pickupPoints, vehicleName}: Deliv
     ].filter(([, value]) => value);
 
     return (
-        <DeliverySection icon={RouteOutlined} title={pl.deliveryOverview.stepsTitle}
+        <DeliverySection icon={RouteOutlined} title={pl.deliveries.stepsTitle}
                          aside={<span className="delivery-badge" data-tone="neutral">{steps.length}</span>}>
             {steps.length === 0 && <p className="delivery-empty">{pl.deliveries.noSteps}</p>}
             <ol className="delivery-steps">

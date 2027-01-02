@@ -1,7 +1,7 @@
 import React from "react";
 import {MenuItem, TextField} from "components/ui";
 import Department from "../../../class/depots/Department";
-import PickupPointPicker from "../../Deliveries/details/dialogs/PickupPointPicker";
+import PickupPointPicker from "./PickupPointPicker";
 import DepartmentPicker from "../../Departments/DepartmentPicker";
 import {DeliveryMethod, PickupMethod} from "../model/Delivery";
 import {EndpointInput, usesPickupPoint} from "./deliveryCreateModel";

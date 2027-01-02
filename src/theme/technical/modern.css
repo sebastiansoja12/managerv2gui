@@ -108,7 +108,6 @@
     .shipment-workspace-tabs button,
     .super-admin-workspace-tabs button,
     .department-details-tabs button,
-    .deliveries-tabs button,
     .courier-configuration-tabs button
 ) {
     align-items: center;
@@ -122,7 +121,6 @@
     .tm-tabs .tm-tab-active,
     .super-admin-workspace-tabs .super-admin-workspace-tab-active,
     .department-details-tabs [aria-selected="true"],
-    .deliveries-tabs [aria-selected="true"],
     .courier-configuration-tabs [aria-selected="true"]
 ) {
     background: var(--foreground) !important;
@@ -144,11 +142,9 @@
 /* List views and settings hold wide tables or tab bars, so they use the full width to fit everything. */
 .app-main-content > :is(
     .tm-page-shipment-list,
-    .dlv-page,
     .returns-page:not(.returns-details-page),
     .incidents-page,
     .global-configuration-page,
-    .deliveries-page,
     .users-page,
     .departments-page,
     .couriers-page:not(.courier-settings-page, .courier-details-page),

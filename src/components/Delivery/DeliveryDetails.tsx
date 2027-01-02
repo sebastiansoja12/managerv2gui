@@ -4,16 +4,16 @@ import {History} from "components/ui/icons";
 import {useParams} from "react-router-dom";
 import {getBackendErrorMessage} from "../../api/errorMessage";
 import CarrierService from "../../hooks/CarrierService";
-import DeliveryOverviewService from "../../hooks/DeliveryOverviewService";
+import DeliveryService from "../../hooks/DeliveryService";
 import pl from "../../i18n/translate";
 import AuditLogTimeline from "../AuditLog/AuditLogTimeline";
 import {CarrierDto} from "../Carriers/model/Carrier";
 import {courierVehicleOptions, vehicleLabel} from "../Couriers/courierOperationalData";
-import {departmentCodeLabel} from "../Deliveries/deliveryLabels";
 import DeliveryConditions from "./details/DeliveryConditions";
 import DeliveryCourier from "./details/DeliveryCourier";
 import DeliveryDates from "./details/DeliveryDates";
 import DeliveryHero from "./details/DeliveryHero";
+import DeliveryRelations from "./details/DeliveryRelations";
 import DeliverySection from "./details/DeliverySection";
 import DeliveryState from "./details/DeliveryState";
 import DeliveryStepList from "./details/DeliveryStepList";
@@ -21,10 +21,12 @@ import {usePickupPoints} from "./details/usePickupPoints";
 import DeliveryCarrierDialog from "./edit/DeliveryCarrierDialog";
 import DeliveryConditionsDialog from "./edit/DeliveryConditionsDialog";
 import DeliveryRouteDialog from "./edit/DeliveryRouteDialog";
-import {isDeliveryActive} from "./deliveryLabels";
+import DeliveryReplacedNotice from "./DeliveryReplacedNotice";
+import {departmentCodeLabel, isDeliveryActive} from "./deliveryLabels";
 import {Delivery} from "./model/Delivery";
+import {useDeliveryRelations} from "./useDeliveryRelations";
 import {useDepartments} from "./useDepartments";
-import "./styles/delivery-overview.css";
+import "./styles/deliveries.css";
 
 type DeliveryEdit = "carrier" | "route" | "conditions";
 
@@ -38,6 +40,7 @@ function DeliveryDetails() {
     const [reloadKey, setReloadKey] = useState(0);
     const [editing, setEditing] = useState<DeliveryEdit | null>(null);
     const pickupPoints = usePickupPoints(delivery);
+    const {relations, error: relationsError} = useDeliveryRelations(delivery?.id);
 
     const reload = () => setReloadKey((current) => current + 1);
 
@@ -53,7 +56,7 @@ function DeliveryDetails() {
         let active = true;
         setLoading(true);
         setError(null);
-        DeliveryOverviewService.get(deliveryId)
+        DeliveryService.get(deliveryId)
             .then((response) => active && setDelivery(response.data))
             .catch((loadError) => {
                 if (active) {
@@ -91,19 +94,21 @@ function DeliveryDetails() {
         <div className="delivery-screen">
             <DeliveryHero delivery={delivery} departments={departments} pickupPoints={pickupPoints} onRefresh={reload}
                           onEditRoute={delivery.status === "CREATED" ? edit("route") : undefined}/>
+            <DeliveryReplacedNotice delivery={delivery} relations={relations}/>
             <div className="delivery-layout">
                 <main className="delivery-boxes" aria-label={pl.deliveries.informationTitle}>
                     <DeliveryState delivery={delivery} departments={departments}/>
                     <DeliveryDates delivery={delivery}/>
                     <DeliveryCourier delivery={delivery} vehicleName={vehicleName} onEdit={edit("carrier")}/>
                     <DeliveryConditions delivery={delivery} onEdit={edit("conditions")}/>
+                    <DeliveryRelations deliveryId={delivery.id} relations={relations} error={relationsError}/>
                     <DeliverySection wide icon={History} title={pl.auditLog.title}>
                         <AuditLogTimeline resourceId={delivery.id} resourceType="DELIVERY" reloadKey={reloadKey}
                                           departmentLabel={(departmentId) =>
                                               departmentCodeLabel(departments, String(departmentId))}/>
                     </DeliverySection>
                 </main>
-                <aside aria-label={pl.deliveryOverview.stepsTitle}>
+                <aside aria-label={pl.deliveries.stepsTitle}>
                     <DeliveryStepList steps={delivery.steps} departments={departments} pickupPoints={pickupPoints}
                                       vehicleName={vehicleName}/>
                 </aside>

@@ -18,6 +18,7 @@
 - Playwright E2E suite with login, protected route redirect and authenticated shell tests.
 
 ### Changed
+- Delivery screens use the new delivery module: the list, incomplete deliveries and details (`/deliveries/:deliveryId`), and the delivery sections of shipment and pallet details. Details link related deliveries, such as the pallet delivery that replaced a shipment delivery. The old delivery screens were removed.
 - Tenant settings the system does not use yet are locked and marked as coming soon in the global configuration and the internal panel (FFT-151).
 - Process types in the shipment history and process details are shown as translated labels instead of system codes.
 - Moved the theme choice from the user profile menu to the top right corner of the login page, with a colour preview of every theme.

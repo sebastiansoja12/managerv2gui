@@ -3,27 +3,30 @@ import {Alert, Button, CircularProgress, MenuItem, TextField} from "components/u
 import {Add, ChevronRight, FilterList, Refresh} from "components/ui/icons";
 import {useNavigate} from "react-router-dom";
 import {getBackendErrorMessage} from "../../api/errorMessage";
-import DeliveryOverviewService from "../../hooks/DeliveryOverviewService";
+import DeliveryService from "../../hooks/DeliveryService";
 import pl from "../../i18n/translate";
 import DeliveryCreateDialog from "./DeliveryCreateDialog";
-import {deliveryOverviewPath} from "./deliveryLabels";
+import {deliveryPath} from "./deliveryLabels";
 import DeliveryFilters from "./list/DeliveryFilters";
 import DeliverySearch from "./list/DeliverySearch";
 import DeliveryStatusTabs from "./list/DeliveryStatusTabs";
 import DeliveryTable from "./list/DeliveryTable";
-import {defaultDeliveryFilter, defaultDeliverySort, deliveryPageSizes, toggleSort} from "./list/deliveryListModel";
+import {defaultDeliveryFilter, defaultDeliverySort, deliveryPageSizes, incompleteDeliveryFilter,
+    toggleSort} from "./list/deliveryListModel";
 import {DeliveryFilter, DeliveryListPage, DeliverySort, DeliverySortField, DeliveryStatus} from "./model/Delivery";
 import {useDepartments} from "./useDepartments";
-import "./styles/delivery-overview.css";
+import "./styles/deliveries.css";
 
 const DEFAULT_PAGE_SIZE = 25;
 
-function DeliveryList() {
+function DeliveryList({incomplete = false}: {incomplete?: boolean}) {
+    const defaultFilter = incomplete ? incompleteDeliveryFilter : defaultDeliveryFilter;
+    const title = incomplete ? pl.navigation.incompleteDeliveries : pl.deliveries.title;
     const navigate = useNavigate();
     const departments = useDepartments();
     const [page, setPage] = useState(0);
     const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
-    const [filter, setFilter] = useState<DeliveryFilter>(defaultDeliveryFilter);
+    const [filter, setFilter] = useState<DeliveryFilter>(defaultFilter);
     const [sort, setSort] = useState<DeliverySort>(defaultDeliverySort);
     const [filtersExpanded, setFiltersExpanded] = useState(false);
     const [createOpen, setCreateOpen] = useState(false);
@@ -55,7 +58,7 @@ function DeliveryList() {
     const showCreated = (deliveryId: string) => {
         setCreateOpen(false);
         reload();
-        navigate(deliveryOverviewPath(deliveryId));
+        navigate(deliveryPath(deliveryId));
     };
 
     const changeSort = (field: DeliverySortField) => {
@@ -67,7 +70,7 @@ function DeliveryList() {
         let active = true;
         setLoading(true);
         setError(null);
-        DeliveryOverviewService.query(page, pageSize, filter, sort)
+        DeliveryService.query(page, pageSize, filter, sort)
             .then((response) => active && setResult(response.data))
             .catch((loadError) => {
                 if (active) {
@@ -89,7 +92,7 @@ function DeliveryList() {
                 <CircularProgress size={24}/>{pl.deliveries.loading}</div>;
         }
         return result.items.length === 0
-            ? <div className="delivery-empty">{pl.deliveries.empty}</div>
+            ? <div className="delivery-empty">{incomplete ? pl.deliveries.incomplete.empty : pl.deliveries.empty}</div>
             : <DeliveryTable deliveries={result.items} departments={departments} sort={sort} onSort={changeSort}/>;
     };
 
@@ -97,13 +100,13 @@ function DeliveryList() {
         <div className="delivery-screen delivery-list">
             <header className="delivery-list-top">
                 <div>
-                    <h1>{pl.deliveryOverview.title}</h1>
-                    <p>{pl.deliveries.subtitle}</p>
+                    <h1>{title}</h1>
+                    <p>{incomplete ? pl.deliveries.incomplete.subtitle : pl.deliveries.subtitle}</p>
                 </div>
                 <Button startIcon={<Refresh/>} variant="outlined" disabled={loading} onClick={reload}>
                     {pl.common.refresh}</Button>
                 <Button startIcon={<Add/>} variant="contained" onClick={() => setCreateOpen(true)}>
-                    {pl.deliveryOverview.create.title}</Button>
+                    {pl.deliveries.create.title}</Button>
             </header>
             <div className="delivery-list-tools">
                 <DeliveryStatusTabs value={filter.statuses?.[0]} onChange={changeStatus}/>
@@ -112,8 +115,9 @@ function DeliveryList() {
                         onClick={() => setFiltersExpanded((expanded) => !expanded)}>
                     {pl.deliveries.filters.title}</Button>
             </div>
-            {filtersExpanded && <DeliveryFilters filter={filter} departments={departments} onChange={changeFilter}/>}
-            <section className="delivery-box delivery-list-box" aria-label={pl.deliveryOverview.title} aria-busy={loading}>
+            {filtersExpanded && <DeliveryFilters filter={filter} defaultFilter={defaultFilter}
+                                                departments={departments} onChange={changeFilter}/>}
+            <section className="delivery-box delivery-list-box" aria-label={title} aria-busy={loading}>
                 {renderResult()}
                 <footer className="delivery-pager">
                     <TextField select size="small" aria-label={pl.deliveries.filters.pageSize}

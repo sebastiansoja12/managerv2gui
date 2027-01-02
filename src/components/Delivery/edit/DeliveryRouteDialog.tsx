@@ -1,13 +1,12 @@
 import React, {useState} from "react";
 import Department from "../../../class/depots/Department";
-import DeliveryOverviewService from "../../../hooks/DeliveryOverviewService";
+import DeliveryService from "../../../hooks/DeliveryService";
 import pl from "../../../i18n/translate";
-import {pickupMethodLabel} from "../../Deliveries/deliveryLabels";
-import {pickupPointLabel} from "../../Deliveries/details/pickupPointLabels";
+import {pickupPointLabel} from "../pickupPointLabels";
 import {PickupPointDetails} from "../../PickupPoints/model/PickupPoint";
 import {isEndpointComplete} from "../create/deliveryCreateModel";
 import DeliveryEndpointFields from "../create/DeliveryEndpointFields";
-import {deliveryMethodLabel} from "../deliveryLabels";
+import {deliveryMethodLabel, pickupMethodLabel} from "../deliveryLabels";
 import {Delivery, DeliveryEndpoint, deliveryMethods, pickupMethods} from "../model/Delivery";
 import DeliveryEditDialog from "./DeliveryEditDialog";
 import {DeliveryRouteInput, routePlan} from "./deliveryPlan";
@@ -31,12 +30,12 @@ function DeliveryRouteDialog({delivery, departments, pickupPoints, onClose, onSa
         origin: input(delivery.origin),
         destination: input(delivery.destination),
     });
-    const labels = pl.deliveryOverview;
+    const labels = pl.deliveries;
 
     return (
         <DeliveryEditDialog title={labels.edit.route}
                             complete={isEndpointComplete(route.origin) && isEndpointComplete(route.destination)}
-                            save={() => DeliveryOverviewService.changePlan(delivery.id, routePlan(delivery, route))}
+                            save={() => DeliveryService.changePlan(delivery.id, routePlan(delivery, route))}
                             onClose={onClose} onSaved={onSaved}>
             <DeliveryEndpointFields value={route.origin} departments={departments} methods={pickupMethods}
                                     methodLabel={pickupMethodLabel} labels={{

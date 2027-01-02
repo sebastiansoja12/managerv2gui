@@ -20,7 +20,7 @@ function DeliveryEditDialog({title, complete = true, save, onClose, onSaved, chi
     const submit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (!complete) {
-            setError(pl.deliveryOverview.create.required);
+            setError(pl.deliveries.create.required);
             return;
         }
         setError(null);

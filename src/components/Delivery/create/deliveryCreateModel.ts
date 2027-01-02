@@ -1,4 +1,4 @@
-import DeliveryOverviewService from "../../../hooks/DeliveryOverviewService";
+import DeliveryService from "../../../hooks/DeliveryService";
 import PalletService from "../../../hooks/PalletService";
 import ShipmentService from "../../../hooks/ShipmentService";
 import {CreateDeliveryRequest, DeliveryKind, DeliveryMethod, DeliveryTarget, DeliveryTargetType, DeriveDeliveryRequest,
@@ -88,8 +88,8 @@ const deriveRequest = ({destination, signatureRequired}: DeliveryForm,
 export const createDelivery = async (form: DeliveryForm): Promise<string> => {
     const target = await findTarget(form.target);
     if (form.kind === "NEW") {
-        return (await DeliveryOverviewService.create(createRequest(form, target))).data;
+        return (await DeliveryService.create(createRequest(form, target))).data;
     }
     const source = await findTarget(form.source);
-    return (await DeliveryOverviewService.createDerived(deriveRequest(form, form.kind, target, source))).data;
+    return (await DeliveryService.createDerived(deriveRequest(form, form.kind, target, source))).data;
 };

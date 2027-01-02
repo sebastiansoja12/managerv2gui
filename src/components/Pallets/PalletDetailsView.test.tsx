@@ -19,7 +19,7 @@ jest.mock("../../hooks/PalletService", () => ({
     default: {getByTrackingNumber: jest.fn(), addShipments: jest.fn(), removeShipment: jest.fn(), setMaxWeight: jest.fn(), getHistory: jest.fn(), assignCarrier: jest.fn(), changeStatus: jest.fn(), getDocument: jest.fn(), update: jest.fn(), changeDepartments: jest.fn(), scan: jest.fn(), cancel: jest.fn(), revertLoading: jest.fn(), unload: jest.fn()},
 }));
 jest.mock("../../hooks/ShipmentService", () => ({__esModule: true, default: {getDetailsByTrackingNumber: jest.fn(), getByTrackingNumber: jest.fn(), search: jest.fn()}}));
-jest.mock("../../hooks/DeliveryService", () => ({__esModule: true, default: {getByPalletId: jest.fn()}}));
+jest.mock("../../hooks/DeliveryService", () => ({__esModule: true, default: {getLatest: jest.fn()}}));
 jest.mock("../../hooks/CarrierService", () => ({__esModule: true, default: {findAll: jest.fn(), create: jest.fn(), addDriver: jest.fn(), addVehicle: jest.fn()}}));
 jest.mock("../../hooks/DepartmentService", () => ({__esModule: true, default: {getAll: jest.fn()}}));
 
@@ -63,7 +63,7 @@ describe("PalletDetailsView", () => {
         departmentService.getAll.mockResolvedValue({data: [
             {departmentId: 10, departmentCode: {value: "KT1"}, address: {city: "Katowice"}},
         ]} as never);
-        deliveryService.getByPalletId.mockRejectedValue({status: 404});
+        deliveryService.getLatest.mockRejectedValue({status: 404});
         carrierService.findAll.mockResolvedValue({status: 200, data: [
             {carrierId: 1, name: "Trans-Pol", taxId: "1234567890", defaultTransportType: "EXTERNAL_CARRIER", active: true,
                 drivers: [{driverId: 5, firstName: "Jan", lastName: "Kowalski", phone: "500600700", active: true}],
@@ -94,6 +94,7 @@ describe("PalletDetailsView", () => {
 
         expect(await screen.findByText("FTM-1")).toBeInTheDocument();
         expect(screen.getByText(pl.pallets.details.delivery.empty)).toBeInTheDocument();
+        expect(deliveryService.getLatest).toHaveBeenCalledWith({type: "PALLET", id: "pallet-1"});
         expect(screen.getAllByText("KT1 · Katowice").length).toBeGreaterThan(0);
         expect(await screen.findByText(pl.pallets.history.events.SHIPMENTS_ADDED)).toBeInTheDocument();
         expect(screen.getByText(pl.pallets.history.events.CREATED)).toBeInTheDocument();

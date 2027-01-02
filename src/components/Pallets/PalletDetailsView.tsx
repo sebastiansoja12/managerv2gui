@@ -41,8 +41,8 @@ import ShipmentService from "../../hooks/ShipmentService";
 import pl from "../../i18n/translate";
 import Department from "../../class/depots/Department";
 import {AppTabDefinition} from "../AppShell/types";
-import {Delivery} from "../Deliveries/model/Delivery";
-import {deliveryLifecycleLabel, deliveryMethodLabel, deliveryStatusLabel, formatDeliveryDateTime} from "../Deliveries/deliveryLabels";
+import {Delivery} from "../Delivery/model/Delivery";
+import {deliveryMethodLabel, deliveryPath, deliveryStatusLabel, formatDeliveryDateTime} from "../Delivery/deliveryLabels";
 import {ShipmentDetailsDto, ShipmentDto} from "../Shipment/dto/ShipmentDto";
 import {PalletDto, PalletHistoryEntryDto} from "./model/Pallet";
 import PalletAddShipmentsDialog from "./PalletAddShipmentsDialog";
@@ -200,7 +200,7 @@ function PalletDetailsView({onOpenTab}: PalletDetailsViewProps) {
         }
         let active = true;
         setDeliveryLoading(true);
-        DeliveryService.getByPalletId(pallet.palletId)
+        DeliveryService.getLatest({type: "PALLET", id: pallet.palletId})
             .then((response) => active && setDelivery(response.data))
             .catch(() => active && setDelivery(null))
             .finally(() => active && setDeliveryLoading(false));
@@ -655,7 +655,7 @@ function PalletDetailsView({onOpenTab}: PalletDetailsViewProps) {
                                         variant="outlined"
                                         onClick={() => onOpenTab({
                                             label: `${pl.deliveries.detailsTitle} ${delivery.id}`,
-                                            path: `/deliveries/${encodeURIComponent(delivery.id)}/edit`,
+                                            path: deliveryPath(delivery.id),
                                         })}
                                     >
                                         {translations.delivery.open}
@@ -667,11 +667,10 @@ function PalletDetailsView({onOpenTab}: PalletDetailsViewProps) {
                             ) : delivery ? (
                                 <dl className="pallet-definition-list">
                                     <div><dt>{translations.delivery.id}</dt><dd className="pallet-code">{delivery.id}</dd></div>
-                                    <div><dt>{translations.delivery.status}</dt><dd>{deliveryStatusLabel(delivery.deliveryStatus)}</dd></div>
-                                    <div><dt>{translations.delivery.lifecycle}</dt><dd>{deliveryLifecycleLabel(delivery.lifecycleStatus)}</dd></div>
-                                    <div><dt>{translations.delivery.method}</dt><dd>{deliveryMethodLabel(delivery.method)}</dd></div>
+                                    <div><dt>{translations.delivery.status}</dt><dd>{deliveryStatusLabel(delivery.status)}</dd></div>
+                                    <div><dt>{translations.delivery.method}</dt><dd>{deliveryMethodLabel(delivery.destination.method)}</dd></div>
                                     <div><dt>{translations.delivery.created}</dt><dd>{formatDeliveryDateTime(delivery.createdAt)}</dd></div>
-                                    <div><dt>{translations.delivery.delivered}</dt><dd>{formatDeliveryDateTime(delivery.deliveredAt)}</dd></div>
+                                    <div><dt>{pl.deliveries.closedAt}</dt><dd>{formatDeliveryDateTime(delivery.closedAt)}</dd></div>
                                     <div><dt>{translations.delivery.steps}</dt><dd>{delivery.steps.length}</dd></div>
                                 </dl>
                             ) : (
