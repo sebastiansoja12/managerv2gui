@@ -19,7 +19,7 @@ describe("DeliveryOverviewService", () => {
             hideClosed: false, text: "", attemptResults: []}, sort);
 
         expect(mockRequest).toHaveBeenCalledWith(expect.objectContaining({
-            url: "/v2/deliveries/query",
+            url: "/deliveries/query",
             params: {page: 0, size: 25, sort: "CREATED", direction: "DESC", statuses: "CREATED,IN_PROGRESS",
                 hideCanceled: true},
         }));
@@ -50,7 +50,7 @@ describe("DeliveryOverviewService", () => {
         });
 
         expect(mockRequest).toHaveBeenCalledWith(expect.objectContaining({
-            method: "POST", url: "/v2/deliveries/derived"}));
+            method: "POST", url: "/deliveries/derived"}));
         expect(data).toBe("d-2");
     });
 
@@ -68,9 +68,9 @@ describe("DeliveryOverviewService", () => {
         await DeliveryOverviewService.changePlan("d-1", plan);
 
         expect(mockRequest.mock.calls.map(([{method, url, data}]) => [method, url, data])).toEqual([
-            ["PUT", "/v2/deliveries/d-1/carriers", carrier],
-            ["DELETE", "/v2/deliveries/d-1/carriers", undefined],
-            ["PUT", "/v2/deliveries/d-1/plans", plan],
+            ["PUT", "/deliveries/d-1/carriers", carrier],
+            ["DELETE", "/deliveries/d-1/carriers", undefined],
+            ["PUT", "/deliveries/d-1/plans", plan],
         ]);
     });
 });
