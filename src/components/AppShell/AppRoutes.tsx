@@ -4,9 +4,7 @@ import OrganizationChat from "../Chat/OrganizationChat";
 import Couriers from "../Couriers/Couriers";
 import MyCourierSettings from "../Couriers/MyCourierSettings";
 import CourierDetails from "../Couriers/CourierDetails";
-import CourierDeliveries from "../Deliveries/CourierDeliveries";
-import Deliveries from "../Deliveries/Deliveries";
-import DeliveryEdit from "../Deliveries/DeliveryEdit";
+import CourierDeliveries from "../Delivery/courierWork/CourierDeliveries";
 import DeliveryDetails from "../Delivery/DeliveryDetails";
 import DeliveryList from "../Delivery/DeliveryList";
 import Departments from "../Departments";
@@ -115,11 +113,9 @@ function AppRoutes({onOpenTab, operationalProfile = "warehouse", location}: AppR
             <Route path="incidents/:incidentId" element={guarded("/incidents/1", <IncidentDetails onOpenTab={onOpenTab}/>)}/>
             <Route path="fleet-map" element={guarded("/fleet-map", <FleetTrackingMap/>)}/>
             <Route path="warehouse-map" element={guarded("/warehouse-map", <WarehouseMap/>)}/>
-            <Route path="deliveries" element={guarded("/deliveries", <Deliveries key="all"/>)}/>
-            <Route path="deliveries/incomplete" element={guarded("/deliveries/incomplete", <Deliveries key="incomplete" variant="incomplete"/>)}/>
-            <Route path="deliveries/overview" element={guarded("/deliveries/overview", <DeliveryList/>)}/>
-            <Route path="deliveries/overview/:deliveryId" element={guarded("/deliveries/overview/1", <DeliveryDetails/>)}/>
-            <Route path="deliveries/:deliveryId/edit" element={guarded("/deliveries/1/edit", <DeliveryEdit/>)}/>
+            <Route path="deliveries" element={guarded("/deliveries", <DeliveryList key="all"/>)}/>
+            <Route path="deliveries/incomplete" element={guarded("/deliveries/incomplete", <DeliveryList key="incomplete" incomplete/>)}/>
+            <Route path="deliveries/:deliveryId" element={guarded("/deliveries/1", <DeliveryDetails/>)}/>
             <Route path="returns/:returnId" element={guardedReturns(<Returns onOpenTab={onOpenTab}/>)}/>
             <Route path="couriers" element={guarded("/couriers", <Couriers/>)}/>
             <Route path="couriers/:supplierCode" element={guarded("/couriers", <CourierDetails/>)}/>

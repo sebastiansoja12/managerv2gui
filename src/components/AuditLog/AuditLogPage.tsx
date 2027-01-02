@@ -10,6 +10,7 @@ import ShipmentService from "../../hooks/ShipmentService";
 import UserManagementService from "../../hooks/UserManagementService";
 import pl from "../../i18n/translate";
 import {AppTabDefinition} from "../AppShell/types";
+import {deliveryPath} from "../Delivery/deliveryLabels";
 import {User} from "../Users/model/User";
 import AuditLogChanges from "./AuditLogChanges";
 import {
@@ -155,7 +156,7 @@ function AuditLogPage({onOpenTab}: AuditLogPageProps) {
         if (entry.resourceType === "DELIVERY") {
             onOpenTab?.({
                 label: `${pl.deliveries.detailsTitle} ${entry.resourceId}`,
-                path: `/deliveries/${encodeURIComponent(entry.resourceId)}/edit`,
+                path: deliveryPath(entry.resourceId),
             });
             return;
         }

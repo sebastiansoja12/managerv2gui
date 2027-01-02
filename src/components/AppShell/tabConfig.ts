@@ -19,7 +19,6 @@ export const tabTitles = (): Record<string, string> => ({
     "/warehouse-map": pl.navigation.warehouseMap,
     "/deliveries": pl.navigation.allDeliveries,
     "/deliveries/incomplete": pl.navigation.incompleteDeliveries,
-    "/deliveries/overview": pl.deliveryOverview.title,
     "/couriers": pl.navigation.couriers,
     "/vehicles": pl.navigation.vehicles,
     "/pallets": pl.navigation.pallets,
@@ -54,13 +53,9 @@ export const normalizePath = (path: string) => path === "/shipments" ? "/shipmen
 
 export const getTabTitle = (path: string) => {
     const normalizedPath = normalizePath(path);
-    const deliveryEditMatch = normalizedPath.match(/^\/deliveries\/([^/]+)\/edit$/);
-    if (deliveryEditMatch) {
-        return `${pl.deliveries.detailsTitle} ${decodeURIComponent(deliveryEditMatch[1])}`;
-    }
-    const deliveryOverviewMatch = normalizedPath.match(/^\/deliveries\/overview\/([^/]+)$/);
-    if (deliveryOverviewMatch) {
-        return `${pl.deliveries.detailsTitle} ${decodeURIComponent(deliveryOverviewMatch[1])}`;
+    const deliveryMatch = normalizedPath.match(/^\/deliveries\/(?!incomplete$)([^/]+)$/);
+    if (deliveryMatch) {
+        return `${pl.deliveries.detailsTitle} ${decodeURIComponent(deliveryMatch[1])}`;
     }
     const shipmentTrackingEditMatch = normalizedPath.match(/^\/shipments\/tracking\/([^/]+)\/edit$/);
     if (shipmentTrackingEditMatch) {

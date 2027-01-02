@@ -65,7 +65,7 @@ export const isPathAllowedForProfile = (path: string, profile: OperationalProfil
         return profile === "warehouse";
     }
 
-    if (/^\/deliveries\/[^/]+\/edit$/.test(path) || /^\/deliveries\/overview\/[^/]+$/.test(path)) {
+    if (/^\/deliveries\/[^/]+$/.test(path)) {
         return profile === "warehouse";
     }
 
@@ -105,9 +105,6 @@ export const isPathAllowedForProfile = (path: string, profile: OperationalProfil
         "/returns",
         "/incidents",
         "/deliveries",
-        "/deliveries/incomplete",
-        "/deliveries/overview",
-        "/deliveries/create",
         "/courier-deliveries",
         "/analytics",
         "/audit-log",

@@ -163,7 +163,7 @@ describe("AuditLogPage", () => {
         expect(onOpenTab).toHaveBeenLastCalledWith(expect.objectContaining({path: "/pallets/by-id/5"}));
 
         fireEvent.click(screen.getByRole("button", {name: linkName("DELIVERY", "d-9")}));
-        expect(onOpenTab).toHaveBeenLastCalledWith(expect.objectContaining({path: "/deliveries/d-9/edit"}));
+        expect(onOpenTab).toHaveBeenLastCalledWith(expect.objectContaining({path: "/deliveries/d-9"}));
     });
 
     it("shows the empty and the error state", async () => {

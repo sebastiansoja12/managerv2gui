@@ -52,7 +52,7 @@ import {Language, translations} from "../../i18n";
 import {clearStoredTabs} from "../AppShell/tabStorage";
 import {arePickupPointsDisabled, useTenantCapabilities} from "../AppShell/TenantCapabilitiesContext";
 import DeliveryCreateDialog from "../Delivery/DeliveryCreateDialog";
-import {deliveryOverviewPath} from "../Delivery/deliveryLabels";
+import {deliveryPath} from "../Delivery/deliveryLabels";
 import PalletCreateDialog from "../Pallets/PalletCreateDialog";
 import HomeModuleTiles from "../Home/HomeModuleTiles";
 import {emitOnboardingEvent} from "../Onboarding/onboardingEvents";
@@ -80,7 +80,6 @@ const SHIPMENTS_GROUP = "shipments";
 const PALLETS_GROUP = "pallets";
 const TRANSPORT_GROUP = "transport";
 const DELIVERIES_GROUP = "deliveries";
-const NEW_DELIVERIES_GROUP = "new-deliveries";
 
 // Longer sections take two columns in the main navigation panel to keep it short.
 const SINGLE_COLUMN_ITEM_LIMIT = 4;
@@ -271,16 +270,8 @@ function Navbar({
                         {label: pl.navigation.allDeliveries, path: '/deliveries', icon: ViewList},
                         {label: pl.navigation.courierDeliveries, path: '/courier-deliveries', icon: LocalShipping},
                         {label: pl.navigation.incompleteDeliveries, path: '/deliveries/incomplete', icon: ReportProblemOutlined},
-                    ],
-                },
-                {
-                    key: NEW_DELIVERIES_GROUP,
-                    label: pl.deliveryOverview.menuTitle,
-                    icon: Send,
-                    items: [
-                        {label: pl.deliveryOverview.title, path: '/deliveries/overview', icon: ViewList},
                         {
-                            label: pl.deliveryOverview.create.title,
+                            label: pl.deliveries.create.title,
                             path: '/deliveries/create',
                             icon: Add,
                             onSelect: () => {
@@ -340,7 +331,7 @@ function Navbar({
         },
         {label: pl.navigation.palletFromShipments, path: '/pallets/create-from-shipments', icon: ViewList},
         {
-            label: pl.deliveryOverview.create.title,
+            label: pl.deliveries.create.title,
             path: '/deliveries/create',
             icon: Send,
             onSelect: () => {
@@ -880,8 +871,8 @@ function Navbar({
                 onCreated={(deliveryId) => {
                     setDeliveryCreateOpen(false);
                     onOpenTab(deliveryId
-                        ? {label: `${pl.deliveries.detailsTitle} ${deliveryId}`, path: deliveryOverviewPath(deliveryId)}
-                        : {label: pl.deliveryOverview.title, path: "/deliveries/overview"});
+                        ? {label: `${pl.deliveries.detailsTitle} ${deliveryId}`, path: deliveryPath(deliveryId)}
+                        : {label: pl.navigation.allDeliveries, path: "/deliveries"});
                 }}
             />}
         </header>
