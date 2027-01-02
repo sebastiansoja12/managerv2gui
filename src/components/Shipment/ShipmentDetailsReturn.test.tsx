@@ -19,7 +19,8 @@ jest.mock("../../hooks/ShipmentService", () => ({__esModule: true, default: {
     getDetailsByTrackingNumber: jest.fn(),
 }}));
 jest.mock("../../hooks/DeliveryService", () => ({__esModule: true, default: {
-    getByTrackingNumber: jest.fn(),
+    getLatest: jest.fn(),
+    getRelations: jest.fn(),
 }}));
 jest.mock("../../hooks/DepartmentService", () => ({__esModule: true, default: {
     getAll: jest.fn().mockResolvedValue({data: []}),
@@ -50,32 +51,29 @@ const returnPackage = {
 };
 const delivery = {
     id: "delivery-123",
-    targetType: "SHIPMENT",
-    targetId: shipment.shipmentId.value,
-    shipmentId: shipment.shipmentId.value,
-    type: "OUTBOUND",
-    deliveryStatus: "DELIVERY",
-    lifecycleStatus: "CREATED",
-    originDepartmentId: "3",
-    destinationDepartmentId: "5",
-    pickupMethod: "DEPARTMENT",
-    method: "COURIER",
-    pickupPointId: null,
-    deliveryPickupPointId: null,
+    target: {type: "SHIPMENT", id: "6805406359141427429"},
+    status: "IN_PROGRESS",
+    cancelReason: null,
+    origin: {departmentId: "12", method: "DEPARTMENT", pickupPointId: null},
+    destination: {departmentId: "5", method: "COURIER", pickupPointId: null},
+    carrier: {supplierId: "7", vehicleId: null},
+    collectedBy: null,
+    currentDepartmentId: "12",
+    acceptedAt: null,
+    conditions: null,
     createdAt: "2026-10-07T17:00:00",
-    plannedAt: null,
-    deliveredAt: null,
+    closedAt: null,
     steps: [{
         stepNumber: 1,
-        attemptedAt: "2026-10-07T17:00:00",
-        outcome: "IN_PROGRESS",
-        deliveryStatus: "DELIVERY",
+        status: "OUT_FOR_DELIVERY",
+        location: {type: "COURIER", departmentId: "12", pickupPointId: null},
+        attemptResult: null,
+        occurredAt: "2026-10-07T17:00:00",
         userId: "42",
-        departmentId: "12",
-        supplierId: "7",
-        vehicleId: null,
+        carrier: {supplierId: "7", vehicleId: null},
         comment: "Przekazano kurierowi",
-        failureReason: null,
+        signatureId: null,
+        handoverReceipt: null,
     }],
 };
 
@@ -93,7 +91,7 @@ const renderDetails = (byTracking: boolean) => render(
 describe("ShipmentDetails return data from Manager", () => {
     beforeEach(() => {
         jest.clearAllMocks();
-        (DeliveryService.getByTrackingNumber as jest.Mock).mockRejectedValue({status: 404});
+        (DeliveryService.getLatest as jest.Mock).mockRejectedValue({status: 404});
         (DepartmentService.getAll as jest.Mock).mockResolvedValue({data: []});
         (TenantConfigurationService.getCurrentShipmentConfiguration as jest.Mock).mockResolvedValue({data: {}});
         (PickupPointService.getById as jest.Mock).mockResolvedValue({data: {code: "KS_1"}});
@@ -157,8 +155,8 @@ describe("ShipmentDetails return data from Manager", () => {
             data: {shipment, routeLog: null, returnPackage: null},
             status: 200,
         });
-        (DeliveryService.getByTrackingNumber as jest.Mock).mockResolvedValue({
-            data: {...delivery, method: "PICKUP_POINT", deliveryPickupPointId},
+        (DeliveryService.getLatest as jest.Mock).mockResolvedValue({
+            data: {...delivery, destination: {departmentId: "5", method: "PICKUP_POINT", pickupPointId: deliveryPickupPointId}},
             status: 200,
         });
 
@@ -174,20 +172,43 @@ describe("ShipmentDetails return data from Manager", () => {
             data: {shipment, routeLog: null, returnPackage: null},
             status: 200,
         });
-        (DeliveryService.getByTrackingNumber as jest.Mock).mockResolvedValue({data: delivery, status: 200});
+        (DeliveryService.getLatest as jest.Mock).mockResolvedValue({data: delivery, status: 200});
 
         renderDetails(false);
 
         const deliveryPanel = await screen.findByRole("region", {name: pl.deliveries.informationTitle});
         expect(await within(deliveryPanel).findByText("delivery-123")).toBeInTheDocument();
-        expect(within(deliveryPanel).getAllByText(pl.deliveries.status.DELIVERY).length).toBeGreaterThan(0);
+        expect(within(deliveryPanel).getAllByText(pl.deliveries.status.IN_PROGRESS)).toHaveLength(2);
+        expect(within(deliveryPanel).getByText(pl.deliveries.stepStatus.OUT_FOR_DELIVERY)).toBeInTheDocument();
         expect(within(deliveryPanel).getByText("42")).toBeInTheDocument();
         expect(within(deliveryPanel).getByRole("button", {name: pl.deliveries.detailsTitle})).toBeInTheDocument();
         fireEvent.click(within(deliveryPanel).getByRole("button", {name: pl.deliveries.showAttempts}));
         expect(await screen.findByText(pl.deliveries.attemptsDialogTitle)).toBeInTheDocument();
         expect(screen.getByText("Przekazano kurierowi")).toBeInTheDocument();
         expect(screen.getByText(pl.deliveries.stepNumberLabel + " 1")).toBeInTheDocument();
-        expect(DeliveryService.getByTrackingNumber).toHaveBeenCalledWith("MGR-10");
+        expect(DeliveryService.getLatest).toHaveBeenCalledWith({type: "SHIPMENT", id: "6805406359141427429"});
+    });
+
+    it("says in the overview and in the steps that a pallet delivery replaced the delivery", async () => {
+        (ShipmentService.getDetailsByTrackingNumber as jest.Mock).mockResolvedValue({
+            data: {shipment, routeLog: null, returnPackage: null},
+            status: 200,
+        });
+        (DeliveryService.getLatest as jest.Mock).mockResolvedValue({
+            data: {...delivery, status: "CANCELED", cancelReason: "CONSOLIDATED"}, status: 200});
+        (DeliveryService.getRelations as jest.Mock).mockResolvedValue({status: 200, data: [{
+            earlierDeliveryId: delivery.id, laterDeliveryId: "pallet-run", type: "CONSOLIDATION",
+            createdAt: "2026-12-29T12:00:00"}]});
+
+        renderDetails(false);
+
+        const deliveryPanel = within(await screen.findByRole("region", {name: pl.deliveries.informationTitle}));
+        expect(await deliveryPanel.findByText(pl.deliveries.cancelReason.CONSOLIDATED)).toBeInTheDocument();
+        expect(await deliveryPanel.findByRole("link", {name: pl.deliveries.details.openPalletDelivery}))
+            .toHaveAttribute("href", "/deliveries/pallet-run");
+        fireEvent.click(deliveryPanel.getByRole("button", {name: pl.deliveries.showAttempts}));
+        expect(within(await screen.findByRole("dialog")).getByText(pl.deliveries.cancelReason.CONSOLIDATED))
+            .toBeInTheDocument();
     });
 
     it("renders the complete backend-ready workspace and keeps shipment operations in the dropdown", async () => {

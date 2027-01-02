@@ -4691,6 +4691,10 @@
     padding: 12px 16px 16px;
 }
 
+:is(.shipment-delivery-content, .shipment-delivery-history-content) .delivery-replaced {
+    margin-bottom: 12px;
+}
+
 .shipment-delivery-error {
     color: var(--brand-danger, #f87171);
     justify-content: space-between;

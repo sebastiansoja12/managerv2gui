@@ -49,7 +49,7 @@ import {
 } from "./dto/ShipmentDto";
 import pl from "../../i18n/translate";
 import {AppTabDefinition} from "../AppShell/types";
-import {departmentCodeLabel, formatDeliveryDateTime} from "../Deliveries/deliveryLabels";
+import {departmentCodeLabel, formatDeliveryDateTime} from "../Delivery/deliveryLabels";
 import {exportShipmentExcel, exportShipmentsExcel} from "./shipmentExcelExport";
 import {
     createShipmentSavedView,

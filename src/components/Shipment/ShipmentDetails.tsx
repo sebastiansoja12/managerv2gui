@@ -61,7 +61,7 @@ import {getBackendErrorMessage} from "../../api/errorMessage";
 import RouteLogRecord from "../RouteLog/model/RouteLogRecord";
 import {processTypeLabel} from "../RouteLog/processTypeLabel";
 import {
-    DeliveryMethodDto,
+    deliveryMethods,
     PersonApi,
     PersonType,
     PickupMethodDto,
@@ -80,20 +80,18 @@ import ShipmentIncidentCard from "./ShipmentIncidentCard";
 import ShipmentAddressRouteMap from "./ShipmentAddressRouteMap";
 import ShipmentDepartmentRoute from "./ShipmentDepartmentRoute";
 import {ReturnPackageDto} from "../Returns/model/ReturnPackage";
-import {Delivery} from "../Deliveries/model/Delivery";
-import {useDeliveryPeople} from "../Deliveries/details/useDeliveryPeople";
+import {Delivery} from "../Delivery/model/Delivery";
+import {useDeliveryPeople} from "../Delivery/useDeliveryPeople";
+import {useDeliveryRelations} from "../Delivery/useDeliveryRelations";
 import {ShipmentDocument, ShipmentIncidentNoteType, ShipmentNote} from "./dto/ShipmentContentDto";
 import {IncidentCategory, IncidentResolution} from "../Incidents/model/Incident";
 import {emitOnboardingEvent} from "../Onboarding/onboardingEvents";
-import {
-    deliveryLifecycleLabel,
-    deliveryMethodLabel,
-    deliveryOutcomeLabel,
-    deliveryStatusLabel,
-    deliveryStepCommentText,
-    departmentCodeLabel,
-    formatDeliveryDateTime,
-} from "../Deliveries/deliveryLabels";
+import DeliveryReplacedNotice from "../Delivery/DeliveryReplacedNotice";
+import DeliveryStatusBadge from "../Delivery/DeliveryStatusBadge";
+import {deliveryAttemptResultLabel, deliveryMethodLabel, deliveryPath, deliveryStatusLabel, deliveryStepStatusLabel,
+    deliveryStepTone, departmentCodeLabel, formatDeliveryDateTime, pickupMethodLabel,
+    sortSteps} from "../Delivery/deliveryLabels";
+import "../Delivery/styles/deliveries.css";
 
 type Notice = {
     severity: "success" | "error" | "info";
@@ -267,6 +265,8 @@ const ShipmentDetails: React.FC = () => {
     const [shipment, setShipment] = useState<ShipmentDto | null>(null);
     const [delivery, setDelivery] = useState<Delivery | null>(null);
     const {userName, courierCode} = useDeliveryPeople();
+    const {relations: deliveryRelations} = useDeliveryRelations(
+        delivery?.cancelReason === "CONSOLIDATED" ? delivery.id : undefined);
     const [loadingDelivery, setLoadingDelivery] = useState<boolean>(false);
     const [deliveryError, setDeliveryError] = useState<string | null>(null);
     const [deliveryReloadKey, setDeliveryReloadKey] = useState<number>(0);
@@ -334,21 +334,21 @@ const ShipmentDetails: React.FC = () => {
         .filter((code): code is string => Boolean(code)), [details]);
     const recentDetails = useMemo(() => details.slice(0, 5), [details]);
     const destinationDepartment = useMemo(() => {
-        const destinationDepartmentId = delivery?.destinationDepartmentId;
+        const destinationDepartmentId = delivery?.destination.departmentId;
         if (!destinationDepartmentId) {
             return null;
         }
 
         return departments.find((department) => String(department.departmentId) === destinationDepartmentId) || null;
-    }, [delivery?.destinationDepartmentId, departments]);
+    }, [delivery?.destination.departmentId, departments]);
     const originDepartment = useMemo(() => {
-        const originDepartmentId = delivery?.originDepartmentId;
+        const originDepartmentId = delivery?.origin.departmentId;
         if (!originDepartmentId) {
             return null;
         }
 
         return departments.find((department) => String(department.departmentId) === originDepartmentId) || null;
-    }, [delivery?.originDepartmentId, departments]);
+    }, [delivery?.origin.departmentId, departments]);
     const currentDepartment = useMemo(() => {
         const currentDepartmentId = delivery?.currentDepartmentId;
         if (!currentDepartmentId) {
@@ -365,8 +365,8 @@ const ShipmentDetails: React.FC = () => {
         shipment
         && !shipment.locked
         && draftShipmentStatuses.includes(shipment.shipmentStatus)
-        && Boolean(delivery?.originDepartmentId)
-        && Boolean(delivery?.destinationDepartmentId)
+        && Boolean(delivery?.origin.departmentId)
+        && Boolean(delivery?.destination.departmentId)
         && cancellationWindowTimeLeft !== null
         && cancellationWindowTimeLeft > 0
     );
@@ -626,8 +626,8 @@ const ShipmentDetails: React.FC = () => {
     }, [contentReloadKey, shipment?.trackingNumber?.value]);
 
     useEffect(() => {
-        const currentTrackingNumber = shipment?.trackingNumber?.value;
-        if (!currentTrackingNumber) {
+        const shipmentId = shipment?.shipmentId?.value;
+        if (!shipmentId) {
             setDelivery(null);
             setLoadingDelivery(false);
             setDeliveryError(null);
@@ -637,7 +637,7 @@ const ShipmentDetails: React.FC = () => {
         let active = true;
         setLoadingDelivery(true);
         setDeliveryError(null);
-        DeliveryService.getByTrackingNumber(currentTrackingNumber)
+        DeliveryService.getLatest({type: "SHIPMENT", id: String(shipmentId)})
             .then((response) => {
                 if (active) {
                     setDelivery(response.data);
@@ -665,7 +665,7 @@ const ShipmentDetails: React.FC = () => {
         return () => {
             active = false;
         };
-    }, [deliveryReloadKey, shipment?.trackingNumber?.value]);
+    }, [deliveryReloadKey, shipment?.shipmentId?.value]);
 
     useEffect(() => {
         DepartmentService.getAll()
@@ -675,7 +675,7 @@ const ShipmentDetails: React.FC = () => {
 
     useEffect(() => {
         let active = true;
-        const pickupPointId = delivery?.deliveryPickupPointId;
+        const pickupPointId = delivery?.destination.pickupPointId;
 
         setDeliveryPickupPointCode(null);
         if (pickupPointId) {
@@ -695,7 +695,7 @@ const ShipmentDetails: React.FC = () => {
         return () => {
             active = false;
         };
-    }, [delivery?.deliveryPickupPointId]);
+    }, [delivery?.destination.pickupPointId]);
 
     useEffect(() => {
         let active = true;
@@ -785,10 +785,10 @@ const ShipmentDetails: React.FC = () => {
             serviceLevel: shipment.serviceLevel,
             priceAmount: String(shipment.price?.amount ?? ""),
             currency: shipment.price?.currency || "PLN",
-            pickupMethod: (delivery?.pickupMethod as PickupMethodDto | null) || "DEPARTMENT",
-            deliveryMethod: (delivery?.method as DeliveryMethodDto | null) || "COURIER",
-            pickupPointId: delivery?.pickupPointId || undefined,
-            deliveryPickupPointId: delivery?.deliveryPickupPointId ? {value: delivery.deliveryPickupPointId} : null,
+            pickupMethod: delivery?.origin.method as PickupMethodDto | null || "DEPARTMENT",
+            deliveryMethod: deliveryMethods.find((method) => method === delivery?.destination.method) || "COURIER",
+            pickupPointId: delivery?.origin.pickupPointId || undefined,
+            deliveryPickupPointId: delivery?.destination.pickupPointId ? {value: delivery.destination.pickupPointId} : null,
             deliveryPickupPointCode,
         };
 
@@ -1093,9 +1093,7 @@ const ShipmentDetails: React.FC = () => {
         return <div className="shipment-workspace-empty">{emptyMessages[activeWorkspaceTab]}</div>;
     };
 
-    const latestDeliveryStep = delivery?.steps.reduce((latest, step) => (
-        !latest || step.stepNumber > latest.stepNumber ? step : latest
-    ), undefined as Delivery["steps"][number] | undefined);
+    const latestDeliveryStep = sortSteps(delivery?.steps || []).at(-1);
 
     return (
         <div className="shipments-page shipment-cc-page">
@@ -1367,10 +1365,10 @@ const ShipmentDetails: React.FC = () => {
                                         <div className="shipment-dashboard-additional">
                                             <strong>{pl.shipments.dashboard.additionalInformation}</strong>
                                             <div>
-                                                <span>{pl.shipments.summary.pickupPoint}: <b>{delivery?.pickupPointId || pl.common.dash}</b></span>
+                                                <span>{pl.shipments.summary.pickupPoint}: <b>{delivery?.origin.pickupPointId || pl.common.dash}</b></span>
                                                 <span>{pl.shipments.summary.deliveryPickupPoint}: <b>{deliveryPickupPointCode || pl.common.dash}</b></span>
-                                                <span>{pl.shipments.form.fields.pickupMethod}: <b>{delivery?.pickupMethod ? pl.shipments.pickupMethod[delivery.pickupMethod as PickupMethodDto] : pl.common.dash}</b></span>
-                                                <span>{pl.shipments.form.fields.deliveryMethod}: <b>{delivery?.method ? pl.shipments.deliveryMethod[delivery.method as DeliveryMethodDto] : pl.common.dash}</b></span>
+                                                <span>{pl.shipments.form.fields.pickupMethod}: <b>{delivery?.origin.method ? pickupMethodLabel(delivery.origin.method as PickupMethodDto) : pl.common.dash}</b></span>
+                                                <span>{pl.shipments.form.fields.deliveryMethod}: <b>{deliveryMethodLabel(delivery?.destination.method || null)}</b></span>
                                                 <span>{pl.shipments.form.fields.priority}: <b>{pl.shipments.priority[shipment.shipmentPriority]}</b></span>
                                                 <span>{pl.shipments.form.fields.issuerCountry}: <b>{shipment.sender.countryCode || pl.common.dash}</b></span>
                                                 <span>{pl.shipments.form.fields.receiverCountry}: <b>{shipment.recipient.countryCode || pl.common.dash}</b></span>
@@ -1389,8 +1387,7 @@ const ShipmentDetails: React.FC = () => {
                                                 <span><LocalShipping fontSize="small" /></span>
                                                 <Typography variant="h6">{pl.deliveries.informationTitle}</Typography>
                                             </div>
-                                            {delivery ? <Chip className={`tm-status tm-status-${String(delivery.deliveryStatus || "unknown").toLowerCase()}`}
-                                                label={deliveryStatusLabel(delivery.deliveryStatus)} size="small" /> : null}
+                                            {delivery ? <DeliveryStatusBadge status={delivery.status} /> : null}
                                         </div>
 
                                         <div className="shipment-delivery-content">
@@ -1405,33 +1402,30 @@ const ShipmentDetails: React.FC = () => {
                                                 </div>
                                             ) : delivery ? (
                                                 <>
+                                                    <DeliveryReplacedNotice delivery={delivery} relations={deliveryRelations} />
                                                     <div className="shipment-delivery-facts">
                                                         <div><span>{pl.deliveries.columns.id}</span><strong title={delivery.id}>{delivery.id}</strong></div>
-                                                        <div><span>{pl.deliveries.lifecycleLabel}</span><strong>{deliveryLifecycleLabel(delivery.lifecycleStatus)}</strong></div>
-                                                        <div><span>{pl.deliveries.methodLabel}</span><strong>{deliveryMethodLabel(delivery.method)}</strong></div>
+                                                        <div><span>{pl.deliveries.columns.status}</span><strong>{deliveryStatusLabel(delivery.status)}</strong></div>
+                                                        <div><span>{pl.deliveries.methodLabel}</span><strong>{deliveryMethodLabel(delivery.destination.method)}</strong></div>
                                                         <div><span>{pl.deliveries.columns.created}</span><strong>{formatDeliveryDateTime(delivery.createdAt)}</strong></div>
-                                                        <div><span>{pl.deliveries.plannedLabel}</span><strong>{formatDeliveryDateTime(delivery.plannedAt)}</strong></div>
-                                                        <div><span>{pl.deliveries.deliveredLabel}</span><strong>{formatDeliveryDateTime(delivery.deliveredAt)}</strong></div>
+                                                        <div><span>{pl.deliveries.plannedLabel}</span><strong>{formatDeliveryDateTime(delivery.conditions?.plannedAt)}</strong></div>
+                                                        <div><span>{pl.deliveries.closedAt}</span><strong>{formatDeliveryDateTime(delivery.closedAt)}</strong></div>
                                                         <div><span>{pl.deliveries.columns.steps}</span><strong>{delivery.steps.length}</strong></div>
                                                     </div>
                                                     {latestDeliveryStep ? (
                                                         <div className="shipment-delivery-latest-step">
                                                             <div className="shipment-delivery-step-heading">
                                                                 <strong>{pl.deliveries.historyTitle}</strong>
-                                                                <span>{formatDeliveryDateTime(latestDeliveryStep.attemptedAt)}</span>
+                                                                <span>{formatDeliveryDateTime(latestDeliveryStep.occurredAt)}</span>
                                                             </div>
                                                             <div className="shipment-delivery-step-summary">
-                                                                <Chip
-                                                                    className={`tm-status tm-status-${String(latestDeliveryStep.deliveryStatus || "unknown").toLowerCase()}`}
-                                                                    label={deliveryStatusLabel(latestDeliveryStep.deliveryStatus)}
-                                                                    size="small"
-                                                                />
-                                                                <span>{deliveryOutcomeLabel(latestDeliveryStep.outcome)}</span>
+                                                                <span className="delivery-badge" data-tone={deliveryStepTone(latestDeliveryStep.status)}>{deliveryStepStatusLabel(latestDeliveryStep.status)}</span>
+                                                                {latestDeliveryStep.attemptResult ? <span>{deliveryAttemptResultLabel(latestDeliveryStep.attemptResult)}</span> : null}
                                                             </div>
                                                             <div className="shipment-delivery-step-facts">
                                                                 <div><span>{pl.deliveries.userLabel}</span><strong>{userName(latestDeliveryStep.userId)}</strong></div>
-                                                                <div><span>{pl.deliveries.departmentLabel}</span><strong>{departmentCodeLabel(departments, latestDeliveryStep.departmentId)}</strong></div>
-                                                                <div><span>{pl.deliveries.courierLabel}</span><strong>{latestDeliveryStep.supplierId || pl.common.dash}</strong></div>
+                                                                <div><span>{pl.deliveries.departmentLabel}</span><strong>{departmentCodeLabel(departments, latestDeliveryStep.location?.departmentId)}</strong></div>
+                                                                <div><span>{pl.deliveries.courierLabel}</span><strong>{courierCode(latestDeliveryStep.carrier?.supplierId)}</strong></div>
                                                             </div>
                                                         </div>
                                                     ) : null}
@@ -1443,7 +1437,7 @@ const ShipmentDetails: React.FC = () => {
                                                         >
                                                             {pl.deliveries.showAttempts}
                                                         </Button>
-                                                        <Button variant="outlined" onClick={() => navigate(`/deliveries/${encodeURIComponent(delivery.id)}/edit`)}>
+                                                        <Button variant="outlined" onClick={() => navigate(deliveryPath(delivery.id))}>
                                                             {pl.deliveries.detailsTitle}
                                                         </Button>
                                                     </div>
@@ -1537,7 +1531,7 @@ const ShipmentDetails: React.FC = () => {
                                 <div className="shipment-details-route-tab">
                                     <ShipmentDepartmentRoute
                                         currentDepartmentId={delivery?.currentDepartmentId || null}
-                                        originDepartmentId={delivery?.originDepartmentId || null}
+                                        originDepartmentId={delivery?.origin.departmentId || null}
                                         departments={departments}
                                         trackingNumber={shipment?.trackingNumber?.value || decodedTrackingNumber}
                                         visitedDepartmentCodes={visitedDepartmentCodes}
@@ -1589,34 +1583,27 @@ const ShipmentDetails: React.FC = () => {
                     <span>{pl.deliveries.attemptsDialogTitle}</span>
                 </DialogTitle>
                 <DialogContent className="shipment-delivery-history-content">
+                    {delivery ? <DeliveryReplacedNotice delivery={delivery} relations={deliveryRelations} /> : null}
                     {delivery?.steps.length ? (
-                        [...delivery.steps]
-                            .sort((first, second) => first.stepNumber - second.stepNumber)
+                        sortSteps(delivery.steps)
                             .map((step) => (
-                                <article className="shipment-delivery-history-item" key={`${step.stepNumber}-${step.attemptedAt}`}>
+                                <article className="shipment-delivery-history-item" key={`${step.stepNumber}-${step.occurredAt}`}>
                                     <header>
                                         <div className="shipment-delivery-history-item-heading">
                                             <strong>{pl.deliveries.stepNumberLabel} {step.stepNumber}</strong>
-                                            <Chip
-                                                className={`tm-status tm-status-${String(step.deliveryStatus || "unknown").toLowerCase()}`}
-                                                label={deliveryStatusLabel(step.deliveryStatus)}
-                                                size="small"
-                                            />
-                                            <span>{deliveryOutcomeLabel(step.outcome)}</span>
+                                            <span className="delivery-badge" data-tone={deliveryStepTone(step.status)}>{deliveryStepStatusLabel(step.status)}</span>
+                                            {step.attemptResult ? <span>{deliveryAttemptResultLabel(step.attemptResult)}</span> : null}
                                         </div>
-                                        <time>{formatDeliveryDateTime(step.attemptedAt)}</time>
+                                        <time>{formatDeliveryDateTime(step.occurredAt)}</time>
                                     </header>
                                     <div className="shipment-delivery-history-facts">
                                         <div><span>{pl.deliveries.userLabel}</span><strong>{userName(step.userId)}</strong></div>
-                                        <div><span>{pl.deliveries.departmentLabel}</span><strong>{departmentCodeLabel(departments, step.departmentId)}</strong></div>
-                                        <div><span>{pl.deliveries.courierLabel}</span><strong>{courierCode(step.supplierId)}</strong></div>
-                                        <div><span>{pl.deliveries.vehicleLabel}</span><strong>{step.vehicleId || pl.common.dash}</strong></div>
+                                        <div><span>{pl.deliveries.departmentLabel}</span><strong>{departmentCodeLabel(departments, step.location?.departmentId)}</strong></div>
+                                        <div><span>{pl.deliveries.courierLabel}</span><strong>{courierCode(step.carrier?.supplierId)}</strong></div>
+                                        <div><span>{pl.deliveries.vehicleLabel}</span><strong>{step.carrier?.vehicleId || pl.common.dash}</strong></div>
                                     </div>
-                                    {deliveryStepCommentText(step) ? (
-                                        <p><strong>{pl.deliveries.commentLabel}:</strong> {deliveryStepCommentText(step)}</p>
-                                    ) : null}
-                                    {step.failureReason ? (
-                                        <p><strong>{pl.deliveries.failureReasonLabel}:</strong> {step.failureReason}</p>
+                                    {step.comment ? (
+                                        <p><strong>{pl.deliveries.commentLabel}:</strong> {step.comment}</p>
                                     ) : null}
                                 </article>
                             ))

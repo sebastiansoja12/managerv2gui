@@ -17,7 +17,7 @@ jest.mock("../../hooks/ShipmentService", () => ({__esModule: true, default: {
     getDetailsByTrackingNumber: jest.fn(),
 }}));
 jest.mock("../../hooks/DeliveryService", () => ({__esModule: true, default: {
-    getByTrackingNumber: jest.fn(),
+    getLatest: jest.fn(),
 }}));
 jest.mock("../../hooks/DepartmentService", () => ({__esModule: true, default: {
     getAll: jest.fn(),
@@ -51,7 +51,7 @@ describe("Shipment details content", () => {
     beforeEach(() => {
         jest.clearAllMocks();
         (ShipmentService.getDetailsByTrackingNumber as jest.Mock).mockResolvedValue({data: {shipment, routeLog: null, returnPackage: null}});
-        (DeliveryService.getByTrackingNumber as jest.Mock).mockRejectedValue({status: 404});
+        (DeliveryService.getLatest as jest.Mock).mockRejectedValue({status: 404});
         (DepartmentService.getAll as jest.Mock).mockResolvedValue({data: []});
         (TenantConfigurationService.getCurrentShipmentConfiguration as jest.Mock).mockResolvedValue({data: {}});
         (ShipmentContentService.listNotes as jest.Mock).mockResolvedValue({data: []});

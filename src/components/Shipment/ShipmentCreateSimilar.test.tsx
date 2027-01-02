@@ -18,7 +18,7 @@ jest.mock("../../hooks/DepartmentService", () => ({__esModule: true, default: {
     getAll: jest.fn(),
 }}));
 jest.mock("../../hooks/DeliveryService", () => ({__esModule: true, default: {
-    getByTrackingNumber: jest.fn(),
+    getLatest: jest.fn(),
 }}));
 jest.mock("../../hooks/TenantConfigurationService", () => ({__esModule: true, default: {
     getCurrentShipmentConfiguration: jest.fn(),
@@ -53,19 +53,19 @@ it("copies all reusable shipment fields into the new create request", async () =
         locked: false,
     };
     const delivery = {
-        id: "6ce57331-8ef7-4a81-bf0f-14baa23231ad", targetType: "SHIPMENT", targetId: shipment.shipmentId.value,
-        shipmentId: shipment.shipmentId.value, type: "OUTBOUND", deliveryStatus: "DEPOT", lifecycleStatus: "CREATED",
-        originDepartmentId: "3", destinationDepartmentId: "5",
-        pickupMethod: "LOCKER", method: "PICKUP_POINT",
-        pickupPointId, deliveryPickupPointId,
-        createdAt: "2026-09-30T09:00:00", plannedAt: null, deliveredAt: null, steps: [],
+        id: "6ce57331-8ef7-4a81-bf0f-14baa23231ad", target: {type: "SHIPMENT", id: shipment.shipmentId.value},
+        status: "CREATED", cancelReason: null,
+        origin: {departmentId: "3", method: "LOCKER", pickupPointId},
+        destination: {departmentId: "5", method: "PICKUP_POINT", pickupPointId: deliveryPickupPointId},
+        carrier: null, collectedBy: null, currentDepartmentId: null, acceptedAt: null, conditions: null,
+        createdAt: "2026-09-30T09:00:00", closedAt: null, steps: [],
     };
     (ShipmentService.getDetailsByTrackingNumber as jest.Mock).mockResolvedValue({
         data: {shipment, routeLog: null, returnPackage: null}, status: 200,
     });
     (ShipmentService.create as jest.Mock).mockReturnValue(new Promise(() => undefined));
     (DepartmentService.getAll as jest.Mock).mockResolvedValue({data: []});
-    (DeliveryService.getByTrackingNumber as jest.Mock).mockResolvedValue({data: delivery, status: 200});
+    (DeliveryService.getLatest as jest.Mock).mockResolvedValue({data: delivery, status: 200});
     (TenantConfigurationService.getCurrentShipmentConfiguration as jest.Mock).mockResolvedValue({data: {}});
     (PickupPointService.getById as jest.Mock).mockResolvedValue({data: {code: "BER-001"}});
     (ShipmentContentService.listNotes as jest.Mock).mockResolvedValue({data: []});
@@ -104,8 +104,8 @@ it("copies all reusable shipment fields into the new create request", async () =
         shipmentPriority: shipment.shipmentPriority,
         packagingType: shipment.packagingType,
         serviceLevel: shipment.serviceLevel,
-        pickupMethod: delivery.pickupMethod,
-        deliveryMethod: delivery.method,
+        pickupMethod: delivery.origin.method,
+        deliveryMethod: delivery.destination.method,
         pickupPointId: {value: pickupPointId},
         deliveryPickupPointId: {value: deliveryPickupPointId},
     })));
