@@ -103,6 +103,15 @@ export type Delivery = {
     steps: DeliveryStep[];
 };
 
+export type DeliveryRelationType = "REDIRECT" | "RETURN" | "SPLIT" | "CONSOLIDATION" | "CONTINUATION";
+
+export type DeliveryRelation = {
+    earlierDeliveryId: string;
+    laterDeliveryId: string;
+    type: DeliveryRelationType;
+    createdAt: string;
+};
+
 export type DeliveryListItem = {
     id: string;
     target: DeliveryTarget;

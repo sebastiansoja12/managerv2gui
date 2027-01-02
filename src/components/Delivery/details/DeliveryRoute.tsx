@@ -1,11 +1,10 @@
 import React from "react";
 import Department from "../../../class/depots/Department";
 import pl from "../../../i18n/translate";
-import {departmentCodeLabel} from "../../Deliveries/deliveryLabels";
-import {pickupPointLabel} from "../../Deliveries/details/pickupPointLabels";
+import {pickupPointLabel} from "../pickupPointLabels";
 import {PickupPointDetails} from "../../PickupPoints/model/PickupPoint";
 import DeliveryStepIcon from "../DeliveryStepIcon";
-import {deliveryMethodLabel, deliveryStepStatusLabel} from "../deliveryLabels";
+import {deliveryMethodLabel, deliveryStepStatusLabel, departmentCodeLabel} from "../deliveryLabels";
 import {Delivery, DeliveryEndpoint} from "../model/Delivery";
 import {deliveryStages, deliveryStageState} from "./deliveryStages";
 
@@ -32,7 +31,7 @@ function DeliveryRoute({delivery, departments, pickupPoints}: DeliveryRouteProps
 
     return (
         <div className="delivery-route">
-            {endpoint(pl.deliveryOverview.originDepartment, delivery.origin)}
+            {endpoint(pl.deliveries.originDepartment, delivery.origin)}
             <ol aria-label={pl.deliveries.details.progressTitle}>
                 {deliveryStages.map((stage) => {
                     const state = deliveryStageState(delivery, stage);
@@ -42,7 +41,7 @@ function DeliveryRoute({delivery, departments, pickupPoints}: DeliveryRouteProps
                     );
                 })}
             </ol>
-            {endpoint(pl.deliveryOverview.destinationDepartment, delivery.destination)}
+            {endpoint(pl.deliveries.destinationDepartment, delivery.destination)}
         </div>
     );
 }

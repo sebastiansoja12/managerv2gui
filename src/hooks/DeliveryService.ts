@@ -1,156 +1,112 @@
-import {QueryParams} from "../api/ApiResult";
+import {ApiResult, QueryParams} from "../api/ApiResult";
 import BackendClient from "../api/BackendClient";
-import {
-    CourierWorkReassignRequest,
-    CourierWorkReassignResult,
-    CourierWorkState,
-    CourierWorkSummary,
-    Delivery,
-    DeliveryCarrierRequest,
-    DeliveryConditionsRequest,
-    DeliveryHistoryEntry,
-    DeliveryListPage,
-    DeliveryQueryFilter,
-    DeliveryRelation,
-    DeliveryRouteRequest,
-    DeliverySignature,
-} from "../components/Deliveries/model/Delivery";
+import {CourierDeliveryPage, CourierWorkReassignRequest, CourierWorkReassignResult, CourierWorkState,
+    CourierWorkSummary} from "../components/Delivery/model/CourierWork";
+import {CreateDeliveryRequest, Delivery, DeliveryCarrierRequest, DeliveryFilter, DeliveryListPage, DeliveryPlanRequest,
+    DeliveryRelation, DeliverySort, DeliveryTarget, DeriveDeliveryRequest} from "../components/Delivery/model/Delivery";
 import http from "../http-common";
 
 const client = new BackendClient(http);
 
-const queryParams = (page: number, size: number, filter: DeliveryQueryFilter): QueryParams => {
-    const params: QueryParams = {page, size};
+const DELIVERIES = "/deliveries";
+
+const COURIER_WORK = `${DELIVERIES}/courier-work`;
+
+const queryParams = (page: number, size: number, filter: DeliveryFilter, sort: DeliverySort): QueryParams => {
+    const params: QueryParams = {page, size, sort: sort.field, direction: sort.direction.toUpperCase()};
     Object.entries(filter).forEach(([name, value]) => {
-        if (Array.isArray(value)) {
-            if (value.length) {
-                params[name] = value.join(",");
-            }
-        } else if (value !== undefined && value !== "" && value !== false) {
-            params[name] = value;
+        const param = Array.isArray(value) ? value.join(",") : value;
+        if (param) {
+            params[name] = param;
         }
     });
     return params;
 };
 
-const query = (page: number, size: number, filter: DeliveryQueryFilter = {}) =>
-    client.get<DeliveryListPage>("/deliveries/query", {params: queryParams(page, size, filter)});
+// The API returns identifiers as {value: ...}; the views use them as strings.
+const plainIds = (value: unknown): unknown => {
+    if (Array.isArray(value)) {
+        return value.map(plainIds);
+    }
+    if (!value || typeof value !== "object") {
+        return value;
+    }
+    const entries = Object.entries(value);
+    return entries.length === 1 && entries[0][0] === "value"
+        ? String(entries[0][1])
+        : Object.fromEntries(entries.map(([name, entry]) => [name, plainIds(entry)]));
+};
 
-type IdDto = {value: string | number};
+const withPlainIds = <T, >(response: ApiResult<T>): ApiResult<T> => ({...response, data: plainIds(response.data) as T});
 
-type CourierWorkSummaryResponse = Omit<CourierWorkSummary, "supplierId"> & {supplierId: IdDto | null};
+const query = (page: number, size: number, filter: DeliveryFilter, sort: DeliverySort) =>
+    client.get<DeliveryListPage>(`${DELIVERIES}/query`, {params: queryParams(page, size, filter, sort)})
+        .then(withPlainIds);
 
-const toIdDto = (value: string | null): IdDto | null => value === null ? null : {value};
+const deliveryUrl = (deliveryId: string) => `${DELIVERIES}/${encodeURIComponent(deliveryId)}`;
 
-const getCourierWork = (departmentId: number | string) =>
-    client.get<CourierWorkSummaryResponse[]>("/deliveries/courier-work", {params: {departmentId}})
-        .then((response) => ({
-            ...response,
-            data: response.data.map((summary): CourierWorkSummary =>
-                ({...summary, supplierId: summary.supplierId && String(summary.supplierId.value)})),
-        }));
+const get = (deliveryId: string) =>
+    client.get<Delivery>(deliveryUrl(deliveryId))
+        .then(withPlainIds);
 
-const getCourierWorkDeliveries = (departmentId: number | string, supplierId: string | null, state: CourierWorkState,
+const getLatest = ({type, id}: DeliveryTarget) =>
+    client.get<Delivery>(`${DELIVERIES}/targets/${type}/${encodeURIComponent(id)}`)
+        .then(withPlainIds);
+
+const getRelations = (deliveryId: string) =>
+    client.get<DeliveryRelation[]>(`${deliveryUrl(deliveryId)}/relations`)
+        .then(withPlainIds);
+
+const create = (request: CreateDeliveryRequest) =>
+    client.post<CreateDeliveryRequest, string>(DELIVERIES, request)
+        .then(withPlainIds);
+
+const createDerived = (request: DeriveDeliveryRequest) =>
+    client.post<DeriveDeliveryRequest, string>(`${DELIVERIES}/derived`, request)
+        .then(withPlainIds);
+
+const assignCarrier = (deliveryId: string, request: DeliveryCarrierRequest) =>
+    client.put<DeliveryCarrierRequest, void>(`${deliveryUrl(deliveryId)}/carriers`, request);
+
+const unassignCarrier = (deliveryId: string) =>
+    client.delete<undefined, void>(`${deliveryUrl(deliveryId)}/carriers`, undefined);
+
+const changePlan = (deliveryId: string, request: DeliveryPlanRequest) =>
+    client.put<DeliveryPlanRequest, void>(`${deliveryUrl(deliveryId)}/plans`, request);
+
+const getCourierWork = (departmentId: string) =>
+    client.get<CourierWorkSummary[]>(COURIER_WORK, {params: {departmentId}})
+        .then(withPlainIds);
+
+const getCourierWorkDeliveries = (departmentId: string, supplierId: string | null, state: CourierWorkState,
                                   page: number, size: number) =>
-    client.get<DeliveryListPage>("/deliveries/courier-work/deliveries", {
+    client.get<CourierDeliveryPage>(`${COURIER_WORK}/deliveries`, {
         params: supplierId === null ? {departmentId, state, page, size} : {departmentId, supplierId, state, page, size},
     });
 
+const toIdDto = (value: string | null) => value === null ? null : {value};
+
 const reassignCourierWork = (request: CourierWorkReassignRequest) =>
-    client.put<unknown, {changedDeliveryIds: IdDto[]}>("/deliveries/courier-work/suppliers", {
+    client.put<unknown, CourierWorkReassignResult>(`${COURIER_WORK}/suppliers`, {
         deliveryIds: request.deliveryIds.map(toIdDto),
         currentSupplierId: toIdDto(request.currentSupplierId),
         nextSupplierId: toIdDto(request.nextSupplierId),
         nextVehicleId: toIdDto(request.nextVehicleId),
-    }).then((response) => ({
-        ...response,
-        data: {changedDeliveryIds: response.data.changedDeliveryIds.map((id) => String(id.value))} as CourierWorkReassignResult,
-    }));
-
-const getByDepartment = (departmentId: number | string, offset: number, limit: number) =>
-    client.get<Delivery[]>("/deliveries", {params: {offset, limit, departmentId}});
-
-const get = (deliveryId: string) => client.get<Delivery>(`/deliveries/${encodeURIComponent(deliveryId)}`);
-
-const getByTrackingNumber = (trackingNumber: string) =>
-    client.get<Delivery>(`/deliveries/by-tracking-number/${encodeURIComponent(trackingNumber)}`);
-
-const getByPalletId = (palletId: string) =>
-    client.get<Delivery>(`/deliveries/by-pallet/${encodeURIComponent(palletId)}`);
-
-const deliveryPath = (deliveryId: string) => `/deliveries/${encodeURIComponent(deliveryId)}`;
-
-const stepPath = (deliveryId: string, stepNumber: number) => `${deliveryPath(deliveryId)}/steps/${stepNumber}`;
-
-const getRelated = (deliveryId: string) => client.get<DeliveryRelation[]>(`${deliveryPath(deliveryId)}/related`);
-
-const getHistory = (deliveryId: string) =>
-    client.get<DeliveryHistoryEntry[]>(`${deliveryPath(deliveryId)}/history`);
-
-const getSignature = (deliveryId: string) =>
-    client.get<DeliverySignature>(`${deliveryPath(deliveryId)}/signature`);
-
-const assignSupplier = (deliveryId: string, request: DeliveryCarrierRequest) =>
-    client.put<DeliveryCarrierRequest, Delivery>(`${deliveryPath(deliveryId)}/supplier`, request);
-
-const unassignSupplier = (deliveryId: string) =>
-    client.delete<undefined, Delivery>(`${deliveryPath(deliveryId)}/supplier`, undefined);
-
-const changeRoute = (deliveryId: string, request: DeliveryRouteRequest) =>
-    client.put<DeliveryRouteRequest, Delivery>(`${deliveryPath(deliveryId)}/route`, request);
-
-const resolveDestination = (deliveryId: string) =>
-    client.post<Record<string, never>, Delivery>(`${deliveryPath(deliveryId)}/destination/resolve`, {});
-
-const changeConditions = (deliveryId: string, request: DeliveryConditionsRequest) =>
-    client.put<DeliveryConditionsRequest, Delivery>(`${deliveryPath(deliveryId)}/conditions`, request);
-
-const registerAttempt = (deliveryId: string, deliveryStatus: string, comment: string | null) =>
-    client.post<{deliveryStatus: string; comment: string | null}, Delivery>(`${deliveryPath(deliveryId)}/attempts`,
-        {deliveryStatus, comment});
-
-const complete = (deliveryId: string) =>
-    client.post<Record<string, never>, Delivery>(`${deliveryPath(deliveryId)}/complete`, {});
-
-const commentStep = (deliveryId: string, stepNumber: number, comment: string | null) =>
-    client.put<{comment: string | null}, Delivery>(`${stepPath(deliveryId, stepNumber)}/comment`, {comment});
-
-const correctStepStatus = (deliveryId: string, stepNumber: number, deliveryStatus: string) =>
-    client.put<{deliveryStatus: string}, Delivery>(`${stepPath(deliveryId, stepNumber)}/status`, {deliveryStatus});
-
-const attachStepSignature = (deliveryId: string, stepNumber: number, signatureId: string) =>
-    client.put<{signatureId: string}, Delivery>(`${stepPath(deliveryId, stepNumber)}/signature`, {signatureId});
-
-const reassignStepCarrier = (deliveryId: string, stepNumber: number, request: DeliveryCarrierRequest) =>
-    client.put<DeliveryCarrierRequest, Delivery>(`${stepPath(deliveryId, stepNumber)}/carrier`, request);
-
-const cancel = (deliveryId: string) =>
-    client.post<Record<string, never>, void>(`/deliveries/${encodeURIComponent(deliveryId)}/cancel`, {});
+    }).then(withPlainIds);
 
 const DeliveryService = {
     query,
+    get,
+    getLatest,
+    getRelations,
+    create,
+    createDerived,
+    assignCarrier,
+    unassignCarrier,
+    changePlan,
     getCourierWork,
     getCourierWorkDeliveries,
     reassignCourierWork,
-    getByDepartment,
-    get,
-    getByTrackingNumber,
-    getByPalletId,
-    getRelated,
-    getHistory,
-    getSignature,
-    assignSupplier,
-    unassignSupplier,
-    changeRoute,
-    resolveDestination,
-    changeConditions,
-    registerAttempt,
-    complete,
-    commentStep,
-    correctStepStatus,
-    attachStepSignature,
-    reassignStepCarrier,
-    cancel,
 };
 
 export default DeliveryService;

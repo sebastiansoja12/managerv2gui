@@ -2,14 +2,14 @@ import React from "react";
 import {Radar} from "components/ui/icons";
 import Department from "../../../class/depots/Department";
 import pl from "../../../i18n/translate";
-import {departmentCodeLabel} from "../../Deliveries/deliveryLabels";
-import {deliveryCancelReasonLabel, deliveryStepStatusLabel, failedAttempts, sortSteps} from "../deliveryLabels";
+import {deliveryCancelReasonLabel, deliveryStepStatusLabel, departmentCodeLabel, failedAttempts,
+    sortSteps} from "../deliveryLabels";
 import {Delivery} from "../model/Delivery";
 import DeliveryFacts from "./DeliveryFacts";
 import DeliverySection from "./DeliverySection";
 
 function DeliveryState({delivery, departments}: {delivery: Delivery; departments: Department[]}) {
-    const labels = pl.deliveryOverview;
+    const labels = pl.deliveries;
     const lastStep = sortSteps(delivery.steps).at(-1);
     const failed = failedAttempts(delivery.steps);
 

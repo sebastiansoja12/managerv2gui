@@ -1,6 +1,6 @@
 import React from "react";
 import {fireEvent, render, screen, waitFor, within} from "@testing-library/react";
-import DeliveryOverviewService from "../../hooks/DeliveryOverviewService";
+import DeliveryService from "../../hooks/DeliveryService";
 import DepartmentService from "../../hooks/DepartmentService";
 import PalletService from "../../hooks/PalletService";
 import PickupPointService from "../../hooks/PickupPointService";
@@ -10,15 +10,15 @@ import DeliveryCreateDialog from "./DeliveryCreateDialog";
 import {DeliveryKind} from "./model/Delivery";
 
 jest.mock("../../api/errorMessage", () => ({getBackendErrorMessage: (error: {message: string}) => error.message}));
-jest.mock("../../hooks/DeliveryOverviewService", () => ({
+jest.mock("../../hooks/DeliveryService", () => ({
     __esModule: true, default: {create: jest.fn(), createDerived: jest.fn()}}));
 jest.mock("../../hooks/DepartmentService", () => ({__esModule: true, default: {getAll: jest.fn()}}));
 jest.mock("../../hooks/PalletService", () => ({__esModule: true, default: {getByTrackingNumber: jest.fn()}}));
 jest.mock("../../hooks/ShipmentService", () => ({__esModule: true, default: {getByTrackingNumber: jest.fn()}}));
 jest.mock("../../hooks/PickupPointService", () => ({__esModule: true, default: {search: jest.fn()}}));
 
-const labels = pl.deliveryOverview.create;
-const service = DeliveryOverviewService as jest.Mocked<typeof DeliveryOverviewService>;
+const labels = pl.deliveries.create;
+const service = DeliveryService as jest.Mocked<typeof DeliveryService>;
 const onCreated = jest.fn();
 const onClose = jest.fn();
 
@@ -57,17 +57,17 @@ it("creates a pallet delivery to a pickup point and passes on its identifier", a
     await openForm("NEW");
     setValue(labels.targetType, "PALLET");
     setValue(labels.trackingNumber.PALLET, " 777 ");
-    await chooseDepartment(pl.deliveryOverview.originDepartment, "KT1");
-    await chooseDepartment(pl.deliveryOverview.destinationDepartment, "WAW1");
-    setValue(pl.deliveryOverview.originMethod, "DEPARTMENT");
-    setValue(pl.deliveryOverview.destinationMethod, "PICKUP_POINT");
+    await chooseDepartment(pl.deliveries.originDepartment, "KT1");
+    await chooseDepartment(pl.deliveries.destinationDepartment, "WAW1");
+    setValue(pl.deliveries.originMethod, "DEPARTMENT");
+    setValue(pl.deliveries.destinationMethod, "PICKUP_POINT");
     fireEvent.click(screen.getByLabelText(labels.signatureRequired));
 
     submit();
     expect(screen.getByText(labels.required)).toBeInTheDocument();
     expect(service.create).not.toHaveBeenCalled();
 
-    setValue(pl.deliveryOverview.destinationPickupPoint, "Shop");
+    setValue(pl.deliveries.destinationPickupPoint, "Shop");
     fireEvent.click(await screen.findByRole("option", {name: /P1/}));
     submit();
 

@@ -1,21 +1,56 @@
+import Department from "../../class/depots/Department";
 import pl from "../../i18n/translate";
-import {DeliveryAttemptResult, DeliveryCancelReason, DeliveryLocationType, DeliveryMethod, DeliveryStatus,
-    DeliveryStep, DeliveryStepStatus, DeliveryTarget, DeliveryTargetType} from "./model/Delivery";
+import {DeliveryAttemptResult, DeliveryCancelReason, DeliveryLocationType, DeliveryMethod,
+    DeliveryRelation, DeliveryStatus, DeliveryStep, DeliveryStepStatus, DeliveryTarget, DeliveryTargetType, PickupMethod} from "./model/Delivery";
 
-export const deliveryStatusLabel = (status: DeliveryStatus) => pl.deliveryOverview.status[status];
+export const deliveryStatusLabel = (status: DeliveryStatus) => pl.deliveries.status[status];
 
-export const deliveryCancelReasonLabel = (reason: DeliveryCancelReason) => pl.deliveryOverview.cancelReason[reason];
+export const deliveryCancelReasonLabel = (reason: DeliveryCancelReason) => pl.deliveries.cancelReason[reason];
 
-export const deliveryStepStatusLabel = (status: DeliveryStepStatus) => pl.deliveryOverview.stepStatus[status];
+export const deliveryStepStatusLabel = (status: DeliveryStepStatus) => pl.deliveries.stepStatus[status];
 
-export const deliveryAttemptResultLabel = (result: DeliveryAttemptResult) => pl.deliveryOverview.attemptResult[result];
+export const deliveryAttemptResultLabel = (result: DeliveryAttemptResult) => pl.deliveries.attemptResult[result];
 
-export const deliveryLocationLabel = (type: DeliveryLocationType) => pl.deliveryOverview.location[type];
+export const deliveryLocationLabel = (type: DeliveryLocationType) => pl.deliveries.location[type];
+
+export const deliveryRelationLabel = ({type, earlierDeliveryId}: DeliveryRelation, deliveryId: string) => {
+    const labels = pl.deliveries.details.relation;
+    const isEarlier = earlierDeliveryId === deliveryId;
+    if (type === "CONSOLIDATION") {
+        return isEarlier ? labels.REPLACED_BY : labels.REPLACES;
+    }
+    if (type === "CONTINUATION") {
+        return isEarlier ? labels.CONTINUED_BY : labels.CONTINUES;
+    }
+    return isEarlier ? labels.DERIVED : labels.SOURCE;
+};
 
 export const deliveryTargetTypeLabel = (type: DeliveryTargetType) => pl.deliveries.target[type];
 
 export const deliveryMethodLabel = (method: DeliveryMethod | null) =>
-    method ? pl.deliveryOverview.method[method] : pl.common.dash;
+    method ? pl.deliveries.method[method] : pl.common.dash;
+
+export const pickupMethodLabel = (method: PickupMethod) => pl.shipments.pickupMethod[method];
+
+export const handoverPlaceLabel = (place: string) =>
+    pl.deliveries.handoverPlace[place as keyof typeof pl.deliveries.handoverPlace] || place;
+
+export const departmentCodeLabel = (departments: Department[], departmentId?: string | null) => departmentId
+    ? departments.find((department) => String(department.departmentId) === departmentId)?.departmentCode?.value
+        || departmentId
+    : pl.common.dash;
+
+export const formatDeliveryDateTime = (value?: string | null) => {
+    if (!value) {
+        return pl.common.dash;
+    }
+    const date = new Date(value);
+    return Number.isNaN(date.getTime())
+        ? value
+        : date.toLocaleString(pl.common.locale, {
+            day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit",
+        });
+};
 
 export const deliveryStatusTone = (status: DeliveryStatus) => ({
     CREATED: "neutral",
@@ -39,7 +74,7 @@ export const isDeliveryActive = (status: DeliveryStatus) => status === "CREATED"
 export const deliveryTargetPath = (target: DeliveryTarget) =>
     target.type === "PALLET" ? `/pallets/by-id/${encodeURIComponent(target.id)}` : null;
 
-export const deliveryOverviewPath = (deliveryId: string) => `/deliveries/overview/${encodeURIComponent(deliveryId)}`;
+export const deliveryPath = (deliveryId: string) => `/deliveries/${encodeURIComponent(deliveryId)}`;
 
 export const sortSteps = (steps: DeliveryStep[]) =>
     [...steps].sort((left, right) => left.stepNumber - right.stepNumber);

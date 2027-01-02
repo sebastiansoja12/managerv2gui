@@ -6,7 +6,7 @@ import pl from "../../i18n/translate";
 import DeliveryCreateForm from "./create/DeliveryCreateForm";
 import {DeliveryKind, deliveryKinds} from "./model/Delivery";
 import "../Pallets/styles/pallets.css";
-import "./styles/delivery-overview.css";
+import "./styles/deliveries.css";
 
 type DeliveryCreateDialogProps = {
     onClose: () => void;
@@ -17,7 +17,7 @@ const kindIcons = {NEW: Add, RETURN: Undo, REDIRECT: Route, SPLIT: AccountTree};
 
 function DeliveryCreateDialog({onClose, onCreated}: DeliveryCreateDialogProps) {
     const [kind, setKind] = useState<DeliveryKind | null>(null);
-    const labels = pl.deliveryOverview.create;
+    const labels = pl.deliveries.create;
 
     // A click outside must not discard a form that is being filled in.
     return createPortal(

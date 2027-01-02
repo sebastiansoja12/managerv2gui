@@ -3,9 +3,8 @@ import {Alert, Button, Checkbox, DialogActions, DialogContent, FormControlLabel}
 import {Add, ArrowBack} from "components/ui/icons";
 import {getBackendErrorMessage} from "../../../api/errorMessage";
 import pl from "../../../i18n/translate";
-import {pickupMethodLabel} from "../../Deliveries/deliveryLabels";
 import DepartmentPicker from "../../Departments/DepartmentPicker";
-import {deliveryMethodLabel} from "../deliveryLabels";
+import {deliveryMethodLabel, pickupMethodLabel} from "../deliveryLabels";
 import {DeliveryKind, deliveryMethods, pickupMethods} from "../model/Delivery";
 import {useDepartments} from "../useDepartments";
 import {createDelivery, DeliveryForm, emptyDeliveryForm, isDeliveryFormComplete} from "./deliveryCreateModel";
@@ -23,7 +22,7 @@ function DeliveryCreateForm({kind, onBack, onCreated}: DeliveryCreateFormProps) 
     const [form, setForm] = useState<DeliveryForm>({...emptyDeliveryForm, kind});
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const overviewLabels = pl.deliveryOverview;
+    const overviewLabels = pl.deliveries;
     const labels = overviewLabels.create;
 
     const change = (patch: Partial<DeliveryForm>) => {

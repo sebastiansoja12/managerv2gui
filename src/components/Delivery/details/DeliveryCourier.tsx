@@ -1,8 +1,8 @@
 import React from "react";
 import {LocalShipping, Person} from "components/ui/icons";
 import pl from "../../../i18n/translate";
-import {formatDeliveryDateTime} from "../../Deliveries/deliveryLabels";
-import {useDeliveryPeople} from "../../Deliveries/details/useDeliveryPeople";
+import {formatDeliveryDateTime} from "../deliveryLabels";
+import {useDeliveryPeople} from "../useDeliveryPeople";
 import DeliveryEditButton from "../edit/DeliveryEditButton";
 import {Delivery} from "../model/Delivery";
 import DeliveryFacts from "./DeliveryFacts";
@@ -16,7 +16,7 @@ type DeliveryCourierProps = {
 
 function DeliveryCourier({delivery: {carrier, collectedBy}, vehicleName, onEdit}: DeliveryCourierProps) {
     const {courierCode} = useDeliveryPeople();
-    const labels = pl.deliveryOverview;
+    const labels = pl.deliveries;
 
     return (
         <DeliverySection icon={LocalShipping} title={pl.deliveries.details.carrierTitle}
