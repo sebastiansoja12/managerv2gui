@@ -66,6 +66,7 @@ function PalletUnload({onOpenTab}: PalletUnloadProps) {
     const shipmentInputRef = useRef<HTMLInputElement>(null);
     const [palletCode, setPalletCode] = useState("");
     const [shipmentCode, setShipmentCode] = useState("");
+    const [courierCode, setCourierCode] = useState("");
     const [pallet, setPallet] = useState<PalletDto | null>(null);
     const [shipments, setShipments] = useState<UnloadShipment[]>([]);
     const [scannedAt, setScannedAt] = useState<Map<string, string>>(new Map());
@@ -192,8 +193,9 @@ function PalletUnload({onOpenTab}: PalletUnloadProps) {
         setConfirmOpen(false);
         setFeedback({state: "unloading"});
         try {
-            const unloadedPallet = (await PalletService.unload(pallet.palletId, missingIds)).data;
+            const unloadedPallet = (await PalletService.unload(pallet.palletId, missingIds, courierCode.trim() || undefined)).data;
             setPallet(unloadedPallet);
+            setCourierCode("");
             setFinished(true);
             setFeedback(missingIds.length
                 ? {state: "unloadedWithMissing", description: translations.missingCount.replace("{count}", String(missingIds.length))}
@@ -223,6 +225,7 @@ function PalletUnload({onOpenTab}: PalletUnloadProps) {
         setScannedAt(new Map());
         setFinished(false);
         setFeedback(null);
+        setCourierCode("");
         focus(palletInputRef);
     };
 
@@ -367,6 +370,18 @@ function PalletUnload({onOpenTab}: PalletUnloadProps) {
                                     .replace("{total}", String(shipments.length)) : translations.progressEmpty}</p>
                             </div>
                         </div>
+                        {finished ? null : (
+                            <TextField
+                                autoComplete="off"
+                                disabled={busy}
+                                helperText={translations.courierCodeHint}
+                                label={translations.courierCode}
+                                placeholder={translations.courierCodePlaceholder}
+                                size="small"
+                                value={courierCode}
+                                onChange={(event: React.ChangeEvent<HTMLInputElement>) => setCourierCode(event.target.value)}
+                            />
+                        )}
                         {pallet ? (
                             <>
                                 <progress className="pallet-unload-progress" max={shipments.length || 1} value={scannedCount} />
