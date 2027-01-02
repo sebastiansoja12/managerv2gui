@@ -6,7 +6,7 @@ import http from "../http-common";
 
 const client = new BackendClient(http);
 
-const DELIVERIES = "/v2/deliveries";
+const DELIVERIES = "/deliveries";
 
 const queryParams = (page: number, size: number, filter: DeliveryFilter, sort: DeliverySort): QueryParams => {
     const params: QueryParams = {page, size, sort: sort.field, direction: sort.direction.toUpperCase()};
