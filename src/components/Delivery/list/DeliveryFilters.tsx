@@ -1,5 +1,5 @@
 import React from "react";
-import {Button, Checkbox, FormControlLabel, MenuItem, TextField} from "components/ui";
+import {Button, Checkbox, FormControlLabel, TextField} from "components/ui";
 import {Close} from "components/ui/icons";
 import Department from "../../../class/depots/Department";
 import pl from "../../../i18n/translate";
@@ -9,6 +9,7 @@ import {deliveryAttemptResultLabel, deliveryMethodLabel, deliveryStepStatusLabel
 import {deliveryAttemptResults, DeliveryFilter, deliveryMethods, deliveryStepStatuses,
     deliveryTargetTypes} from "../model/Delivery";
 import {activeFilterCount} from "./deliveryListModel";
+import FilterSelect from "./FilterSelect";
 
 type DeliveryFiltersProps = {
     filter: DeliveryFilter;
@@ -16,25 +17,6 @@ type DeliveryFiltersProps = {
     departments: Department[];
     onChange: (filter: DeliveryFilter) => void;
 };
-
-type FilterSelectProps<T extends string> = {
-    label: string;
-    value?: T;
-    options: readonly T[];
-    optionLabel: (value: T) => string;
-    onSelect: (value?: T) => void;
-};
-
-function FilterSelect<T extends string>({label, value, options, optionLabel, onSelect}: FilterSelectProps<T>) {
-    return (
-        <TextField select size="small" label={label} value={value || ""}
-                   onChange={(event: React.ChangeEvent<HTMLSelectElement>) =>
-                       onSelect(options.find((option) => option === event.target.value))}>
-            <MenuItem value="">{pl.deliveries.filters.all}</MenuItem>
-            {options.map((option) => <MenuItem key={option} value={option}>{optionLabel(option)}</MenuItem>)}
-        </TextField>
-    );
-}
 
 function DeliveryFilters({filter, defaultFilter, departments, onChange}: DeliveryFiltersProps) {
     const labels = pl.deliveries.filters;
