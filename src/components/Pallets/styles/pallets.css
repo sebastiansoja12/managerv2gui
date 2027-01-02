@@ -457,15 +457,20 @@
     row-gap: 0;
 }
 
-.pallet-form-grid > [data-ui="text-field"] {
+.pallet-form-grid > [data-ui="text-field"],
+.pallet-form-grid > .department-picker,
+.pallet-form-grid > .department-picker > [data-ui="text-field"] {
     display: grid;
     grid-row: span 3;
     grid-template-rows: subgrid;
-    padding-bottom: 12px;
     row-gap: 0;
 }
 
-.pallet-form-grid > [data-ui="text-field"] > [data-ui="input-label"] {
+.pallet-form-grid > * {
+    padding-bottom: 12px;
+}
+
+.pallet-form-grid [data-ui="input-label"] {
     align-self: end;
 }
 
