@@ -1,5 +1,6 @@
 import {ApiResult, QueryParams} from "../api/ApiResult";
 import BackendClient from "../api/BackendClient";
+import {CourierIntakeFilter, CourierIntakePage} from "../components/Delivery/model/CourierIntake";
 import {CourierDeliveryPage, CourierWorkReassignRequest, CourierWorkReassignResult, CourierWorkState,
     CourierWorkSummary} from "../components/Delivery/model/CourierWork";
 import {CreateDeliveryRequest, Delivery, DeliveryCarrierRequest, DeliveryFilter, DeliveryListPage, DeliveryPlanRequest,
@@ -12,8 +13,8 @@ const DELIVERIES = "/deliveries";
 
 const COURIER_WORK = `${DELIVERIES}/courier-work`;
 
-const queryParams = (page: number, size: number, filter: DeliveryFilter, sort: DeliverySort): QueryParams => {
-    const params: QueryParams = {page, size, sort: sort.field, direction: sort.direction.toUpperCase()};
+const queryParams = (base: QueryParams, filter: DeliveryFilter | CourierIntakeFilter): QueryParams => {
+    const params: QueryParams = {...base};
     Object.entries(filter).forEach(([name, value]) => {
         const param = Array.isArray(value) ? value.join(",") : value;
         if (param) {
@@ -40,7 +41,12 @@ const plainIds = (value: unknown): unknown => {
 const withPlainIds = <T, >(response: ApiResult<T>): ApiResult<T> => ({...response, data: plainIds(response.data) as T});
 
 const query = (page: number, size: number, filter: DeliveryFilter, sort: DeliverySort) =>
-    client.get<DeliveryListPage>(`${DELIVERIES}/query`, {params: queryParams(page, size, filter, sort)})
+    client.get<DeliveryListPage>(`${DELIVERIES}/query`, {
+        params: queryParams({page, size, sort: sort.field, direction: sort.direction.toUpperCase()}, filter),
+    }).then(withPlainIds);
+
+const queryIntakes = (page: number, size: number, filter: CourierIntakeFilter) =>
+    client.get<CourierIntakePage>(`${DELIVERIES}/intakes`, {params: queryParams({page, size}, filter)})
         .then(withPlainIds);
 
 const deliveryUrl = (deliveryId: string) => `${DELIVERIES}/${encodeURIComponent(deliveryId)}`;
@@ -96,6 +102,7 @@ const reassignCourierWork = (request: CourierWorkReassignRequest) =>
 
 const DeliveryService = {
     query,
+    queryIntakes,
     get,
     getLatest,
     getRelations,

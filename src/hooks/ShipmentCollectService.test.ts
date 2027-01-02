@@ -24,6 +24,7 @@ const collectRequest: CollectRequest = {
         deviceUserType: "SUPPLIER",
         deviceType: "SCANNER",
     },
+    courierCode: "KUR&1",
     trackingNumbers: ["TRK-001", "A&B<1>"],
 };
 
@@ -42,6 +43,7 @@ const collectResponseEnvelope = `<?xml version="1.0" encoding="UTF-8"?>
                 <ns2:AcceptResponseDetail>
                     <ns2:TrackingNumber>TRK-002</ns2:TrackingNumber>
                     <ns2:Success>false</ns2:Success>
+                    <ns2:ErrorCode>REQUEST_REJECTED</ns2:ErrorCode>
                     <ns2:ErrorMessage>Shipment was not found</ns2:ErrorMessage>
                 </ns2:AcceptResponseDetail>
             </ns2:AcceptResponseDetails>
@@ -74,6 +76,14 @@ describe("ShipmentCollectService", () => {
         expect(trackingNumbers).toEqual(["TRK-001", "A&B<1>"]);
     });
 
+    it("sends the courier code as the first element of the details only when it is given", () => {
+        const withCourier = buildCollectRequestEnvelope(collectRequest);
+        const withoutCourier = buildCollectRequestEnvelope({...collectRequest, courierCode: null});
+
+        expect(withCourier).toContain("<AcceptDetails><SupplierCode>KUR&amp;1</SupplierCode><AcceptDetail>");
+        expect(withoutCourier).not.toContain("SupplierCode");
+    });
+
     it("parses process id, overall status and per-shipment results", () => {
         const response = parseCollectResponseEnvelope(collectResponseEnvelope);
 
@@ -81,8 +91,8 @@ describe("ShipmentCollectService", () => {
             processId: "6f0f3a5e-2d0c-4b8e-9a39-2f7d0d3c1a11",
             success: false,
             details: [
-                {trackingNumber: "TRK-001", shipmentId: "100", success: true, errorMessage: null},
-                {trackingNumber: "TRK-002", shipmentId: null, success: false, errorMessage: "Shipment was not found"},
+                {trackingNumber: "TRK-001", shipmentId: "100", success: true, errorCode: null, errorMessage: null},
+                {trackingNumber: "TRK-002", shipmentId: null, success: false, errorCode: "REQUEST_REJECTED", errorMessage: "Shipment was not found"},
             ],
         });
     });

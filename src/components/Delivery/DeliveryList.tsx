@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useState} from "react";
-import {Alert, Button, CircularProgress, MenuItem, TextField} from "components/ui";
-import {Add, ChevronRight, FilterList, Refresh} from "components/ui/icons";
+import {Alert, Button, CircularProgress} from "components/ui";
+import {Add, FilterList, Refresh} from "components/ui/icons";
 import {useNavigate} from "react-router-dom";
 import {getBackendErrorMessage} from "../../api/errorMessage";
 import DeliveryService from "../../hooks/DeliveryService";
@@ -8,11 +8,11 @@ import pl from "../../i18n/translate";
 import DeliveryCreateDialog from "./DeliveryCreateDialog";
 import {deliveryPath} from "./deliveryLabels";
 import DeliveryFilters from "./list/DeliveryFilters";
+import DeliveryPager from "./list/DeliveryPager";
 import DeliverySearch from "./list/DeliverySearch";
 import DeliveryStatusTabs from "./list/DeliveryStatusTabs";
 import DeliveryTable from "./list/DeliveryTable";
-import {defaultDeliveryFilter, defaultDeliverySort, deliveryPageSizes, incompleteDeliveryFilter,
-    toggleSort} from "./list/deliveryListModel";
+import {defaultDeliveryFilter, defaultDeliverySort, incompleteDeliveryFilter, toggleSort} from "./list/deliveryListModel";
 import {DeliveryFilter, DeliveryListPage, DeliverySort, DeliverySortField, DeliveryStatus} from "./model/Delivery";
 import {useDepartments} from "./useDepartments";
 import "./styles/deliveries.css";
@@ -119,23 +119,8 @@ function DeliveryList({incomplete = false}: {incomplete?: boolean}) {
                                                 departments={departments} onChange={changeFilter}/>}
             <section className="delivery-box delivery-list-box" aria-label={title} aria-busy={loading}>
                 {renderResult()}
-                <footer className="delivery-pager">
-                    <TextField select size="small" aria-label={pl.deliveries.filters.pageSize}
-                               title={pl.deliveries.filters.pageSize} value={String(pageSize)}
-                               onChange={(event: React.ChangeEvent<HTMLSelectElement>) => {
-                                   setPageSize(Number(event.target.value));
-                                   setPage(0);
-                               }}>
-                        {deliveryPageSizes.map((size) =>
-                            <MenuItem key={size} value={String(size)}>{size}</MenuItem>)}
-                    </TextField>
-                    <span>{pl.deliveries.page.replace("{page}", String(page + 1))}</span>
-                    <button type="button" className="is-previous" aria-label={pl.deliveries.previous}
-                            disabled={loading || page === 0}
-                            onClick={() => setPage((current) => current - 1)}><ChevronRight/></button>
-                    <button type="button" aria-label={pl.deliveries.next} disabled={loading || !result?.hasNext}
-                            onClick={() => setPage((current) => current + 1)}><ChevronRight/></button>
-                </footer>
+                <DeliveryPager page={page} pageSize={pageSize} hasNext={Boolean(result?.hasNext)} loading={loading}
+                               onPage={setPage} onPageSize={setPageSize}/>
             </section>
             {createOpen && <DeliveryCreateDialog onClose={() => setCreateOpen(false)} onCreated={showCreated}/>}
         </div>

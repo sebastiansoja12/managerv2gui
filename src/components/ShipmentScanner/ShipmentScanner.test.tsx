@@ -73,6 +73,14 @@ const scanTrackingNumber = (trackingNumber: string) => {
     fireEvent.click(screen.getByRole("button", {name: translations.scanCard.submit}));
 };
 
+const enterCourierCode = (courierCode: string) => {
+    fireEvent.change(screen.getByRole("textbox", {name: translations.intake.courierCode}), {target: {value: courierCode}});
+};
+
+const waitForRestoredSession = () => waitFor(() => (
+    expect(screen.getByRole("button", {name: translations.intake.sources.COURIER})).toBeEnabled()
+));
+
 const renderScanner = () => render(<MemoryRouter><ShipmentScanner/></MemoryRouter>);
 
 describe("ShipmentScanner", () => {
@@ -155,24 +163,100 @@ describe("ShipmentScanner", () => {
             processId: "6f0f3a5e-2d0c-4b8e-9a39-2f7d0d3c1a11",
             success: false,
             details: [
-                {trackingNumber: "TRK-001", shipmentId: "100", success: true, errorMessage: null},
-                {trackingNumber: "TRK-002", shipmentId: null, success: false, errorMessage: "Shipment was not found"},
+                {trackingNumber: "TRK-001", shipmentId: "100", success: true, errorCode: null, errorMessage: null},
+                {trackingNumber: "TRK-002", shipmentId: null, success: false, errorCode: null, errorMessage: "Shipment was not found"},
             ],
         });
         renderScanner();
         await screen.findByText(translations.page.readyStatus);
         scanTrackingNumber("TRK-001");
         scanTrackingNumber("TRK-002");
+        enterCourierCode(" KUR-01 ");
 
         fireEvent.click(screen.getByRole("button", {name: translations.pending.save.replace("{count}", "2")}));
 
         await screen.findByText(translations.feedback.partial);
         expect(mockedCollectService.collect).toHaveBeenCalledWith(expect.objectContaining({
+            courierCode: "KUR-01",
             trackingNumbers: ["TRK-001", "TRK-002"],
             deviceInformation: expect.objectContaining({deviceId: "SC:1", pairKey: "pair-key", deviceType: "SCANNER"}),
         }));
         expect(screen.getByText("Shipment was not found")).toBeInTheDocument();
         expect(screen.getByText(translations.pending.empty)).toBeInTheDocument();
+        expect(screen.getByRole("textbox", {name: translations.intake.courierCode})).toHaveValue("");
+    });
+
+    it("shows whose shipments are accepted after the code is confirmed and allows changing it", async () => {
+        renderScanner();
+        await waitForRestoredSession();
+        enterCourierCode("KUR-01");
+
+        fireEvent.click(screen.getByRole("button", {name: translations.intake.saveCourier}));
+
+        expect(screen.getByText("KUR-01")).toBeInTheDocument();
+        expect(screen.queryByRole("textbox", {name: translations.intake.courierCode})).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", {name: translations.intake.changeCourier}));
+
+        expect(screen.getByRole("textbox", {name: translations.intake.courierCode})).toHaveValue("KUR-01");
+    });
+
+    it("requires the courier code for shipments brought by a courier", async () => {
+        storeActivatedBrowser();
+        renderScanner();
+        await screen.findByText(translations.page.readyStatus);
+        scanTrackingNumber("TRK-001");
+
+        fireEvent.click(screen.getByRole("button", {name: translations.pending.save.replace("{count}", "1")}));
+
+        expect(screen.getByText(translations.validation.courierCodeRequired)).toBeInTheDocument();
+        expect(mockedCollectService.collect).not.toHaveBeenCalled();
+    });
+
+    it("sends no courier code for shipments from another department", async () => {
+        storeActivatedBrowser();
+        mockedCollectService.collect.mockResolvedValue({
+            processId: "process-1",
+            success: true,
+            details: [{trackingNumber: "TRK-001", shipmentId: "100", success: true, errorCode: null, errorMessage: null}],
+        });
+        renderScanner();
+        await screen.findByText(translations.page.readyStatus);
+        scanTrackingNumber("TRK-001");
+        enterCourierCode("KUR-01");
+        fireEvent.click(screen.getByRole("button", {name: translations.intake.sources.DEPARTMENT}));
+
+        fireEvent.click(screen.getByRole("button", {name: translations.pending.save.replace("{count}", "1")}));
+
+        await screen.findByText(translations.feedback.saved);
+        expect(mockedCollectService.collect).toHaveBeenCalledWith(expect.objectContaining({courierCode: null}));
+    });
+
+    it("keeps the scanned shipments and the code when the courier is unknown", async () => {
+        storeActivatedBrowser();
+        mockedCollectService.collect.mockResolvedValue({
+            processId: "process-1",
+            success: false,
+            details: [{
+                trackingNumber: "TRK-001",
+                shipmentId: null,
+                success: false,
+                errorCode: "COURIER_NOT_FOUND",
+                errorMessage: "Courier code is unknown or inactive",
+            }],
+        });
+        renderScanner();
+        await screen.findByText(translations.page.readyStatus);
+        scanTrackingNumber("TRK-001");
+        enterCourierCode("KUR-99");
+        fireEvent.submit(screen.getByRole("textbox", {name: translations.intake.courierCode}));
+
+        fireEvent.click(screen.getByRole("button", {name: translations.pending.save.replace("{count}", "1")}));
+
+        await screen.findByText(translations.feedback.failed);
+        expect(screen.getAllByText(translations.result.courierNotFound)).toHaveLength(2);
+        expect(screen.getByRole("button", {name: translations.pending.remove.replace("{trackingNumber}", "TRK-001")})).toBeInTheDocument();
+        expect(screen.getByRole("textbox", {name: translations.intake.courierCode})).toHaveValue("KUR-99");
     });
 
     it("remembers scanned shipments after leaving the view", async () => {
@@ -187,12 +271,37 @@ describe("ShipmentScanner", () => {
         expect(await screen.findByRole("button", {name: translations.pending.remove.replace("{trackingNumber}", "TRK-001")})).toBeInTheDocument();
     });
 
+    it("remembers the saved courier after refreshing the view", async () => {
+        const {unmount} = renderScanner();
+        await waitForRestoredSession();
+        enterCourierCode(" KUR-01 ");
+        fireEvent.click(screen.getByRole("button", {name: translations.intake.saveCourier}));
+        unmount();
+
+        renderScanner();
+
+        expect(await screen.findByText("KUR-01")).toBeInTheDocument();
+        expect(screen.getByRole("button", {name: translations.intake.changeCourier})).toBeInTheDocument();
+    });
+
+    it("remembers that the shipments come from another department", async () => {
+        const {unmount} = renderScanner();
+        await waitForRestoredSession();
+        fireEvent.click(screen.getByRole("button", {name: translations.intake.sources.DEPARTMENT}));
+        unmount();
+
+        renderScanner();
+
+        expect(await screen.findByText(translations.intake.fromDepartment)).toBeInTheDocument();
+    });
+
     it("forgets the browser device when the backend rejects its pair key", async () => {
         storeActivatedBrowser();
         mockedCollectService.collect.mockRejectedValue(new (jest.requireMock("../../hooks/ShipmentCollectService").CollectFaultError)("Invalid device pair key"));
         renderScanner();
         await screen.findByText(translations.page.readyStatus);
         scanTrackingNumber("TRK-001");
+        enterCourierCode("KUR-01");
 
         fireEvent.click(screen.getByRole("button", {name: translations.pending.save.replace("{count}", "1")}));
 

@@ -22,6 +22,7 @@ export const buildCollectRequestEnvelope = (request: CollectRequest) => {
     const collectDetails = request.trackingNumbers
         .map((trackingNumber) => `<AcceptDetail>${xmlElement("TrackingNumber", trackingNumber)}</AcceptDetail>`)
         .join("");
+    const courierCode = request.courierCode ? xmlElement("SupplierCode", request.courierCode) : "";
 
     return `<?xml version="1.0" encoding="UTF-8"?>`
         + `<soapenv:Envelope xmlns:soapenv="${SOAP_ENVELOPE_NAMESPACE}">`
@@ -36,7 +37,7 @@ export const buildCollectRequestEnvelope = (request: CollectRequest) => {
         + xmlElement("DeviceUserType", device.deviceUserType)
         + xmlElement("DeviceType", device.deviceType)
         + `</DeviceInformation>`
-        + `<AcceptDetails>${collectDetails}</AcceptDetails>`
+        + `<AcceptDetails>${courierCode}${collectDetails}</AcceptDetails>`
         + `</AcceptRequest>`
         + `</soapenv:Body>`
         + `</soapenv:Envelope>`;
@@ -76,6 +77,7 @@ export const parseCollectResponseEnvelope = (xml: string): CollectResponse => {
             trackingNumber: childText(detail, "TrackingNumber") || "",
             shipmentId: childText(detail, "ShipmentID"),
             success: childText(detail, "Success") === "true",
+            errorCode: childText(detail, "ErrorCode"),
             errorMessage: childText(detail, "ErrorMessage"),
         }));
 

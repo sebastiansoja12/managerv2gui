@@ -8,7 +8,8 @@ import {getBackendErrorMessage} from "../../api/errorMessage";
 import {CurrentUserDto} from "../../auth/UserProfileDto";
 import pl from "../../i18n/translate";
 import {useBrowserDevice} from "../Devices/useBrowserDevice";
-import {CollectResponse, PendingShipment} from "./model/ShipmentCollect";
+import IntakeSourceField from "./IntakeSourceField";
+import {CollectResponse, CollectResponseDetail, IntakeSource, PendingShipment} from "./model/ShipmentCollect";
 import {readShipmentCollectSession, saveShipmentCollectSession} from "./shipmentCollectSession";
 import {readScannerPreferences, saveScannerPreferences, ScannerPreferences} from "./scannerPreferences";
 import {playScanFeedback} from "./scanFeedbackSound";
@@ -40,6 +41,8 @@ const formatScanTime = () => new Date().toLocaleTimeString(pl.common.locale, {
 
 export const normalizeTrackingNumber = (value: string) => value.trim();
 
+const isCourierNotFound = (detail: CollectResponseDetail) => detail.errorCode === "COURIER_NOT_FOUND";
+
 const resolveSavedState = (collectResponse: CollectResponse): FeedbackState => {
     if (collectResponse.success) {
         return "saved";
@@ -52,6 +55,9 @@ function ShipmentScanner() {
     const [inputValue, setInputValue] = useState("");
     const [feedback, setFeedback] = useState<Feedback | null>(null);
     const [pendingShipments, setPendingShipments] = useState<PendingShipment[]>([]);
+    const [intakeSource, setIntakeSource] = useState<IntakeSource>("COURIER");
+    const [courierCode, setCourierCode] = useState("");
+    const [courierConfirmed, setCourierConfirmed] = useState(false);
     const [currentUser, setCurrentUser] = useState<CurrentUserDto | null>(null);
     const [activationCode, setActivationCode] = useState("");
     const [adminCodeVisible, setAdminCodeVisible] = useState(false);
@@ -83,6 +89,9 @@ function ShipmentScanner() {
             const session = readShipmentCollectSession(profileResponse.data.userId.value);
             setCurrentUser(profileResponse.data);
             setPendingShipments(session.pendingShipments);
+            setIntakeSource(session.intakeSource);
+            setCourierCode(session.courierCode);
+            setCourierConfirmed(Boolean(session.courierCode));
             setSessionRestored(true);
         } catch (error) {
             setFeedback({state: "error", description: getBackendErrorMessage(error, translations.feedback.error)});
@@ -115,9 +124,13 @@ function ShipmentScanner() {
 
     useEffect(() => {
         if (userId && sessionRestored) {
-            saveShipmentCollectSession(userId, {pendingShipments});
+            saveShipmentCollectSession(userId, {
+                pendingShipments,
+                intakeSource,
+                courierCode: courierConfirmed ? courierCode.trim() : "",
+            });
         }
-    }, [userId, sessionRestored, pendingShipments]);
+    }, [userId, sessionRestored, pendingShipments, intakeSource, courierCode, courierConfirmed]);
 
     const activateBrowser = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -168,6 +181,25 @@ function ShipmentScanner() {
         focusInput();
     };
 
+    const changeIntakeSource = (source: IntakeSource) => {
+        setIntakeSource(source);
+        setCourierCode("");
+        setCourierConfirmed(false);
+        setValidationMessage(null);
+        if (source === "DEPARTMENT") {
+            focusInput();
+        }
+    };
+
+    // A scanned courier code ends with Enter, so the cursor moves on to the tracking number.
+    const changeCourierConfirmed = (confirmed: boolean) => {
+        setCourierConfirmed(confirmed);
+        if (confirmed) {
+            setValidationMessage(null);
+            focusInput();
+        }
+    };
+
     const validateBeforeSave = (): string | null => {
         if (!pendingShipments.length) {
             return translations.validation.emptyList;
@@ -177,6 +209,9 @@ function ShipmentScanner() {
         }
         if (!deviceReady) {
             return translations.validation.sessionRequired;
+        }
+        if (intakeSource === "COURIER" && !courierCode.trim()) {
+            return translations.validation.courierCodeRequired;
         }
         return null;
     };
@@ -204,10 +239,19 @@ function ShipmentScanner() {
                     deviceUserType: "SUPPLIER",
                     deviceType: device.deviceType || "SCANNER",
                 },
+                courierCode: intakeSource === "COURIER" ? courierCode.trim() : null,
                 trackingNumbers: [...pendingShipments].reverse().map((shipment) => shipment.trackingNumber),
             });
             setCollectResponse(response);
+            if (response.details.some(isCourierNotFound)) {
+                setCourierConfirmed(false);
+                setFeedback({state: "failed", description: translations.result.courierNotFound});
+                return;
+            }
             setPendingShipments([]);
+            setIntakeSource("COURIER");
+            setCourierCode("");
+            setCourierConfirmed(false);
             setFeedback({state: resolveSavedState(response), description: response.processId});
         } catch (error) {
             const message = error instanceof CollectFaultError
@@ -269,6 +313,16 @@ function ShipmentScanner() {
                     </button>
                 </div>
             </div>
+
+            <IntakeSourceField
+                courierCode={courierCode}
+                courierConfirmed={courierConfirmed}
+                disabled={saving || !sessionRestored}
+                onCourierCodeChange={setCourierCode}
+                onCourierConfirmedChange={changeCourierConfirmed}
+                onSourceChange={changeIntakeSource}
+                source={intakeSource}
+            />
 
             {deviceProblem ? <Alert severity="warning">{deviceProblem}</Alert> : null}
 
@@ -332,14 +386,25 @@ function ShipmentScanner() {
                             <p>{translations.page.subtitle}</p>
                         </div>
                     </div>
-                    <div className="shipment-collect-header-actions">
-                        <Chip
-                            color={deviceReady ? "success" : "warning"}
-                            label={deviceReady ? translations.page.readyStatus : translations.page.deviceMissingStatus}
+                    <div className="shipment-collect-header-side">
+                        <IntakeSourceField
+                            courierCode={courierCode}
+                            courierConfirmed={courierConfirmed}
+                            disabled={saving || !sessionRestored}
+                            onCourierCodeChange={setCourierCode}
+                            onCourierConfirmedChange={changeCourierConfirmed}
+                            onSourceChange={changeIntakeSource}
+                            source={intakeSource}
                         />
-                        <Button startIcon={<TabletMode />} variant="outlined" onClick={() => updatePreferences({tabletMode: true})}>
-                            {translations.tablet.enter}
-                        </Button>
+                        <div className="shipment-collect-header-actions">
+                            <Chip
+                                color={deviceReady ? "success" : "warning"}
+                                label={deviceReady ? translations.page.readyStatus : translations.page.deviceMissingStatus}
+                            />
+                            <Button startIcon={<TabletMode />} variant="outlined" onClick={() => updatePreferences({tabletMode: true})}>
+                                {translations.tablet.enter}
+                            </Button>
+                        </div>
                     </div>
                 </section>
 
@@ -532,7 +597,9 @@ function ShipmentScanner() {
                                                     <span className="shipment-collect-code">{detail.trackingNumber || pl.common.dash}</span>
                                                     {detail.success ? null : (
                                                         <span className="shipment-collect-error">
-                                                            {detail.errorMessage || translations.result.unknownError}
+                                                            {isCourierNotFound(detail)
+                                                                ? translations.result.courierNotFound
+                                                                : detail.errorMessage || translations.result.unknownError}
                                                         </span>
                                                     )}
                                                 </div>

@@ -21,6 +21,7 @@
 .shipment-collect-title {
     align-items: center;
     display: flex;
+    flex: 1 1 360px;
     gap: 12px;
     min-width: 0;
 }
@@ -77,6 +78,77 @@
 
 .shipment-collect-scan-form [data-ui="input"] {
     font-family: var(--font-mono);
+}
+
+.shipment-collect-header-side {
+    align-items: flex-end;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: 12px;
+}
+
+.shipment-intake-source {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.shipment-intake-source-value {
+    align-items: center;
+    display: flex;
+    font-size: 0.875rem;
+    gap: 8px;
+    min-height: 44px;
+}
+
+.shipment-intake-source-value label,
+.shipment-intake-source-value span {
+    color: var(--muted-foreground);
+}
+
+.shipment-intake-source-value strong {
+    color: var(--foreground);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.shipment-intake-source-value [data-ui="text-field"] {
+    width: 150px;
+}
+
+.shipment-intake-source-options {
+    background: color-mix(in srgb, var(--foreground) 6%, transparent);
+    border-radius: 12px;
+    display: inline-flex;
+    gap: 2px;
+    max-width: 100%;
+    padding: 3px;
+}
+
+.shipment-intake-source-options button {
+    background: transparent;
+    border: 0;
+    border-radius: 9px;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    padding: 6px 14px;
+}
+
+.shipment-intake-source-options button[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--primary) 14%, var(--card));
+    color: var(--foreground);
+    font-weight: 600;
+}
+
+.shipment-intake-source-options button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
 }
 
 .shipment-collect-hint {
@@ -252,6 +324,22 @@
     font-size: 0.8rem;
 }
 
+@media (max-width: 1100px) {
+    .shipment-collect-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .shipment-collect-title {
+        flex: none;
+    }
+
+    .shipment-collect-header-side {
+        align-items: flex-start;
+        flex-shrink: 1;
+    }
+}
+
 @media (max-width: 1000px) {
     .shipment-collect-grid {
         grid-template-columns: minmax(0, 1fr);
@@ -259,11 +347,6 @@
 }
 
 @media (max-width: 560px) {
-    .shipment-collect-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
     .shipment-collect-scan-form {
         grid-template-columns: minmax(0, 1fr);
     }

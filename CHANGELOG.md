@@ -15,6 +15,9 @@
 - Rate limit notice on throttled requests and per-client limits with a stricter login limit in the nginx proxy.
 - Courier deliveries of the current department with to do, failed and completed counts per courier, deliveries waiting without a courier and courier reassignment.
 - Warehouse map of the current department available directly from the warehouse menu.
+- Courier code on the shipment acceptance screen: shipments come from a courier or from another department, and an unknown code accepts nothing and keeps the scanned list (FFT-341).
+- Optional courier code on the pallet unloading screen for pallets brought by a courier; an unknown code unloads nothing and keeps the scans (FFT-341).
+- Screen with the shipments and pallets couriers brought to the departments, filtered by courier, department, type and date (FFT-341).
 - Playwright E2E suite with login, protected route redirect and authenticated shell tests.
 
 ### Changed

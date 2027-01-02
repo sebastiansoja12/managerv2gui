@@ -32,6 +32,12 @@ const getByTrackingNumber = (trackingNumber: string) => {
     return client.get<ShipmentDto>(trackingPath(trackingNumber));
 };
 
+const getTrackingNumbers = (shipmentIds: string[]) => {
+    return client.get<Record<string, string>>("/shipments/tracking-numbers", {
+        params: {shipmentIds: shipmentIds.join(",")},
+    });
+};
+
 const getById = (shipmentId: string) => {
     return client.get<ShipmentDto>(`/shipments/${encodeURIComponent(shipmentId)}`);
 };
@@ -66,6 +72,7 @@ const ShipmentService = {
     create,
     search,
     getByTrackingNumber,
+    getTrackingNumbers,
     getById,
     getDetailsByTrackingNumber,
     cancel,

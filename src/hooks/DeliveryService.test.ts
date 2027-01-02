@@ -27,6 +27,21 @@ describe("DeliveryService", () => {
         }));
     });
 
+    it("searches what couriers brought", async () => {
+        mockRequest.mockResolvedValue({status: 200, data: {page: 1, size: 10, hasNext: false, items: [{
+            id: {value: "s-1"}, target: {type: "PALLET", id: "PAL-1"},
+            courier: {supplierId: {value: LARGE_ID}, vehicleId: null}, departmentId: {value: 3},
+            acceptedBy: {value: 5}, broughtAt: "2027-01-02T08:00:00"}]}});
+
+        const {data} = await DeliveryService.queryIntakes(1, 10, {supplierId: LARGE_ID, broughtFrom: undefined});
+
+        expect(mockRequest).toHaveBeenCalledWith(expect.objectContaining({
+            url: "/deliveries/intakes", params: {page: 1, size: 10, supplierId: LARGE_ID}}));
+        expect(data.items).toEqual([{id: "s-1", target: {type: "PALLET", id: "PAL-1"},
+            courier: {supplierId: LARGE_ID, vehicleId: null}, departmentId: "3", acceptedBy: "5",
+            broughtAt: "2027-01-02T08:00:00"}]);
+    });
+
     it("reads identifiers as strings", async () => {
         mockRequest.mockResolvedValue({status: 200, data: {
             id: {value: "d-1"}, target: {type: "SHIPMENT", id: "10"}, status: "IN_PROGRESS", currentDepartmentId: null,

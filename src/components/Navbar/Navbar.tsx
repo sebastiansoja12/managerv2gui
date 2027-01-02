@@ -269,6 +269,7 @@ function Navbar({
                     items: [
                         {label: pl.navigation.allDeliveries, path: '/deliveries', icon: ViewList},
                         {label: pl.navigation.courierDeliveries, path: '/courier-deliveries', icon: LocalShipping},
+                        {label: pl.navigation.courierIntakes, path: '/deliveries/intakes', icon: Inventory2},
                         {label: pl.navigation.incompleteDeliveries, path: '/deliveries/incomplete', icon: ReportProblemOutlined},
                         {
                             label: pl.deliveries.create.title,

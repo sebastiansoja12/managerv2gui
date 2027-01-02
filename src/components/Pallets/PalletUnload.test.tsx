@@ -82,7 +82,7 @@ describe("PalletUnload", () => {
 
         fireEvent.click(screen.getByRole("button", {name: translations.finish}));
 
-        await waitFor(() => expect(palletService.unload).toHaveBeenCalledWith("pallet-1", []));
+        await waitFor(() => expect(palletService.unload).toHaveBeenCalledWith("pallet-1", [], undefined));
         expect(await screen.findByText(translations.feedback.unloaded)).toBeInTheDocument();
     });
 
@@ -96,7 +96,7 @@ describe("PalletUnload", () => {
         expect(within(dialog).getByText("FTM-2")).toBeInTheDocument();
         fireEvent.click(within(dialog).getByRole("button", {name: translations.confirmFinish}));
 
-        await waitFor(() => expect(palletService.unload).toHaveBeenCalledWith("pallet-1", ["FTM-2"]));
+        await waitFor(() => expect(palletService.unload).toHaveBeenCalledWith("pallet-1", ["FTM-2"], undefined));
         expect(await screen.findByText(translations.feedback.unloadedWithMissing)).toBeInTheDocument();
     });
 
@@ -110,9 +110,42 @@ describe("PalletUnload", () => {
         expect(within(dialog).getByText(translations.palletOnly.confirmTitle)).toBeInTheDocument();
         fireEvent.click(within(dialog).getByRole("button", {name: translations.palletOnly.acceptAll}));
 
-        await waitFor(() => expect(palletService.unload).toHaveBeenCalledWith("pallet-1", []));
+        await waitFor(() => expect(palletService.unload).toHaveBeenCalledWith("pallet-1", [], undefined));
         expect(await screen.findByText(translations.feedback.unloaded)).toBeInTheDocument();
         expect(screen.getAllByText(translations.states.scanned)).toHaveLength(2);
+    });
+
+    it("sends the courier who brought the pallet and keeps the scans when the code is refused", async () => {
+        palletService.unload.mockRejectedValueOnce({status: 400, message: "rejected", details: {properties: {code: "PALLET_COURIER_NOT_FOUND"}}});
+        renderUnload();
+        await screen.findByText("FTM-1");
+        scanShipment("FTM-1");
+        scanShipment("FTM-2");
+        fireEvent.change(screen.getByLabelText(translations.courierCode), {target: {value: " KUR-X "}});
+        fireEvent.click(screen.getByRole("button", {name: translations.finish}));
+
+        expect(await screen.findByText(pl.problems.PALLET_COURIER_NOT_FOUND)).toBeInTheDocument();
+        expect(palletService.unload).toHaveBeenLastCalledWith("pallet-1", [], "KUR-X");
+        expect(screen.getAllByText(translations.states.scanned)).toHaveLength(2);
+
+        fireEvent.change(screen.getByLabelText(translations.courierCode), {target: {value: "KUR-01"}});
+        fireEvent.click(screen.getByRole("button", {name: translations.finish}));
+
+        expect(await screen.findByText(translations.feedback.unloaded)).toBeInTheDocument();
+        expect(palletService.unload).toHaveBeenLastCalledWith("pallet-1", [], "KUR-01");
+        fireEvent.click(screen.getByRole("button", {name: translations.nextPallet}));
+        expect(screen.getByLabelText(translations.courierCode)).toHaveValue("");
+    });
+
+    it("lets the worker enter the courier before accepting the whole pallet", async () => {
+        renderUnload("/pallets/unload");
+        fireEvent.change(screen.getByLabelText(translations.courierCode), {target: {value: "KUR-01"}});
+        fireEvent.click(screen.getByLabelText(translations.palletOnly.label));
+        fireEvent.change(screen.getByLabelText(translations.palletInputLabel), {target: {value: "PAL000000000001"}});
+        fireEvent.click(screen.getByRole("button", {name: translations.palletSubmit}));
+        fireEvent.click(await screen.findByRole("button", {name: translations.palletOnly.acceptAll}));
+
+        await waitFor(() => expect(palletService.unload).toHaveBeenCalledWith("pallet-1", [], "KUR-01"));
     });
 
     it("returns to shipment scanning when the pallet-only warning is declined", async () => {

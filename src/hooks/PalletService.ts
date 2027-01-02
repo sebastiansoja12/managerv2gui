@@ -48,9 +48,9 @@ const revertLoading = (palletId: string) =>
     client.put<undefined, PalletDto>(`/pallets/${encodeURIComponent(palletId)}/revert-loading`);
 
 // Shipment IDs stay strings: they can exceed Number.MAX_SAFE_INTEGER and the backend accepts them as Long.
-const unload = (palletId: string, missingTrackingNumbers: string[] = []) =>
-    client.put<{missingTrackingNumbers: string[]}, PalletDto>(`/pallets/${encodeURIComponent(palletId)}/unload`,
-        {missingTrackingNumbers});
+const unload = (palletId: string, missingTrackingNumbers: string[], supplierCode?: string) =>
+    client.put<{missingTrackingNumbers: string[]; supplierCode?: string}, PalletDto>(
+        `/pallets/${encodeURIComponent(palletId)}/unload`, {missingTrackingNumbers, supplierCode});
 
 const addShipments = (palletId: string, trackingNumbers: string[]) =>
     client.put<CreatePalletRequestApi, PalletDto>(`/pallets/${encodeURIComponent(palletId)}/shipments`, {trackingNumbers});

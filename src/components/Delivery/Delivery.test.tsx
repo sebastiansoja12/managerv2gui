@@ -324,8 +324,9 @@ describe("delivery details", () => {
 it("registers the views for the warehouse profile only", () => {
     expect(getTabTitle("/deliveries")).toBe(pl.navigation.allDeliveries);
     expect(getTabTitle("/deliveries/incomplete")).toBe(pl.navigation.incompleteDeliveries);
+    expect(getTabTitle("/deliveries/intakes")).toBe(pl.navigation.courierIntakes);
     expect(getTabTitle("/deliveries/d-1")).toBe(`${pl.deliveries.detailsTitle} d-1`);
-    ["/deliveries", "/deliveries/incomplete", "/deliveries/d-1"].forEach((path) => {
+    ["/deliveries", "/deliveries/incomplete", "/deliveries/intakes", "/deliveries/d-1"].forEach((path) => {
         expect(isPathAllowedForProfile(path, "warehouse")).toBe(true);
         expect(isPathAllowedForProfile(path, "courier")).toBe(false);
     });

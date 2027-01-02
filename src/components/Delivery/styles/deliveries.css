@@ -215,6 +215,10 @@
     gap: 12px;
 }
 
+.delivery-filters-grid input {
+    height: 40px;
+}
+
 .delivery-filters-footer {
     display: flex;
     flex-wrap: wrap;
@@ -297,6 +301,14 @@
 
 .delivery-table tbody tr {
     cursor: pointer;
+}
+
+.delivery-table.courier-intake-table {
+    min-width: 720px;
+}
+
+.delivery-table.courier-intake-table tbody tr {
+    cursor: default;
 }
 
 .delivery-table tr[data-inactive="true"] :is(strong:not(.delivery-missing), a) {

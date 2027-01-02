@@ -40,6 +40,7 @@ const tabIconsByPathPrefix: Array<[string, React.ElementType]> = [
     ["/fleet-map", LocationOn],
     ["/warehouse-map", MapIcon],
     ["/deliveries/incomplete", ReportProblemOutlined],
+    ["/deliveries/intakes", Inventory2],
     ["/deliveries", LocalShipping],
     ["/courier-deliveries", LocalShipping],
     ["/carriers", LocalShipping],
