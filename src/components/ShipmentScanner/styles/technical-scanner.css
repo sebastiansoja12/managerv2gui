@@ -97,6 +97,29 @@
     overflow-wrap: anywhere;
 }
 
+.shipment-scanner-tablet .shipment-intake-source {
+    justify-content: space-between;
+}
+
+.shipment-scanner-tablet .shipment-intake-source-value {
+    font-size: 1.1rem;
+    min-height: 56px;
+}
+
+.shipment-scanner-tablet .shipment-intake-source-value [data-ui="text-field"] {
+    width: 200px;
+}
+
+.App .shipment-scanner-tablet .shipment-intake-source input {
+    font-size: 1.1rem;
+    height: 56px;
+}
+
+.shipment-scanner-tablet .shipment-intake-source-options button {
+    font-size: 1rem;
+    min-height: 50px;
+}
+
 .App .shipment-scanner-tablet-form input,
 .App .shipment-scanner-tablet-form input:focus {
     border-radius: 16px !important;

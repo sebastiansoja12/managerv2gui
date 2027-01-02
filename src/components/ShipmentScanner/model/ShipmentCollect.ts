@@ -8,8 +8,11 @@ export type CollectDeviceInformation = {
     deviceType: string;
 };
 
+export type IntakeSource = "COURIER" | "DEPARTMENT";
+
 export type CollectRequest = {
     deviceInformation: CollectDeviceInformation;
+    courierCode: string | null;
     trackingNumbers: string[];
 };
 
@@ -17,6 +20,7 @@ export type CollectResponseDetail = {
     trackingNumber: string;
     shipmentId: string | null;
     success: boolean;
+    errorCode: string | null;
     errorMessage: string | null;
 };
 

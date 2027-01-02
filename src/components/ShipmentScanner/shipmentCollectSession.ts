@@ -1,12 +1,14 @@
-import {PendingShipment} from "./model/ShipmentCollect";
+import {IntakeSource, PendingShipment} from "./model/ShipmentCollect";
 
 const STORAGE_PREFIX = "manager.shipmentCollect.";
 
 export type ShipmentCollectSession = {
     pendingShipments: PendingShipment[];
+    intakeSource: IntakeSource;
+    courierCode: string;
 };
 
-const emptySession: ShipmentCollectSession = {pendingShipments: []};
+const emptySession: ShipmentCollectSession = {pendingShipments: [], intakeSource: "COURIER", courierCode: ""};
 
 export const readShipmentCollectSession = (userId: string | number): ShipmentCollectSession => {
     try {
@@ -17,6 +19,8 @@ export const readShipmentCollectSession = (userId: string | number): ShipmentCol
         const parsed = JSON.parse(storedValue) as Partial<ShipmentCollectSession>;
         return {
             pendingShipments: Array.isArray(parsed.pendingShipments) ? parsed.pendingShipments : [],
+            intakeSource: parsed.intakeSource === "DEPARTMENT" ? "DEPARTMENT" : "COURIER",
+            courierCode: typeof parsed.courierCode === "string" ? parsed.courierCode : "",
         };
     } catch (error) {
         return emptySession;
