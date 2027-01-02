@@ -6143,8 +6143,8 @@ export const de: typeof pl = {
             previous: "Zurück",
             next: "Weiter",
             columns: {
-                occurredAt: "Wann",
-                actor: "Wer",
+                occurredAt: "Datum",
+                actor: "Benuzter",
                 department: "Niederlassung",
                 resource: "Objekt",
                 change: "Änderung",

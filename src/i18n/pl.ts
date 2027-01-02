@@ -6145,8 +6145,8 @@ export const pl = {
             previous: "Poprzednia",
             next: "Następna",
             columns: {
-                occurredAt: "Kiedy",
-                actor: "Kto",
+                occurredAt: "Data",
+                actor: "Użytkownik",
                 department: "Oddział",
                 resource: "Obiekt",
                 change: "Zmiana",
